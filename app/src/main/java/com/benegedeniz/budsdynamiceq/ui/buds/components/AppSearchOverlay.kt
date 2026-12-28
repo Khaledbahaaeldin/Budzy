@@ -161,10 +161,10 @@ fun AppSearchOverlay(
                     val mNoiseControls = toggleNoiseControls.contains(query) || ancAliases.any { it.contains(query) }
                     
                     val titleOneEarbud = context.getString(R.string.noise_control_with_one_earbud).lowercase()
-                    val mOneEarbud = titleOneEarbud.contains(query)
+                    val mOneEarbud = effectiveModel.supportsOneEarbudNoiseControl && titleOneEarbud.contains(query)
                     
                     val titleAmbientCall = context.getString(R.string.use_ambient_sound_during_calls).lowercase()
-                    val mAmbientCall = effectiveModel.supportsTransparencyNC && titleAmbientCall.contains(query)
+                    val mAmbientCall = effectiveModel.supportsAmbientDuringCalls && titleAmbientCall.contains(query)
                     
                     val titleTransparentVolume = context.getString(R.string.transparent_mode_volume).lowercase()
                     val descTransparentVolume = context.getString(R.string.transparent_mode_volume_desc).lowercase()
@@ -182,7 +182,7 @@ fun AppSearchOverlay(
                     )
 
                     val titleInEarCall = context.getString(R.string.in_ear_detection_for_calls).lowercase()
-                    val mInEarCall = titleInEarCall.contains(query)
+                    val mInEarCall = effectiveModel.supportsInEarForCalls && titleInEarCall.contains(query)
                     
                     val titleFitTest = context.getString(R.string.earbud_fit_test).lowercase()
                     val mFitTest = effectiveModel.supportsFitTest && titleFitTest.contains(query)
@@ -191,10 +191,10 @@ fun AppSearchOverlay(
                     val mWearState = titleWearState.contains(query)
                     
                     val titleSoundBalance = context.getString(R.string.take_hearing_test).lowercase()
-                    val mSoundBalance = titleSoundBalance.contains(query) || 
+                    val mSoundBalance = effectiveModel.supportsBalance && (titleSoundBalance.contains(query) ||
                         context.getString(R.string.left_right_sound_balance).lowercase().contains(query) ||
                         context.getString(R.string.sound_options).lowercase().contains(query) ||
-                        context.getString(R.string.sound_balance_test).lowercase().contains(query)
+                        context.getString(R.string.sound_balance_test).lowercase().contains(query))
                     
                     val titleFindBuds = context.getString(R.string.find_my_earbuds).lowercase()
                     val mFindBuds = titleFindBuds.contains(query)

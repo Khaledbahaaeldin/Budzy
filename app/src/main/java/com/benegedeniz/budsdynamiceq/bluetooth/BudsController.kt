@@ -29,7 +29,6 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import java.io.IOException
-import java.util.UUID
 
 class BudsController(
     private val context: Context,
@@ -38,13 +37,13 @@ class BudsController(
 ) {
     companion object {
         private const val TAG = "BudsController"
-        val BUDS_SPP_UUID: UUID = UUID.fromString("2e73a4ad-332d-41fc-90e2-16bef06523f2")
     }
 
     private val bluetoothManager: BluetoothManager? = context.getSystemService(BluetoothManager::class.java)
     private val bluetoothAdapter: BluetoothAdapter? = bluetoothManager?.adapter
 
     private var socket: BluetoothSocket? = null
+    @Volatile private var wire = BudsWire.MODERN
     private var connectionJob: Job? = null
     private val scope = CoroutineScope(Dispatchers.IO)
     private val packetParser = BudsPacketParser(deviceState, settingsRepo, this)
@@ -159,7 +158,7 @@ class BudsController(
             while (isActive) {
                 if (deviceState.isConnected.value) {
                     if (!deviceState.isSpatialActive.value || deviceState.isHomePageVisible.value) {
-                        packetQueue.trySend(SppPacketEncoder.buildPacket(0x26.toByte(), byteArrayOf())) 
+                        packetQueue.trySend(packet(0x26.toByte(), byteArrayOf())) 
                     }
                 }
                 delay(15000)
@@ -202,8 +201,10 @@ class BudsController(
         deviceState.isRightMuted.value = rightMuted
     }
 
+    private fun packet(msgId: Byte, payload: ByteArray) = SppPacketEncoder.buildPacket(msgId, payload, wire)
+
     private fun sendSppPacket(msgId: Byte, payload: ByteArray) {
-        val packet = SppPacketEncoder.buildPacket(msgId, payload)
+        val packet = packet(msgId, payload)
         packetQueue.trySend(packet)
     }
 
@@ -281,24 +282,19 @@ class BudsController(
         if (savedModel == BudsModel.UNKNOWN) {
             @SuppressLint("MissingPermission")
             val name = device.name ?: ""
-            savedModel = when {
-                name.contains("Buds4 Pro", ignoreCase = true) -> BudsModel.BUDS_4_PRO
-                name.contains("Buds4", ignoreCase = true) -> BudsModel.BUDS_4
-                name.contains("Buds3 Pro", ignoreCase = true) -> BudsModel.BUDS_3_PRO
-                name.contains("Buds3 FE", ignoreCase = true) -> BudsModel.BUDS_3_FE
-                name.contains("Buds3", ignoreCase = true) -> BudsModel.BUDS_3
-                name.contains("Buds2 Pro", ignoreCase = true) -> BudsModel.BUDS_2_PRO
-                name.contains("Buds FE", ignoreCase = true) -> BudsModel.BUDS_FE
-                name.contains("Buds2", ignoreCase = true) -> BudsModel.BUDS_2
-                else -> BudsModel.UNKNOWN
-            }
+            savedModel = BudsModel.fromName(name)
             if (savedModel != BudsModel.UNKNOWN) {
                 settingsRepo.saveDetectedModel(device.address, savedModel)
             }
         }
         
-        deviceState.connectedModel.value = savedModel
         deviceState.modelOverride.value = settingsRepo.getModelOverride(device.address)
+        @SuppressLint("MissingPermission")
+        val services = device.uuids?.map { it.uuid }.orEmpty()
+        wire = BudsWire.of(deviceState.modelOverride.value ?: savedModel, services)
+        // Only the first Buds offer that service, so a renamed pair is still recognised.
+        if (savedModel == BudsModel.UNKNOWN && wire == BudsWire.ORIGINAL) savedModel = BudsModel.BUDS
+        deviceState.connectedModel.value = savedModel
 
         connectionJob?.cancel()
         connectionJob = scope.launch {
@@ -310,7 +306,7 @@ class BudsController(
             while (!connected && attempts < 5 && isActive) {
                 try {
                     Log.d(TAG, "Attempting connection to ${device.address} (Attempt ${attempts + 1})")
-                    socket = device.createRfcommSocketToServiceRecord(BUDS_SPP_UUID)
+                    socket = device.createRfcommSocketToServiceRecord(wire.serviceUuid)
                     socket?.connect()
                     connected = true
                 } catch (e: IOException) {
@@ -337,8 +333,8 @@ class BudsController(
                 lastConnectedTime = System.currentTimeMillis()
                 Log.i(TAG, "Connected to Galaxy Buds.")
 
-                packetQueue.trySend(SppPacketEncoder.buildPacket(0x26.toByte(), byteArrayOf()))
-                disableHardwareAutoPause()
+                packetQueue.trySend(packet(0x26.toByte(), byteArrayOf()))
+                if (wire == BudsWire.MODERN) disableHardwareAutoPause()
 
                 val buffer = ByteArray(4096)
                 var index = 0
@@ -347,38 +343,8 @@ class BudsController(
                     if (bytes == -1) break
                     index += bytes
 
-                    var processed = 0
-                    while (processed < index) {
-                        if (buffer[processed] != 0xFD.toByte()) {
-                            processed++
-                            continue
-                        }
-
-                        if (index - processed < 3) break
-
-                        val header = (buffer[processed + 1].toInt() and 0xFF) or ((buffer[processed + 2].toInt() and 0xFF) shl 8)
-                        val size = header and 0x3FF
-                        val payloadSize = maxOf(0, size - 3)
-                        val packetSize = 4 + size
-
-                        if (packetSize > 1024) {
-                            processed++
-                            continue
-                        }
-
-                        if (index - processed < packetSize) break
-
-                        if (buffer[processed + packetSize - 1] != 0xDD.toByte()) {
-                            processed++
-                            continue
-                        }
-
-                        val msgId = buffer[processed + 3]
-                        val payload = buffer.copyOfRange(processed + 4, processed + 4 + payloadSize)
-                        
-                        packetParser.parsePacket(msgId, payload, payloadSize)
-
-                        processed += packetSize
+                    val processed = SppFrames.read(buffer, index, wire) { msgId, payload ->
+                        packetParser.parsePacket(msgId, payload, payload.size)
                     }
 
                     if (processed > 0) {
@@ -447,9 +413,9 @@ class BudsController(
             sendCustomEqualizerBands(preset!!)
         } else {
             val payloadByte = preset?.payloadByte ?: 0x00.toByte()
-            val payload = byteArrayOf(payloadByte)
+            val payload = OlderBuds.equalizerPayload(effectiveModel.value, preset)
 
-            val packet = SppPacketEncoder.buildPacket(SppPacketEncoder.MSG_ID_EQUALIZER, payload)
+            val packet = packet(SppPacketEncoder.MSG_ID_EQUALIZER, payload)
             packetQueue.trySend(packet)
             Log.i(TAG, "Queued EQ preset: ${preset?.name ?: "OFF"} (byte: 0x%02X)".format(payloadByte))
         }
@@ -495,12 +461,12 @@ class BudsController(
             else -> return
         }
         val payload = SppPacketEncoder.buildCustomEqualizerPayload(bands)
-        val packet = SppPacketEncoder.buildPacket(SppPacketEncoder.MSG_ID_CUSTOM_EQUALIZE_SEND, payload)
+        val packet = packet(SppPacketEncoder.MSG_ID_CUSTOM_EQUALIZE_SEND, payload)
         packetQueue.trySend(packet)
         Log.i(TAG, "Queued custom EQ bands for slot ${preset.name}: $bands")
         
         // Follow up with EQ packet to commit the DSP table updates
-        val eqPacket = SppPacketEncoder.buildPacket(
+        val eqPacket = packet(
             SppPacketEncoder.MSG_ID_EQUALIZER,
             byteArrayOf(preset.payloadByte)
         )
@@ -517,7 +483,10 @@ class BudsController(
 
     fun sendNoiseControl(mode: NoiseControlMode?) {
         if (mode == null || mode == NoiseControlMode.IGNORE) return
-        
+        val model = effectiveModel.value
+        // An older pair would misread a mode it does not have, so a rule or gesture asking for one is ignored.
+        val command = if (model.isOlder) OlderBuds.noiseCommand(model, mode) ?: return else null
+
         deviceState.activeNoiseControl.value = mode
 
         if (mode == lastSentNcMode) return
@@ -525,12 +494,14 @@ class BudsController(
         lastConfirmedNcMode = null
         lastNcSendTimestamp = System.currentTimeMillis()
 
-        val payload = byteArrayOf(mode.payloadByte)
-        val packet = SppPacketEncoder.buildPacket(SppPacketEncoder.MSG_ID_NOISE_CONTROLS, payload)
+        val (msgId, payload) = command ?: (SppPacketEncoder.MSG_ID_NOISE_CONTROLS to byteArrayOf(mode.payloadByte))
+        val packet = packet(msgId, payload)
+        // Pairs with a plain on/off switch may not confirm, and repeating the command would repeat their chime.
+        val attempts = if (msgId == SppPacketEncoder.MSG_ID_NOISE_CONTROLS) 5 else 1
         
         ncRetryJob?.cancel()
         ncRetryJob = CoroutineScope(Dispatchers.IO).launch {
-            for (attempt in 1..5) {
+            for (attempt in 1..attempts) {
                 if (attempt > 1 && lastConfirmedNcMode == mode) {
                     Log.i(TAG, "Noise Control ${mode.name} confirmed, stopping retries.")
                     break
@@ -538,7 +509,7 @@ class BudsController(
                 
                 try {
                     _packetQueue.trySend(QueuedPacket(packet, isNc = true, ncMode = mode))
-                    Log.i(TAG, "Sent Noise Control to queue: ${mode.name} (attempt $attempt/5)")
+                    Log.i(TAG, "Sent Noise Control to queue: ${mode.name} (attempt $attempt/$attempts)")
                     if (attempt == 1) {
                          writeCustomEqFollowup()
                     }
@@ -571,7 +542,7 @@ class BudsController(
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 val byteValue = if (enabled) 1.toByte() else 0.toByte()
-                val encoded = SppPacketEncoder.buildPacket(0x7A.toByte(), byteArrayOf(byteValue))
+                val encoded = packet(0x7A.toByte(), byteArrayOf(byteValue))
                 packetQueue.trySend(encoded)
                 deviceState.conversationDetectionEnabled.value = enabled
             } catch (e: Exception) {
@@ -585,7 +556,7 @@ class BudsController(
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 val byteValue = if (enabled) 1.toByte() else 0.toByte()
-                val encoded = SppPacketEncoder.buildPacket(SppPacketEncoder.MSG_ID_SET_ANC_WITH_ONE_EARBUD, byteArrayOf(byteValue))
+                val encoded = packet(SppPacketEncoder.MSG_ID_SET_ANC_WITH_ONE_EARBUD, byteArrayOf(byteValue))
                 packetQueue.trySend(encoded)
                 deviceState.oneEarbudNoiseControlEnabled.value = enabled
             } catch (e: Exception) {
@@ -599,7 +570,7 @@ class BudsController(
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 val byteValue = if (enabled) 1.toByte() else 0.toByte()
-                val encoded = SppPacketEncoder.buildPacket(SppPacketEncoder.MSG_ID_SET_SIDETONE, byteArrayOf(byteValue))
+                val encoded = packet(SppPacketEncoder.MSG_ID_SET_SIDETONE, byteArrayOf(byteValue))
                 packetQueue.trySend(encoded)
                 deviceState.useAmbientSoundDuringCalls.value = enabled
             } catch (e: Exception) {
@@ -610,7 +581,7 @@ class BudsController(
 
     fun setInEarDetectionForCalls(enabled: Boolean) {
         deviceState.inEarDetectionForCalls.value = enabled
-        val packet = SppPacketEncoder.buildPacket(
+        val packet = packet(
             SppPacketEncoder.MSG_ID_SET_CALL_PATH_CONTROL,
             byteArrayOf(if (enabled) 0x00 else 0x01)
         )
@@ -620,7 +591,7 @@ class BudsController(
     fun setDoubleTapEdgeEnabled(enabled: Boolean) {
         if (!deviceState.isConnected.value) return
         deviceState.doubleTapEdgeEnabled.value = enabled
-        val packet = SppPacketEncoder.buildPacket(
+        val packet = packet(
             149.toByte(),
             byteArrayOf(if (enabled) 1 else 0)
         )
@@ -634,7 +605,7 @@ class BudsController(
         val mac = deviceState.savedDeviceMac.value
         settingsRepo.saveAmbientSoundVolume(mac, clamped)
         if (deviceState.isConnected.value) {
-            val packet = SppPacketEncoder.buildPacket(
+            val packet = packet(
                 SppPacketEncoder.MSG_ID_AMBIENT_VOLUME,
                 byteArrayOf(clamped.toByte())
             )
@@ -649,7 +620,7 @@ class BudsController(
         val mac = deviceState.savedDeviceMac.value
         settingsRepo.saveAncLevel(mac, clamped)
         if (deviceState.isConnected.value) {
-            val packet = SppPacketEncoder.buildPacket(
+            val packet = packet(
                 SppPacketEncoder.MSG_ID_NOISE_REDUCTION_LEVEL,
                 byteArrayOf(clamped.toByte())
             )
@@ -660,7 +631,7 @@ class BudsController(
     fun setStereoBalance(value: Int) {
         val clamped = value.coerceIn(0, 32)
         deviceState.stereoBalance.value = clamped
-        val packet = SppPacketEncoder.buildPacket(
+        val packet = packet(
             SppPacketEncoder.MSG_ID_HEARING_ENHANCEMENTS,
             byteArrayOf(clamped.toByte())
         )
@@ -705,8 +676,8 @@ class BudsController(
             deviceState.isSpatialActive.value = true
             Log.i(TAG, "Starting spatial sensor for consumer: $consumer (wasActive=$wasActive)")
             
-            packetQueue.trySend(SppPacketEncoder.buildPacket(SppPacketEncoder.MSG_ID_SET_SPATIAL_AUDIO, byteArrayOf(1)))
-            packetQueue.trySend(SppPacketEncoder.buildPacket(SppPacketEncoder.MSG_ID_SPATIAL_AUDIO_CONTROL, byteArrayOf(0)))
+            packetQueue.trySend(packet(SppPacketEncoder.MSG_ID_SET_SPATIAL_AUDIO, byteArrayOf(1)))
+            packetQueue.trySend(packet(SppPacketEncoder.MSG_ID_SPATIAL_AUDIO_CONTROL, byteArrayOf(0)))
             
             if (!wasActive || keepAliveJob?.isActive != true) {
                 keepAliveJob?.cancel()
@@ -714,7 +685,7 @@ class BudsController(
                     while (true) {
                         delay(2000)
                         if (deviceState.isSpatialActive.value) {
-                            packetQueue.trySend(SppPacketEncoder.buildPacket(SppPacketEncoder.MSG_ID_SPATIAL_AUDIO_CONTROL, byteArrayOf(4)))
+                            packetQueue.trySend(packet(SppPacketEncoder.MSG_ID_SPATIAL_AUDIO_CONTROL, byteArrayOf(4)))
                         }
                     }
                 }
@@ -727,23 +698,23 @@ class BudsController(
         deviceState.isSpatialActive.value = false
         keepAliveJob?.cancel()
         kickstartJob?.cancel()
-        packetQueue.trySend(SppPacketEncoder.buildPacket(SppPacketEncoder.MSG_ID_SET_SPATIAL_AUDIO, byteArrayOf(0)))
-        packetQueue.trySend(SppPacketEncoder.buildPacket(SppPacketEncoder.MSG_ID_SPATIAL_AUDIO_CONTROL, byteArrayOf(1)))
+        packetQueue.trySend(packet(SppPacketEncoder.MSG_ID_SET_SPATIAL_AUDIO, byteArrayOf(0)))
+        packetQueue.trySend(packet(SppPacketEncoder.MSG_ID_SPATIAL_AUDIO_CONTROL, byteArrayOf(1)))
         
         kickstartJob = scope.launch {
             delay(1500) 
             
             if (spatialConsumers.isNotEmpty()) {
                 deviceState.isSpatialActive.value = true
-                packetQueue.trySend(SppPacketEncoder.buildPacket(SppPacketEncoder.MSG_ID_SET_SPATIAL_AUDIO, byteArrayOf(1)))
-                packetQueue.trySend(SppPacketEncoder.buildPacket(SppPacketEncoder.MSG_ID_SPATIAL_AUDIO_CONTROL, byteArrayOf(0)))
+                packetQueue.trySend(packet(SppPacketEncoder.MSG_ID_SET_SPATIAL_AUDIO, byteArrayOf(1)))
+                packetQueue.trySend(packet(SppPacketEncoder.MSG_ID_SPATIAL_AUDIO_CONTROL, byteArrayOf(0)))
                 
                 keepAliveJob?.cancel()
                 keepAliveJob = scope.launch {
                     while (true) {
                         delay(2000)
                         if (deviceState.isSpatialActive.value) {
-                            packetQueue.trySend(SppPacketEncoder.buildPacket(SppPacketEncoder.MSG_ID_SPATIAL_AUDIO_CONTROL, byteArrayOf(4)))
+                            packetQueue.trySend(packet(SppPacketEncoder.MSG_ID_SPATIAL_AUDIO_CONTROL, byteArrayOf(4)))
                         }
                     }
                 }
@@ -767,8 +738,8 @@ class BudsController(
                 if (spatialConsumers.isNotEmpty()) return@launch
             }
             Log.i(TAG, "Stopping spatial sensor (no more consumers)")
-            packetQueue.trySend(SppPacketEncoder.buildPacket(SppPacketEncoder.MSG_ID_SPATIAL_AUDIO_CONTROL, byteArrayOf(1)))
-            packetQueue.trySend(SppPacketEncoder.buildPacket(SppPacketEncoder.MSG_ID_SET_SPATIAL_AUDIO, byteArrayOf(0)))
+            packetQueue.trySend(packet(SppPacketEncoder.MSG_ID_SPATIAL_AUDIO_CONTROL, byteArrayOf(1)))
+            packetQueue.trySend(packet(SppPacketEncoder.MSG_ID_SET_SPATIAL_AUDIO, byteArrayOf(0)))
             deviceState.isSpatialActive.value = false
             keepAliveJob?.cancel()
         }
@@ -776,7 +747,7 @@ class BudsController(
 
     fun toggleNoiseControl() {
         val current = lastSentNcMode ?: deviceState.manualNoiseControl.value
-        val next = when (current) {
+        val next = effectiveModel.value.ambientToggle(current) ?: when (current) {
             NoiseControlMode.NOISE_CANCELLATION -> if (effectiveModel.value.supportsTransparencyNC) NoiseControlMode.TRANSPARENT else NoiseControlMode.OFF
             NoiseControlMode.TRANSPARENT -> NoiseControlMode.NOISE_CANCELLATION
             else -> NoiseControlMode.NOISE_CANCELLATION

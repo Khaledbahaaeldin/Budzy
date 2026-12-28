@@ -33,6 +33,13 @@ Bud Buddy is an improved, open-source alternative to the Samsung Galaxy Buds Man
 | **Galaxy Buds 2 Pro** | ✅ Supported | ⚠️ Experimental |
 | **Galaxy Buds 2** | ✅ Supported | ⚠️ Experimental |
 | **Galaxy Buds FE** | ✅ Supported | ❌ Not Supported |
+| **Galaxy Buds Pro** | 🧪 Untested | ❌ Not Supported |
+| **Galaxy Buds Live** | 🧪 Untested | ❌ Not Supported |
+| **Galaxy Buds+** | 🧪 Untested | ❌ Not Supported |
+| **Galaxy Buds** | 🧪 Untested | ❌ Not Supported |
+
+Untested pairs are built from [GalaxyBudsClient](https://github.com/timschneeb/GalaxyBudsClient)'s protocol notes and
+checked against messages captured from real earbuds, but nobody has tried them with this app yet. Reports are welcome.
 
 ## Building from Source
 

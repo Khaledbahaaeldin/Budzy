@@ -19,9 +19,38 @@ class BudsPacketParser(
         private const val TAG = "BudsPacketParser"
     }
 
+    private fun apply(status: BudsStatus) = with(deviceState) {
+        status.batteryL?.let { batteryL.value = it }
+        status.batteryR?.let { batteryR.value = it }
+        status.batteryCase?.let { batteryCase.value = it }
+        status.placementL?.let { placementL.value = it }
+        status.placementR?.let { placementR.value = it }
+        status.mode?.let(controller::confirmNcMode)
+        status.ambientVolume?.let { ambientSoundVolume.value = it }
+        status.ancLevel?.let { ancLevel.value = it }
+        status.conversationDetection?.let { conversationDetectionEnabled.value = it }
+        status.oneEarbudNoiseControl?.let { oneEarbudNoiseControlEnabled.value = it }
+        status.ambientDuringCalls?.let { useAmbientSoundDuringCalls.value = it }
+        status.inEarForCalls?.let { inEarDetectionForCalls.value = it }
+        status.balance?.let { stereoBalance.value = it }
+        status.temperatureL?.let { temperatureL.value = it }
+        status.temperatureR?.let { temperatureR.value = it }
+    }
+
     fun parsePacket(msgId: Byte, payload: ByteArray, payloadSize: Int) {
         if (msgId == 0x61.toByte() || msgId == 0x26.toByte()) {
             Log.d(TAG, "Received msgId: 0x${msgId.toUByte().toString(16)}, size: $payloadSize, payload: ${payload.joinToString("") { "%02X".format(it) }}")
+        }
+
+        val model = controller.effectiveModel.value
+        if (model.isOlder) {
+            val status = OlderBuds.read(model, msgId, payload)
+            if (status != null) {
+                apply(status)
+                return
+            }
+            // The first Buds share none of the layouts below; the others share the rest of them.
+            if (model == BudsModel.BUDS && msgId == 0x26.toByte()) return
         }
 
         if (msgId == 0x60.toByte()) {

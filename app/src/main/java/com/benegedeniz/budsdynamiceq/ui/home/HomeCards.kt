@@ -225,7 +225,7 @@ internal fun HomeTiles(ui: HomeUi, actions: HomeActions, modifier: Modifier = Mo
         }
         Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             ActionTile(R.string.wear_state_actions, Icons.Rounded.AccessibilityNew, scheme.surface, scheme.onSurface, buds.isConnected, actions.onWearActions, Modifier.weight(1f).fillMaxHeight())
-            ActionTile(R.string.left_right_sound_balance, Icons.Rounded.Balance, scheme.surface, scheme.onSurface, buds.isConnected, actions.onBalance, Modifier.weight(1.15f).fillMaxHeight())
+            if (buds.effectiveModel.supportsBalance) ActionTile(R.string.left_right_sound_balance, Icons.Rounded.Balance, scheme.surface, scheme.onSurface, buds.isConnected, actions.onBalance, Modifier.weight(1.15f).fillMaxHeight())
         }
     }
 }
@@ -359,7 +359,7 @@ internal fun AutomaticSettings(ui: HomeUi, actions: HomeActions, modifier: Modif
             if (model.supportsTransparencyNC) add(
                 SwitchRow(R.string.auto_pause_media, R.string.pauses_media_when_ambient_mode_is_trigge, ui.pauseOnTransparent, buds.isConnected, actions.onPauseOnTransparent)
             )
-            add(SwitchRow(R.string.auto_play_on_anc, R.string.plays_media_when_anc_is_triggered, ui.playOnAnc, buds.isConnected, actions.onPlayOnAnc))
+            if (model.supportsAnc) add(SwitchRow(R.string.auto_play_on_anc, R.string.plays_media_when_anc_is_triggered, ui.playOnAnc, buds.isConnected, actions.onPlayOnAnc))
         },
         modifier,
     )
@@ -369,29 +369,31 @@ internal fun AutomaticSettings(ui: HomeUi, actions: HomeActions, modifier: Modif
 internal fun MoreSettings(buds: BudsUiState, actions: HomeActions, modifier: Modifier = Modifier) {
     val model = buds.effectiveModel
     val on = buds.isConnected
+    val rows = buildList {
+        if (model.supportsOneEarbudNoiseControl) add(SwitchRow(R.string.noise_control_with_one_earbud, null, buds.oneEarbudNoiseControlEnabled, on, actions.onOneEarbud))
+        if (model.supportsAmbientDuringCalls) add(
+            SwitchRow(R.string.use_ambient_sound_during_calls, null, buds.useAmbientSoundDuringCalls, on, actions.onAmbientDuringCalls)
+        )
+        if (model.supportsInEarForCalls) add(SwitchRow(R.string.in_ear_detection_for_calls, R.string.play_calls_through_earbuds_when_in_ear_s, buds.inEarDetectionForCalls, on, actions.onInEarForCalls))
+        if (model.supportsDoubleTapEdge) add(
+            SwitchRow(R.string.double_tap_earbud_edge, R.string.double_tap_earbud_edge_desc, buds.doubleTapEdgeEnabled, on, actions.onDoubleTapEdge)
+        )
+    }
+    // The scale of the mode in use sits under the mode buttons; the other one stays reachable here.
+    val showAmbient = model.supportsTransparentVolume && !(on && buds.currentMode == NoiseControlMode.TRANSPARENT)
+    val showAnc = model.supportsAncLevel && !(on && buds.currentMode == NoiseControlMode.NOISE_CANCELLATION)
+    if (rows.isEmpty() && !showAmbient && !showAnc) return
     Column(modifier) {
         Text(
             stringResource(R.string.more_settings), style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(start = 8.dp, bottom = 10.dp).semantics { heading() },
         )
-        SwitchList(
-            buildList {
-                add(SwitchRow(R.string.noise_control_with_one_earbud, null, buds.oneEarbudNoiseControlEnabled, on, actions.onOneEarbud))
-                if (model.supportsTransparencyNC) add(
-                    SwitchRow(R.string.use_ambient_sound_during_calls, null, buds.useAmbientSoundDuringCalls, on, actions.onAmbientDuringCalls)
-                )
-                add(SwitchRow(R.string.in_ear_detection_for_calls, R.string.play_calls_through_earbuds_when_in_ear_s, buds.inEarDetectionForCalls, on, actions.onInEarForCalls))
-                if (model.supportsDoubleTapEdge) add(
-                    SwitchRow(R.string.double_tap_earbud_edge, R.string.double_tap_earbud_edge_desc, buds.doubleTapEdgeEnabled, on, actions.onDoubleTapEdge)
-                )
-            }
-        )
-        // The scale of the mode in use sits under the mode buttons; the other one stays reachable here.
-        if (model.supportsTransparentVolume && !(on && buds.currentMode == NoiseControlMode.TRANSPARENT)) {
+        if (rows.isNotEmpty()) SwitchList(rows)
+        if (showAmbient) {
             AmbientVolume(buds, actions.onAmbientVolume, Modifier.padding(top = 18.dp))
         }
-        if (model.supportsAncLevel && !(on && buds.currentMode == NoiseControlMode.NOISE_CANCELLATION)) {
+        if (showAnc) {
             AncStrength(buds, actions.onAncLevel, Modifier.padding(top = 18.dp))
         }
     }

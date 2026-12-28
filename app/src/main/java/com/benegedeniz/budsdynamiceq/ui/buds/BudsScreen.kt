@@ -274,16 +274,7 @@ fun BudsScreen(
                     HorizontalDivider(modifier = Modifier.padding(horizontal = 8.dp))
                     
                     // Manual model options
-                    val models = listOf(
-                        BudsModel.BUDS_4_PRO,
-                        BudsModel.BUDS_4,
-                        BudsModel.BUDS_3_PRO,
-                        BudsModel.BUDS_3,
-                        BudsModel.BUDS_3_FE,
-                        BudsModel.BUDS_2_PRO,
-                        BudsModel.BUDS_2,
-                        BudsModel.BUDS_FE
-                    )
+                    val models = BudsModel.entries - BudsModel.UNKNOWN
                     models.forEach { model ->
                         Row(
                             modifier = Modifier

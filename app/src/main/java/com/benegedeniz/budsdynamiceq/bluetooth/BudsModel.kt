@@ -1,5 +1,7 @@
 package com.benegedeniz.budsdynamiceq.bluetooth
 
+import com.benegedeniz.budsdynamiceq.data.model.NoiseControlMode
+
 enum class BudsModel(
     @param:androidx.annotation.StringRes val displayNameRes: Int,
     val supportsAdaptiveNC: Boolean,
@@ -14,7 +16,13 @@ enum class BudsModel(
     val supportsTransparentVolume: Boolean = false,
     val maxAmbientVolume: Int = 0,
     val supportsAncLevel: Boolean = false,
-    val maxAncLevel: Int = 0
+    val maxAncLevel: Int = 0,
+    val wire: BudsWire = BudsWire.MODERN,
+    val supportsAnc: Boolean = true,
+    val supportsOneEarbudNoiseControl: Boolean = true,
+    val supportsInEarForCalls: Boolean = true,
+    val supportsAmbientDuringCalls: Boolean = supportsTransparencyNC,
+    val supportsBalance: Boolean = true
 ) {
     BUDS_4_PRO(
         displayNameRes = com.benegedeniz.budsdynamiceq.R.string.model_buds_4_pro,
@@ -144,6 +152,94 @@ enum class BudsModel(
         supportsAncLevel = true,
         maxAncLevel = 1
     ),
+    BUDS_PRO(
+        displayNameRes = com.benegedeniz.budsdynamiceq.R.string.model_buds_pro,
+        supportsAdaptiveNC = false,
+        supportsTransparencyNC = true,
+        supportsConversationDetection = true,
+        supportsFitTest = false,
+        supportsHeadGestures = false,
+        isExperimentalGestures = false,
+        supportsFmgRingWhileWearing = false,
+        supportsDoubleTapEdge = false,
+        supportsCustomEqualizer = false,
+        supportsTransparentVolume = true,
+        maxAmbientVolume = 3,
+        supportsAncLevel = true,
+        maxAncLevel = 1,
+        wire = BudsWire.STANDARD,
+        supportsAnc = true,
+        supportsOneEarbudNoiseControl = true,
+        supportsInEarForCalls = true,
+        supportsAmbientDuringCalls = true,
+        supportsBalance = true
+    ),
+    BUDS_LIVE(
+        displayNameRes = com.benegedeniz.budsdynamiceq.R.string.model_buds_live,
+        supportsAdaptiveNC = false,
+        supportsTransparencyNC = false,
+        supportsConversationDetection = false,
+        supportsFitTest = false,
+        supportsHeadGestures = false,
+        isExperimentalGestures = false,
+        supportsFmgRingWhileWearing = false,
+        supportsDoubleTapEdge = false,
+        supportsCustomEqualizer = false,
+        supportsTransparentVolume = false,
+        maxAmbientVolume = 0,
+        supportsAncLevel = false,
+        maxAncLevel = 0,
+        wire = BudsWire.STANDARD,
+        supportsAnc = true,
+        supportsOneEarbudNoiseControl = false,
+        supportsInEarForCalls = true,
+        supportsAmbientDuringCalls = false,
+        supportsBalance = true
+    ),
+    BUDS_PLUS(
+        displayNameRes = com.benegedeniz.budsdynamiceq.R.string.model_buds_plus,
+        supportsAdaptiveNC = false,
+        supportsTransparencyNC = true,
+        supportsConversationDetection = false,
+        supportsFitTest = false,
+        supportsHeadGestures = false,
+        isExperimentalGestures = false,
+        supportsFmgRingWhileWearing = false,
+        supportsDoubleTapEdge = false,
+        supportsCustomEqualizer = false,
+        supportsTransparentVolume = true,
+        maxAmbientVolume = 2,
+        supportsAncLevel = false,
+        maxAncLevel = 0,
+        wire = BudsWire.STANDARD,
+        supportsAnc = false,
+        supportsOneEarbudNoiseControl = false,
+        supportsInEarForCalls = true,
+        supportsAmbientDuringCalls = true,
+        supportsBalance = false
+    ),
+    BUDS(
+        displayNameRes = com.benegedeniz.budsdynamiceq.R.string.model_buds,
+        supportsAdaptiveNC = false,
+        supportsTransparencyNC = true,
+        supportsConversationDetection = false,
+        supportsFitTest = false,
+        supportsHeadGestures = false,
+        isExperimentalGestures = false,
+        supportsFmgRingWhileWearing = false,
+        supportsDoubleTapEdge = false,
+        supportsCustomEqualizer = false,
+        supportsTransparentVolume = true,
+        maxAmbientVolume = 4,
+        supportsAncLevel = false,
+        maxAncLevel = 0,
+        wire = BudsWire.ORIGINAL,
+        supportsAnc = false,
+        supportsOneEarbudNoiseControl = false,
+        supportsInEarForCalls = false,
+        supportsAmbientDuringCalls = false,
+        supportsBalance = false
+    ),
     UNKNOWN(
         displayNameRes = com.benegedeniz.budsdynamiceq.R.string.model_buds_unknown,
         supportsAdaptiveNC = true,
@@ -159,5 +255,49 @@ enum class BudsModel(
         maxAmbientVolume = 4,
         supportsAncLevel = true,
         maxAncLevel = 4
-    )
+    );
+
+    /** Buds, Buds+, Buds Live and Buds Pro; see [OlderBuds]. */
+    val isOlder: Boolean get() = wire != BudsWire.MODERN
+
+    /** Pairs that can let sound in while only one earbud is worn. */
+    val allowsAmbientWithOneEarbud: Boolean
+        get() = this == BUDS_3_PRO || this == BUDS_4_PRO || this == BUDS_PLUS || this == BUDS
+
+    fun supports(mode: NoiseControlMode): Boolean = when (mode) {
+        NoiseControlMode.NOISE_CANCELLATION -> supportsAnc
+        NoiseControlMode.TRANSPARENT -> supportsTransparencyNC
+        NoiseControlMode.ADAPTIVE -> supportsAdaptiveNC
+        else -> true
+    }
+
+    /** What a noise button should do on pairs without noise cancelling; null leaves it to the usual cycle. */
+    fun ambientToggle(current: NoiseControlMode?): NoiseControlMode? = when {
+        supportsAnc -> null
+        current == NoiseControlMode.TRANSPARENT -> NoiseControlMode.OFF
+        else -> NoiseControlMode.TRANSPARENT
+    }
+
+    companion object {
+        /** The model a pair's Bluetooth name gives away. Specific names come first, since "Galaxy Buds" is part of all of them. */
+        fun fromName(name: String): BudsModel {
+            fun has(part: String) = name.contains(part, ignoreCase = true)
+            return when {
+                has("Buds4 Pro") -> BUDS_4_PRO
+                has("Buds4") -> BUDS_4
+                has("Buds3 Pro") -> BUDS_3_PRO
+                has("Buds3 FE") -> BUDS_3_FE
+                has("Buds3") -> BUDS_3
+                has("Buds2 Pro") -> BUDS_2_PRO
+                has("Buds2") -> BUDS_2
+                has("Buds FE") -> BUDS_FE
+                has("Buds Pro") -> BUDS_PRO
+                has("Buds Live") -> BUDS_LIVE
+                has("Buds+") -> BUDS_PLUS
+                // The first pair is just "Galaxy Buds (A1B2)"; other words after it mean a model this app does not know.
+                Regex("""Galaxy Buds\s*(\(.*)?""", RegexOption.IGNORE_CASE).matches(name.trim()) -> BUDS
+                else -> UNKNOWN
+            }
+        }
+    }
 }

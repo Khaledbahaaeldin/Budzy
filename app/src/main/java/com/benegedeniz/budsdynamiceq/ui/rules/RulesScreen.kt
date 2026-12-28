@@ -860,7 +860,7 @@ fun RuleEditScreen(
                             onDismissRequest = { ncExpanded = false },
                             modifier = Modifier.background(MaterialTheme.colorScheme.surface)
                         ) {
-                            NoiseControlMode.entries.filter { (it != NoiseControlMode.ADAPTIVE || effectiveModel.supportsAdaptiveNC) && (it != NoiseControlMode.TRANSPARENT || effectiveModel.supportsTransparencyNC) }.forEach { ncMode ->
+                            NoiseControlMode.entries.filter { effectiveModel.supports(it) }.forEach { ncMode ->
                                 DropdownMenuItem(
                                     text = { Text(stringResource(ncMode.displayNameRes)) },
                                     onClick = {

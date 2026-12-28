@@ -354,6 +354,10 @@
 	<string name="place_unknown">Unknown</string>
 	<string name="trigger_earbud_removed">Single Earbud Worn</string>
 	<string name="trigger_both_worn">Both Earbuds Worn</string>
+	<string name="model_buds">Galaxy Buds</string>
+	<string name="model_buds_plus">Galaxy Buds+</string>
+	<string name="model_buds_live">Galaxy Buds Live</string>
+	<string name="model_buds_pro">Galaxy Buds Pro</string>
 	<string name="model_buds_2">Galaxy Buds2</string>
 	<string name="model_buds_2_pro">Galaxy Buds2 Pro</string>
 	<string name="model_buds_3">Galaxy Buds3</string>

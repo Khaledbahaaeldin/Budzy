@@ -138,14 +138,15 @@ fun NoiseHero(
         position.animateTo(index.toFloat(), motion.defaultSpatialSpec())
     }
 
-    val showArt = state.isConnected && hasEarbudArt(state.effectiveModel)
+    val sheets = remember(state.effectiveModel, state.isConnected) { if (state.isConnected) earbudSheets(state.effectiveModel) else null }
+    val showArt = sheets != null
     val context = LocalContext.current
-    val art by produceState<EarbudArt?>(null, showArt) {
-        if (showArt && value == null) {
+    val art by produceState<EarbudArt?>(null, sheets?.left) {
+        if (sheets != null) {
             value = withContext(Dispatchers.IO) {
                 EarbudArt(
-                    ImageBitmap.imageResource(context.resources, R.drawable.bud_left_graphite),
-                    ImageBitmap.imageResource(context.resources, R.drawable.bud_right_graphite),
+                    ImageBitmap.imageResource(context.resources, sheets.left),
+                    ImageBitmap.imageResource(context.resources, sheets.right),
                 )
             }
         }

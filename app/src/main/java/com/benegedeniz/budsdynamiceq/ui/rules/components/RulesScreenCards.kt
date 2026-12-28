@@ -149,7 +149,7 @@ fun GlobalDefaultsCard(
                             onDismissRequest = { ncExpanded = false },
                             modifier = Modifier.background(MaterialTheme.colorScheme.surface, RoundedCornerShape(16.dp))
                         ) {
-                            NoiseControlMode.entries.filter { it != NoiseControlMode.DEFAULT && (it != NoiseControlMode.ADAPTIVE || effectiveModel.supportsAdaptiveNC) && (it != NoiseControlMode.TRANSPARENT || effectiveModel.supportsTransparencyNC) }.forEach { ncMode ->
+                            NoiseControlMode.entries.filter { it != NoiseControlMode.DEFAULT && effectiveModel.supports(it) }.forEach { ncMode ->
                                 DropdownMenuItem(
                                     text = { Text(stringResource(ncMode.displayNameRes)) },
                                     onClick = {

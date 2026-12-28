@@ -127,7 +127,7 @@ class NotificationCoordinator(
                 val rText = localizedContext.getString(R.string.percentage_format, state.deviceState.bR.toString())
                 
                 val wearingOne = (isLWorn && !isRWorn) || (isRWorn && !isLWorn)
-                val toggleText = if (wearingOne && !state.deviceState.oneEarbudEnabled) {
+                val toggleText = if ((wearingOne && !state.deviceState.oneEarbudEnabled) || !budsController.effectiveModel.value.supportsAnc) {
                     localizedContext.getString(R.string.toggle_off_ambient)
                 } else if (!budsController.effectiveModel.value.supportsTransparencyNC) {
                     localizedContext.getString(R.string.toggle_anc_off)

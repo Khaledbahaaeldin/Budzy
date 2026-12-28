@@ -1044,11 +1044,11 @@ fun NoiseControlsCard(
                 add(NoiseControlMode.OFF)
                 if (effectiveModel.supportsTransparencyNC) add(NoiseControlMode.TRANSPARENT)
                 if (effectiveModel.supportsAdaptiveNC) add(NoiseControlMode.ADAPTIVE)
-                add(NoiseControlMode.NOISE_CANCELLATION)
+                if (effectiveModel.supportsAnc) add(NoiseControlMode.NOISE_CANCELLATION)
             }
             val bothInEar = isConnected && placementL == PlacementState.WEARING && placementR == PlacementState.WEARING
             val anyInEar = isConnected && (placementL == PlacementState.WEARING || placementR == PlacementState.WEARING)
-            val isBudsTransparencyAllowed = effectiveModel == BudsModel.BUDS_3_PRO || effectiveModel == BudsModel.BUDS_4_PRO
+            val isBudsTransparencyAllowed = effectiveModel.allowsAmbientWithOneEarbud
             controls.forEach { mode ->
                 val isSelected = activeNoiseControl == mode
                 val isModeEnabled = if (!isConnected || !anyInEar) {

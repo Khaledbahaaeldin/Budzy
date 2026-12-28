@@ -11,8 +11,12 @@ class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(HERE), **kwargs)
 
+    def end_headers(self):
+        self.send_header("Cache-Control", "no-store")
+        super().end_headers()
+
     def do_POST(self):
-        match = re.fullmatch(r"/save/(bud_[a-z_]+\.webp)", self.path)
+        match = re.fullmatch(r"/save/(bud_[a-z0-9_]+\.webp)", self.path)
         if not match:
             self.send_error(404)
             return

@@ -55,7 +55,7 @@ class BudsService : Service() {
                                  (pR == com.benegedeniz.budsdynamiceq.data.model.PlacementState.WEARING && pL != com.benegedeniz.budsdynamiceq.data.model.PlacementState.WEARING)
                                  
                 val effectiveModel = budsController.effectiveModel.value
-                val nextMode = if (wearingOne && !oneEarbudEnabled) {
+                val nextMode = effectiveModel.ambientToggle(currentNc) ?: if (wearingOne && !oneEarbudEnabled) {
                     if (currentNc == NoiseControlMode.TRANSPARENT) NoiseControlMode.OFF else if (effectiveModel.supportsTransparencyNC) NoiseControlMode.TRANSPARENT else NoiseControlMode.OFF
                 } else {
                     if (currentNc == NoiseControlMode.NOISE_CANCELLATION) {

@@ -2,8 +2,10 @@ package com.benegedeniz.budsdynamiceq.bluetooth
 
 object SppPacketEncoder {
     
-    private const val SOM: Byte = 0xFD.toByte()
-    private const val EOM: Byte = 0xDD.toByte()
+    internal const val SOM: Byte = 0xFD.toByte()
+    internal const val EOM: Byte = 0xDD.toByte()
+    internal const val ORIGINAL_SOM: Byte = 0xFE.toByte()
+    internal const val ORIGINAL_EOM: Byte = 0xEE.toByte()
     const val MSG_ID_EQUALIZER: Byte = 0x86.toByte()
     const val MSG_ID_CUSTOM_EQUALIZE_SEND: Byte = 137.toByte() // 0x89; Buds 3/4 custom 9-band table
     const val MSG_ID_NOISE_CONTROLS: Byte = 0x78.toByte()
@@ -27,12 +29,15 @@ object SppPacketEncoder {
      * N bytes: payload
      * 2 bytes: CRC16 over message ID + payload
      * 1 byte: EOM (0xDD)
+     *
+     * The first Galaxy Buds use the markers 0xFE and 0xEE, and a type byte (Request=0) plus a one-byte size as header.
      */
-    fun buildPacket(msgId: Byte, payload: ByteArray): ByteArray {
+    fun buildPacket(msgId: Byte, payload: ByteArray, wire: BudsWire = BudsWire.MODERN): ByteArray {
+        val original = wire == BudsWire.ORIGINAL
         val size = 1 + payload.size + 2 // MsgId (1) + Payload + CRC (2)
         
         // Header bytes (2 bytes)
-        val headerBytes = byteArrayOf(
+        val headerBytes = if (original) byteArrayOf(0, size.toByte()) else byteArrayOf(
             (size and 0xFF).toByte(),
             ((size shr 8) and 0xFF).toByte() // Type=Request (0), IsFragment=No (0)
         )
@@ -45,7 +50,7 @@ object SppPacketEncoder {
 
         val packet = ByteArray(1 + 2 + 1 + payload.size + 2 + 1)
         var offset = 0
-        packet[offset++] = SOM
+        packet[offset++] = if (original) ORIGINAL_SOM else SOM
         packet[offset++] = headerBytes[0]
         packet[offset++] = headerBytes[1]
         packet[offset++] = msgId
@@ -56,7 +61,7 @@ object SppPacketEncoder {
         packet[offset++] = (crc and 0xFF).toByte()
         packet[offset++] = ((crc shr 8) and 0xFF).toByte()
         
-        packet[offset] = EOM
+        packet[offset] = if (original) ORIGINAL_EOM else EOM
         
         return packet
     }

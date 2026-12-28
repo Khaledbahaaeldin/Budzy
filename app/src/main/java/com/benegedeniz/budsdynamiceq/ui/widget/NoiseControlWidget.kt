@@ -112,12 +112,12 @@ fun WidgetContent(
                 add(NoiseControlMode.OFF)
                 if (effectiveModel.supportsTransparencyNC) add(NoiseControlMode.TRANSPARENT)
                 if (effectiveModel.supportsAdaptiveNC) add(NoiseControlMode.ADAPTIVE)
-                add(NoiseControlMode.NOISE_CANCELLATION)
+                if (effectiveModel.supportsAnc) add(NoiseControlMode.NOISE_CANCELLATION)
             }
 
             controls.forEach { mode ->
                 val isSelected = activeNoiseControl == mode
-                val isBudsTransparencyAllowed = effectiveModel == com.benegedeniz.budsdynamiceq.bluetooth.BudsModel.BUDS_3_PRO || effectiveModel == com.benegedeniz.budsdynamiceq.bluetooth.BudsModel.BUDS_4_PRO
+                val isBudsTransparencyAllowed = effectiveModel.allowsAmbientWithOneEarbud
                 val isModeEnabled = if (!isConnected || !anyInEar) {
                     false
                 } else if (bothInEar || oneEarbudNoiseControlEnabled) {
