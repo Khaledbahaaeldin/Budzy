@@ -1,6 +1,7 @@
 package com.benegedeniz.budsdynamiceq.bluetooth
 
 import android.util.Log
+import com.benegedeniz.budsdynamiceq.data.model.BudsFinish
 import com.benegedeniz.budsdynamiceq.data.model.FitTestResult
 import com.benegedeniz.budsdynamiceq.data.model.NoiseControlMode
 import com.benegedeniz.budsdynamiceq.data.model.PlacementState
@@ -43,6 +44,7 @@ class BudsPacketParser(
         }
 
         val model = controller.effectiveModel.value
+        if (msgId == 0x61.toByte()) BudsFinish.fromStatus(model, payload)?.let { deviceState.detectedFinish.value = it }
         if (model.isOlder) {
             val status = OlderBuds.read(model, msgId, payload)
             if (status != null) {

@@ -104,9 +104,11 @@ class BudsViewModel(application: Application) : AndroidViewModel(application) {
     private val modelState = combine(
         budsController.connectedModel,
         budsController.modelOverride,
-        budsController.effectiveModel
-    ) { connected, override, effective ->
-        ModelGroup(connected, override, effective)
+        budsController.effectiveModel,
+        budsController.savedFinish,
+        budsController.detectedFinish
+    ) { connected, override, effective, savedFinish, detectedFinish ->
+        ModelGroup(connected, override, effective, savedFinish, detectedFinish)
     }
 
     val uiState: StateFlow<BudsUiState> = combine(
@@ -166,7 +168,9 @@ class BudsViewModel(application: Application) : AndroidViewModel(application) {
             
             connectedModel = mod.connected,
             modelOverride = mod.override,
-            effectiveModel = mod.effective
+            effectiveModel = mod.effective,
+            savedFinish = mod.savedFinish,
+            detectedFinish = mod.detectedFinish
         )
     }.stateIn(
         scope = viewModelScope,
@@ -203,6 +207,10 @@ class BudsViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setModelOverride(model: com.benegedeniz.budsdynamiceq.bluetooth.BudsModel?) {
         budsController.setModelOverride(model)
+    }
+
+    fun setFinish(finish: com.benegedeniz.budsdynamiceq.data.model.BudsFinish) {
+        budsController.setFinish(finish)
     }
 
     fun setConversationDetection(enabled: Boolean) {
@@ -332,5 +340,7 @@ private data class FeaturesGroup(
     val convDet: Boolean, val oneEarNC: Boolean, val ambCall: Boolean, val inEarCall: Boolean, val doubleTap: Boolean, val balance: Int, val ambientVolume: Int, val ancLevel: Int
 )
 private data class ModelGroup(
-    val connected: BudsModel, val override: BudsModel?, val effective: BudsModel
+    val connected: BudsModel, val override: BudsModel?, val effective: BudsModel,
+    val savedFinish: com.benegedeniz.budsdynamiceq.data.model.BudsFinish?,
+    val detectedFinish: com.benegedeniz.budsdynamiceq.data.model.BudsFinish?
 )

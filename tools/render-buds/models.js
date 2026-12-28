@@ -35,6 +35,19 @@ function brushed(color) {
   return metal(color, .36, { bumpMap: bump, bumpScale: .0012 });
 }
 
+/** Glossy paint over metal, from plain gloss (0) to near chrome (1). */
+const lacquer = (color, metalness, roughness = .2) => new THREE.MeshPhysicalMaterial({
+  color: lin(color), roughness, metalness, clearcoat: 1, clearcoatRoughness: .08, side: 2 });
+/** The Thom Browne stripe: `width` model units across, centred on a patch. Red stays on the left of the mirrored earbud too. */
+function stripes(base, width, side) {
+  const map = canvasTexture(512, (c, s) => {
+    c.fillStyle = base; c.fillRect(0, 0, s, s);
+    for (const [color, from, to] of [['#f6f6f4', .1, .9], ['#c01530', .16, .36], ['#14213f', .64, .84]]) { c.fillStyle = color; c.fillRect(from * s, 0, (to - from) * s, s); }
+  });
+  map.encoding = THREE.sRGBEncoding; map.wrapS = map.wrapT = THREE.ClampToEdgeWrapping; map.repeat.set((side === 'R' ? -1 : 1) / width, 1 / width); map.offset.set(.5, .5);
+  return new THREE.MeshPhysicalMaterial({ map, roughness: .4, clearcoat: .3, side: 2 });
+}
+
 /* ---------- geometry ---------- */
 /** Closed Catmull-Rom through evenly spaced radii: outline radius at an angle, counter-clockwise from +x. */
 function outline(radii) {
@@ -135,46 +148,48 @@ const superellipse = (a, b, e, n = 24) => Array.from({ length: n }, (_, i) => { 
 
 /* ---------- models ---------- */
 /** Buds and Buds+: a round button with a raised, rounded-triangle touch plate. Buds+ gained a second outer microphone. */
-function firstGen(ring, plate, soft, rim, plus) {
-  const G = new THREE.Group(), shell = plastic(ring, .16, .9), inner = plastic(soft, .5, .1);
+function firstGen({ ring, plate, soft, rim, plus, shine = 0, striped, side }) {
+  const G = new THREE.Group(), shell = lacquer(ring, shine, .16), inner = plastic(soft, .5, .1);
   const b = pebble({ radii: [.93, .93, .92, .9, .89, .9, .92, .93, .93, .94, .96, .99, 1, .98, .95, .94], front: .46, back: .56, seam: -.04, dome: .8 }, shell, inner); G.add(b);
   G.add(patch(b, { x: .02, y: .02, w: .765, radii: [.92, .95, .94, .84, .78, .84, .94, .95, .9, .84, .84, .9, .98, .9, .84, .84], lift: .008 }, plastic(rim, .5)));
-  G.add(patch(b, { x: .02, y: .02, w: .74, radii: [.92, .95, .94, .84, .78, .84, .94, .95, .9, .84, .84, .9, .98, .9, .84, .84], lift: .06 }, plastic(plate, .42, .25)));
+  G.add(patch(b, { x: .02, y: .02, w: .74, radii: [.92, .95, .94, .84, .78, .84, .94, .95, .9, .84, .84, .9, .98, .9, .84, .84], lift: .06 }, striped ? stripes(plate, .72, side) : (shine ? lacquer(plate, shine, .3) : plastic(plate, .42, .25))));
   G.add(dot(b, .02, -.83)); if (plus) G.add(patch(b, { x: .6, y: .56, w: .06, h: .026, roll: -.8, lift: .003 }, plastic('#08090a', .7)));
   // The silicone wing that locks into the ear.
   const wing = pebble({ radii: [.98, .97, .97, 1.0, 1.08, 1.2, 1.16, 1.0, .96, .96, .96, .96, .97, .98, .98, .98], front: .1, back: .14, groove: 0 }, inner, inner); wing.position.z = -.2; G.add(wing);
   G.add(tip([-.28, -.2, -.36], [-.62, -.3, -.72], .92, inner, plastic(soft, .62))); contacts(G, b, .4, .04); return G;
 }
 /** Buds Live: the kidney bean. No tip, a glossy shell, two microphones, a side grille and a long vent. */
-function live(color, dark) {
-  const G = new THREE.Group(), shell = new THREE.MeshPhysicalMaterial({ color: lin(color), roughness: .24, metalness: .55, clearcoat: 1, clearcoatRoughness: .08, side: 2 }), b = pebble({
+function live({ color, dark, shine = .55, striped, side }) {
+  const G = new THREE.Group(), shell = lacquer(color, shine, .24), b = pebble({
     radii: superellipse(.6, 1, 2.5), front: .46, back: .5, seam: -.12, groove: .012,
     warp: v => { v.x += .06 - .17 * v.y * v.y; if (v.x < .1) v.x += .12 * Math.exp(-((v.y / .3) ** 2)) * Math.min(1, (.1 - v.x) / .4); } }, shell, plastic(dark, .3, .8)); G.add(b);
   G.add(dot(b, 0, .5, .042)); G.add(dot(b, .24, -.36, .042));
-  G.add(patch(b, { x: .32, y: -.02, w: .026, h: .24, roll: .06, lift: .012, bend: 0 }, plastic(color, .3, .8)));
+  G.add(patch(b, { x: .32, y: -.02, w: .026, h: .24, roll: .06, lift: .012, bend: 0 }, shell));
+  if (striped) G.add(patch(b, { x: -.03, y: .84, w: .2, h: .085, lift: .004, radii: [1, 1.05, 1.28, 1.05, 1, 1.05, 1.28, 1.05] }, stripes(color, .4, side)));
   G.add(patch(b, { x: -.32, y: .02, w: .07, h: .17, lift: .006, radii: [1, 1.12, 1.08, 1.02, 1, 1.02, 1.08, 1.12, 1, 1.12, 1.08, 1.02, 1, 1.02, 1.08, 1.12] }, grille('#4a3a34', '#120c0a', 17)));
   G.add(patch(b, { x: -.12, y: .46, w: .24, h: .17, roll: .5, lift: .02, back: true }, grille('#3a3c40', '#0c0d0f', 7)));
   G.add(patch(b, { x: -.02, y: -.46, w: .1, lift: .006, back: true }, plastic('#08090a', .15, 1))); contacts(G, b, .22, 0); return G;
 }
 /** Buds Pro: a glossy egg over a matte base, with a curved vent, and the tip pointing down. */
-function pro(gloss, matte) {
+function pro({ gloss, matte, shine = 0 }) {
   const G = new THREE.Group(), base = plastic(matte, .55, .05), b = pebble({
-    radii: [.84, .87, .9, .92, .92, .9, .86, .8, .76, .76, .8, .84, .86, .86, .84, .83], front: .5, back: .5, seam: .02, groove: .03, dome: .9 }, plastic(gloss, .12, 1), base); G.add(b);
-  G.add(patch(b, { x: .26, y: -.36, w: .29, h: .115, roll: .62, lift: .008, bend: -.7, radii: [1, 1.12, 1.1, 1.02, 1, 1.02, 1.1, 1.12, 1, 1.12, 1.1, 1.02, 1, 1.02, 1.1, 1.12] }, plastic(gloss, .3, .5)));
+    radii: [.84, .87, .9, .92, .92, .9, .86, .8, .76, .76, .8, .84, .86, .86, .84, .83], front: .5, back: .5, seam: .02, groove: .03, dome: .9 }, lacquer(gloss, shine, .12), base); G.add(b);
+  G.add(patch(b, { x: .26, y: -.36, w: .29, h: .115, roll: .62, lift: .008, bend: -.7, radii: [1, 1.12, 1.1, 1.02, 1, 1.02, 1.1, 1.12, 1, 1.12, 1.1, 1.02, 1, 1.02, 1.1, 1.12] }, lacquer(gloss, shine, .3)));
   G.add(patch(b, { x: .26, y: -.36, w: .25, h: .08, roll: .62, lift: .014, bend: -.7, radii: [1, 1.12, 1.1, 1.02, 1, 1.02, 1.1, 1.12, 1, 1.12, 1.1, 1.02, 1, 1.02, 1.1, 1.12] }, grille('#6a6d73', '#08090a', 14)));
   G.add(patch(b, { x: -.32, y: .72, w: .09, h: .03, roll: .45, lift: .003 }, plastic('#08090a', .7)));
   const neck = pebble({ radii: ellipse(.6, .66), front: .36, back: .4, groove: 0 }, base, base); neck.position.set(-.16, -.42, -.24); G.add(neck);
   G.add(tip([-.2, -.52, -.3], [-.3, -.8, -.34], .92, base, plastic(matte, .62))); contacts(G, b, .3, .24); return G;
 }
 /** Buds2: a small glossy pebble, narrower at the top, with a large round tip. */
-function buds2(gloss, soft) {
+function buds2({ gloss, soft, striped, side }) {
   const G = new THREE.Group(), inner = plastic(soft, .3, .6);
   const b = pebble({ radii: [.8, .8, .82, .88, .95, .9, .82, .76, .76, .8, .87, .92, .93, .92, .88, .83], front: .5, back: .54, seam: -.08, dome: .92 }, plastic(gloss, .1, 1), inner); G.add(b);
+  if (striped) G.add(patch(b, { x: .02, y: .8, w: .15, h: .075, lift: .004, radii: [1, 1.05, 1.28, 1.05, 1, 1.05, 1.28, 1.05] }, stripes(gloss, .3, side)));
   G.add(dot(b, .3, .52, .034)); G.add(dot(b, .16, -.68, .034));
   G.add(tip([-.32, -.24, -.34], [-.72, -.26, -.62], .98, inner, plastic(soft, .58))); contacts(G, b, .34, .06); return G;
 }
 /** Buds2 Pro: a matte egg with a wide vent across the top. */
-function buds2Pro(shell, soft, silicone) {
+function buds2Pro({ shell, soft, silicone }) {
   const G = new THREE.Group(), inner = plastic(soft, .3, .5);
   const b = pebble({ radii: [.83, .81, .81, .87, .93, .87, .81, .79, .81, .86, .89, .88, .87, .88, .89, .86], front: .47, back: .58, seam: -.07 }, plastic(shell, .5, .12), inner); G.add(b);
   G.add(patch(b, { x: .02, y: .69, w: .32, h: .13, lift: .006, bend: -.55, radii: [1, 1.04, 1.02, 1, 1, 1, 1.02, 1.04, 1, .82, .62, .55, .53, .55, .62, .82] }, grille('#4d5056', '#08090a', 13)));
@@ -182,10 +197,10 @@ function buds2Pro(shell, soft, silicone) {
   G.add(tip([-.3, -.16, -.36], [-.72, -.2, -.62], .92, inner, plastic(silicone, .62))); contacts(G, b, .36, 0); return G;
 }
 /** Buds FE: a flat rounded-square touch plate inside a silicone sleeve with a pointed wing. */
-function fe(shell, plate, soft) {
+function fe({ shell, plate, soft, rim }) {
   const G = new THREE.Group(), inner = plastic(soft, .5, .1);
   const b = pebble({ radii: [.8, .79, .79, .81, .82, .8, .77, .74, .74, .78, .83, .87, .88, .87, .84, .82], front: .44, back: .54, seam: -.06, dome: .85 }, plastic(shell, .34, .35), inner); G.add(b);
-  G.add(patch(b, { x: .02, y: .02, w: .48, h: .59, roll: -.12, lift: .008, radii: [1, 1.03, 1.1, 1.03, 1, 1.03, 1.1, 1.03] }, plastic('#9fa3a9', .5)));
+  G.add(patch(b, { x: .02, y: .02, w: .48, h: .59, roll: -.12, lift: .008, radii: [1, 1.03, 1.1, 1.03, 1, 1.03, 1.1, 1.03] }, plastic(rim, .5)));
   G.add(patch(b, { x: .02, y: .02, w: .46, h: .57, roll: -.12, lift: .055, radii: [1, 1.03, 1.1, 1.03, 1, 1.03, 1.1, 1.03] }, plastic(plate, .3, .5)));
   G.add(dot(b, .47, .5, .03)); G.add(dot(b, -.06, -.72, .032));
   const wing = pebble({ radii: [.93, .93, .92, .96, 1.18, .98, .84, .8, .8, .82, .86, .9, .91, .9, .9, .92], front: .13, back: .18, groove: 0 }, inner, inner); wing.position.z = -.16; G.add(wing);
@@ -240,17 +255,88 @@ function openEar(G, b, soft) {
 const PEBBLE_POSE = { L: [-.1, .5, .12], R: [.15, -2.7, .2] };
 const LIVE_POSE = { L: [-.08, .4, -.18], R: [.08, -.5, .2] };
 const STEM_POSE = { L: [-.06, .3, .1], R: [.06, -2.65, .12] };
-const MODELS = {
-  buds: { pose: PEBBLE_POSE, size: .84, build: () => firstGen('#eceef0', '#f6f7f8', '#e3e5e8', '#9fa3a9', false) },
-  buds_plus: { pose: PEBBLE_POSE, size: .84, build: () => firstGen('#1b1c1f', '#2a2c30', '#222327', '#0c0d0f', true) },
-  buds_live: { pose: LIVE_POSE, size: .98, build: () => live('#cf7f5e', '#8f5440') },
-  buds_pro: { pose: { L: [-.1, .3, .12], R: PEBBLE_POSE.R }, size: .84, build: () => pro('#1d1e22', '#26272b') },
-  buds_2: { pose: PEBBLE_POSE, size: .88, build: () => buds2('#eceef0', '#e6e8ea') },
-  buds_2_pro: { pose: PEBBLE_POSE, size: .9, build: () => buds2Pro('#3d3f45', '#2b2d32', '#1f2024') },
-  buds_fe: { pose: PEBBLE_POSE, size: .9, build: () => fe('#eceef0', '#f7f8f9', '#e3e5e8') },
-  buds_3: { pose: STEM_POSE, size: .92, build: () => blade3({ head: '#c6c7c8', stem: '#b4b5b7', soft: '#6e7076', tipped: false, lights: true }) },
-  buds_3_pro: { pose: STEM_POSE, size: .92, build: () => blade3({ head: '#c6c7c8', stem: '#b4b5b7', soft: '#3a3b3f', tipped: true, lights: true }) },
-  buds_3_fe: { pose: STEM_POSE, size: .92, build: () => blade3({ head: '#3f434b', stem: '#444850', soft: '#2f3238', tipped: true, roughness: .42 }) },
-  buds_4: { pose: STEM_POSE, size: .93, build: () => blade4({ head: '#eceef0', soft: '#e0e2e5', blade: '#c3c5ca', tipped: false }) },
-  buds_4_pro: { pose: STEM_POSE, size: .915, build: () => blade4({ head: '#1f2125', soft: '#26282c', blade: '#8d9097', tipped: true }) },
+/** Every colour each pair was sold in. The first one stands in until the colour is known. */
+const FINISHES = {
+  buds: [firstGen, {
+    white: { ring: '#eceef0', plate: '#f6f7f8', soft: '#e3e5e8', rim: '#9fa3a9' },
+    black: { ring: '#1b1c1f', plate: '#2a2c30', soft: '#222327', rim: '#0c0d0f' },
+    silver: { ring: '#b9bec6', plate: '#d5d9e0', soft: '#a9adb4', rim: '#7b8088', shine: .7 },
+    yellow: { ring: '#f2dc3c', plate: '#f7e65e', soft: '#ead338', rim: '#a8961c' },
+  }],
+  buds_plus: [firstGen, {
+    black: { ring: '#1b1c1f', plate: '#2a2c30', soft: '#222327', rim: '#0c0d0f', plus: true },
+    white: { ring: '#eceef0', plate: '#f3f2f7', soft: '#e3e5e8', rim: '#9fa3a9', plus: true },
+    light_blue: { ring: '#a9cfe8', plate: '#b9cde4', soft: '#a6cce6', rim: '#6d94b0', plus: true },
+    pink: { ring: '#f79db0', plate: '#eda4b8', soft: '#f59bae', rim: '#b8687a', plus: true },
+    red: { ring: '#bd1622', plate: '#c81a2a', soft: '#b81a24', rim: '#5e0a10', plus: true },
+    deep_blue: { ring: '#262a86', plate: '#2226a0', soft: '#272b80', rim: '#0f1140', plus: true },
+    bts: { ring: '#26272b', plate: '#5a249e', soft: '#1b1c1f', rim: '#0c0d0f', plus: true },
+    thom_browne: { ring: '#7f8186', plate: '#85878b', soft: '#a3a5a9', rim: '#4e5054', plus: true, shine: .6, striped: true },
+  }],
+  buds_live: [live, {
+    bronze: { color: '#cf7f5e', dark: '#8f5440' },
+    black: { color: '#7b828d', dark: '#1d2026', shine: .85 },
+    white: { color: '#eff0f2', dark: '#d9dbde', shine: 0 },
+    onyx: { color: '#1b1d1f', dark: '#0f1011', shine: .15 },
+    red: { color: '#b3141c', dark: '#5e0a10', shine: .4 },
+    blue: { color: '#1b2590', dark: '#0d1248', shine: .4 },
+    thom_browne: { color: '#85878a', dark: '#5b5d60', shine: .35, striped: true },
+  }],
+  buds_pro: [pro, {
+    black: { gloss: '#1d1e22', matte: '#26272b' },
+    silver: { gloss: '#c9cbcf', matte: '#c3c5c9', shine: .9 },
+    violet: { gloss: '#a9a4e6', matte: '#a7a3d2', shine: .75 },
+    white: { gloss: '#eceef0', matte: '#e3e5e8' },
+  }],
+  buds_2: [buds2, {
+    white: { gloss: '#eceef0', soft: '#e6e8ea' },
+    graphite: { gloss: '#3b3c40', soft: '#4a4b50' },
+    onyx: { gloss: '#141517', soft: '#1c1d20' },
+    olive: { gloss: '#c3c49c', soft: '#c6c8a4' },
+    lavender: { gloss: '#cbbcdc', soft: '#cfc2e0' },
+    thom_browne: { gloss: '#eeeeec', soft: '#e8e8e6', striped: true },
+    maison_kitsune: { gloss: '#ecebd6', soft: '#e9e8d4' },
+  }],
+  buds_2_pro: [buds2Pro, {
+    graphite: { shell: '#3d3f45', soft: '#2b2d32', silicone: '#1f2024' },
+    white: { shell: '#eceef0', soft: '#e4e6e9', silicone: '#dcdee2' },
+    violet: { shell: '#b3a1cf', soft: '#a693c4', silicone: '#9a88b8' },
+  }],
+  buds_fe: [fe, {
+    white: { shell: '#eceef0', plate: '#f7f8f9', soft: '#e3e5e8', rim: '#9fa3a9' },
+    graphite: { shell: '#3e3f42', plate: '#46474a', soft: '#333437', rim: '#18191b' },
+  }],
+  buds_3: [blade3, {
+    silver: { head: '#c6c7c8', stem: '#b4b5b7', soft: '#6e7076', tipped: false, lights: true },
+    white: { head: '#eceef0', stem: '#e9ebed', soft: '#c9ccd1', tipped: false, lights: true, roughness: .25 },
+  }],
+  buds_3_pro: [blade3, {
+    silver: { head: '#c6c7c8', stem: '#b4b5b7', soft: '#3a3b3f', tipped: true, lights: true },
+    white: { head: '#eceef0', stem: '#e9ebed', soft: '#dfe1e5', tipped: true, lights: true, roughness: .25 },
+  }],
+  buds_3_fe: [blade3, {
+    black: { head: '#3f434b', stem: '#444850', soft: '#2f3238', tipped: true, roughness: .42 },
+    gray: { head: '#d2d3d2', stem: '#cfd0cf', soft: '#3a3c42', tipped: true, roughness: .42 },
+  }],
+  buds_4: [blade4, {
+    white: { head: '#eceef0', soft: '#e0e2e5', blade: '#c3c5ca', tipped: false },
+    black: { head: '#2b2f33', soft: '#26292d', blade: '#8d9097', tipped: false },
+  }],
+  buds_4_pro: [blade4, {
+    black: { head: '#1f2125', soft: '#26282c', blade: '#8d9097', tipped: true },
+    white: { head: '#eceef0', soft: '#e0e2e5', blade: '#c3c5ca', tipped: true },
+    pink_gold: { head: '#f3ddd6', soft: '#efd8d0', blade: '#e6cabf', tipped: true },
+  }],
 };
+const SHAPES = {
+  buds: { pose: PEBBLE_POSE, size: .84 }, buds_plus: { pose: PEBBLE_POSE, size: .84 }, buds_live: { pose: LIVE_POSE, size: .98 },
+  buds_pro: { pose: { L: [-.1, .3, .12], R: PEBBLE_POSE.R }, size: .84 }, buds_2: { pose: PEBBLE_POSE, size: .88 },
+  buds_2_pro: { pose: PEBBLE_POSE, size: .9 }, buds_fe: { pose: PEBBLE_POSE, size: .9 }, buds_3: { pose: STEM_POSE, size: .92 },
+  buds_3_pro: { pose: STEM_POSE, size: .92 }, buds_3_fe: { pose: STEM_POSE, size: .92 }, buds_4: { pose: STEM_POSE, size: .93 },
+  buds_4_pro: { pose: STEM_POSE, size: .915 },
+};
+/** One entry per model and finish, named like the files: buds_2_pro_graphite. */
+const MODELS = {};
+for (const [model, [shape, finishes]] of Object.entries(FINISHES)) for (const [finish, look] of Object.entries(finishes)) {
+  MODELS[`${model}_${finish}`] = { model, ...SHAPES[model], build: side => shape({ ...look, side }) };
+}

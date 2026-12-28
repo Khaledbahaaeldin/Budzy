@@ -2,6 +2,7 @@
 
 package com.benegedeniz.budsdynamiceq.ui.home
 
+import android.content.res.Resources
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
@@ -58,6 +59,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.benegedeniz.budsdynamiceq.R
+import com.benegedeniz.budsdynamiceq.data.model.BudsFinish
 import com.benegedeniz.budsdynamiceq.data.model.NoiseControlMode
 import com.benegedeniz.budsdynamiceq.data.model.PlacementState
 import com.benegedeniz.budsdynamiceq.ui.state.BudsUiState
@@ -79,13 +81,17 @@ private const val BUD_COLUMNS = 5
 private const val BUD_FRAME_PX = 416
 private const val BUD_FRAMES = 15
 private const val BUD_REST_FRAME = 7
-private const val BUD_YAW_RANGE = .6f
+internal const val BUD_YAW_RANGE = .6f
 private const val BUD_SIZE = 180f
 
 /** Seconds of drifting before the wave settles, so an untouched screen stops drawing frames. */
 private const val DRIFT_SECONDS = 14f
 
-private class EarbudArt(val left: ImageBitmap, val right: ImageBitmap)
+internal class EarbudArt(val left: ImageBitmap, val right: ImageBitmap)
+
+internal suspend fun loadEarbuds(resources: Resources, finish: BudsFinish) = withContext(Dispatchers.IO) {
+    EarbudArt(ImageBitmap.imageResource(resources, finish.left), ImageBitmap.imageResource(resources, finish.right))
+}
 
 /** How much outside noise reaches the ear, as the height of the wave inside the shape. */
 private fun noiseInside(mode: NoiseControlMode, ambientLevel: Float): Float = when (mode) {
@@ -138,18 +144,11 @@ fun NoiseHero(
         position.animateTo(index.toFloat(), motion.defaultSpatialSpec())
     }
 
-    val sheets = remember(state.effectiveModel, state.isConnected) { if (state.isConnected) earbudSheets(state.effectiveModel) else null }
-    val showArt = sheets != null
+    val finish = state.finish.takeIf { state.isConnected }
+    val showArt = finish != null
     val context = LocalContext.current
-    val art by produceState<EarbudArt?>(null, sheets?.left) {
-        if (sheets != null) {
-            value = withContext(Dispatchers.IO) {
-                EarbudArt(
-                    ImageBitmap.imageResource(context.resources, sheets.left),
-                    ImageBitmap.imageResource(context.resources, sheets.right),
-                )
-            }
-        }
+    val art by produceState<EarbudArt?>(null, finish) {
+        if (finish != null) value = loadEarbuds(context.resources, finish)
     }
     LaunchedEffect(art != null) {
         if (art != null) arrival.animateTo(1f, spring(.62f, 170f))
@@ -339,7 +338,7 @@ private fun traceWave(path: Path, u: Float, cx: Float, cy: Float, radius: Float,
     }
 }
 
-private fun DrawScope.drawBud(sheet: ImageBitmap, center: Offset, u: Float, yaw: Float, alpha: Float) {
+internal fun DrawScope.drawBud(sheet: ImageBitmap, center: Offset, u: Float, yaw: Float, alpha: Float) {
     val frame = (BUD_REST_FRAME + yaw / BUD_YAW_RANGE * BUD_REST_FRAME).roundToInt().coerceIn(0, BUD_FRAMES - 1)
     val side = (BUD_SIZE * u).roundToInt()
     drawImage(

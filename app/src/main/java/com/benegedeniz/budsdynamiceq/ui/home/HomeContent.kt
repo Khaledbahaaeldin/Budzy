@@ -33,6 +33,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Bluetooth
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.PowerSettingsNew
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
@@ -109,6 +110,7 @@ class HomeActions(
     val onDisconnect: () -> Unit = {},
     val onSelectDevice: () -> Unit = {},
     val onChangeModel: () -> Unit = {},
+    val onChangeFinish: () -> Unit = {},
     val onForgetDevice: () -> Unit = {},
     val onGrantNotificationAccess: () -> Unit = {},
     val onMode: (NoiseControlMode) -> Unit = {},
@@ -287,6 +289,21 @@ private fun DeviceMenu(buds: BudsUiState, isOpen: Boolean, onClose: () -> Unit, 
             pick(actions.onChangeModel),
             leadingIcon = { Icon(Icons.Rounded.Tune, null) },
         )
+        buds.finish?.let { finish ->
+            DropdownMenuItem(
+                {
+                    Column {
+                        Text(stringResource(R.string.change_finish))
+                        Text(
+                            stringResource(finish.nameRes),
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                },
+                pick(actions.onChangeFinish),
+                leadingIcon = { Icon(Icons.Rounded.Palette, null) },
+            )
+        }
         DropdownMenuItem(
             { Text(stringResource(R.string.forget_device), color = error) }, pick(actions.onForgetDevice),
             leadingIcon = { Icon(Icons.Rounded.Delete, null, tint = error) },

@@ -2,6 +2,7 @@ package com.benegedeniz.budsdynamiceq.ui.state
 
 import android.bluetooth.BluetoothDevice
 import com.benegedeniz.budsdynamiceq.bluetooth.BudsModel
+import com.benegedeniz.budsdynamiceq.data.model.BudsFinish
 import com.benegedeniz.budsdynamiceq.data.model.EqPreset
 import com.benegedeniz.budsdynamiceq.data.model.EqRule
 import com.benegedeniz.budsdynamiceq.data.model.FitTestResult
@@ -53,5 +54,18 @@ data class BudsUiState(
     
     val connectedModel: BudsModel = BudsModel.UNKNOWN,
     val modelOverride: BudsModel? = null,
-    val effectiveModel: BudsModel = BudsModel.UNKNOWN
-)
+    val effectiveModel: BudsModel = BudsModel.UNKNOWN,
+    val savedFinish: BudsFinish? = null,
+    val detectedFinish: BudsFinish? = null,
+) {
+    /** What the earbuds say, ignored when the user chose another model than the one connected. */
+    val ownFinish: BudsFinish? get() = detectedFinish?.takeIf { it.model == effectiveModel }
+
+    /** The colour to draw: picked, else reported, else the model's first. Null for an unknown model. */
+    val finish: BudsFinish? get() = pickedFinish ?: ownFinish ?: BudsFinish.of(effectiveModel).firstOrNull()
+
+    /** True from the first connection until a colour is picked, and again if the model is changed. */
+    val needsFinish: Boolean get() = isConnected && effectiveModel != BudsModel.UNKNOWN && pickedFinish == null
+
+    private val pickedFinish get() = savedFinish?.takeIf { it.model == effectiveModel }
+}

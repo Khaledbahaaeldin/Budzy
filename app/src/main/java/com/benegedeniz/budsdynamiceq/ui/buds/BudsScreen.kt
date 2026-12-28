@@ -24,6 +24,7 @@ import com.benegedeniz.budsdynamiceq.bluetooth.BudsModel
 import com.benegedeniz.budsdynamiceq.data.model.CustomEqualizer
 import com.benegedeniz.budsdynamiceq.data.model.EqPreset
 import com.benegedeniz.budsdynamiceq.ui.components.verticalScrollbar
+import com.benegedeniz.budsdynamiceq.ui.home.FinishSheet
 import com.benegedeniz.budsdynamiceq.ui.home.HomeActions
 import com.benegedeniz.budsdynamiceq.ui.home.HomeContent
 import com.benegedeniz.budsdynamiceq.ui.home.HomeUi
@@ -97,6 +98,16 @@ fun BudsScreen(
         }
     }
 
+    // Asks once per pair. The short wait lets the earbuds report their own colour first, so it is already chosen.
+    var showFinishSheet by remember { mutableStateOf(false) }
+    val shouldAskFinish = uiState.needsFinish && isActive && !showDeviceDialog && !showConnectingDialog && !showModelDialog
+    LaunchedEffect(shouldAskFinish) {
+        if (shouldAskFinish) {
+            delay(1200)
+            showFinishSheet = true
+        }
+    }
+
     HomeContent(
         ui = HomeUi(
             buds = uiState,
@@ -135,6 +146,7 @@ fun BudsScreen(
                 showDeviceDialog = true
             },
             onChangeModel = { showModelDialog = true },
+            onChangeFinish = { showFinishSheet = true },
             onForgetDevice = { viewModel.disconnect(forget = true) },
             onGrantNotificationAccess = { context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) },
             onMode = viewModel::applyImmediateNoiseControl,
@@ -159,6 +171,12 @@ fun BudsScreen(
         ),
         modifier = modifier,
     )
+
+    if (showFinishSheet && isConnected) {
+        FinishSheet(uiState, onPick = viewModel::setFinish, onClose = { showFinishSheet = false })
+    } else if (showFinishSheet) {
+        LaunchedEffect(Unit) { showFinishSheet = false }
+    }
 
     if (showDeviceDialog) {
         com.benegedeniz.budsdynamiceq.ui.components.DeviceSelectionDialog(

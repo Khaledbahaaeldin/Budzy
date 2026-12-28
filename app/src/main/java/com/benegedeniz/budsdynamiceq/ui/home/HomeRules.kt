@@ -1,7 +1,5 @@
 package com.benegedeniz.budsdynamiceq.ui.home
 
-import androidx.annotation.DrawableRes
-import com.benegedeniz.budsdynamiceq.R
 import com.benegedeniz.budsdynamiceq.bluetooth.BudsModel
 import com.benegedeniz.budsdynamiceq.data.model.EqPreset
 import com.benegedeniz.budsdynamiceq.data.model.NoiseControlMode
@@ -41,26 +39,6 @@ val BudsUiState.isEqualizerLockedByRule: Boolean
 
 val BudsUiState.shownPreset: EqPreset?
     get() = lastMatchedRule?.preset?.takeIf { it != EqPreset.DEFAULT && it != EqPreset.IGNORE } ?: manualPreset
-
-/** The rendered sheets of a pair: left shows its touch face, right shows the side that goes in the ear. */
-class EarbudSheets(@param:DrawableRes val left: Int, @param:DrawableRes val right: Int)
-
-/** Every model has its own render; an unknown one gets an icon instead. */
-fun earbudSheets(model: BudsModel): EarbudSheets? = when (model) {
-    BudsModel.BUDS -> EarbudSheets(R.drawable.bud_buds_left, R.drawable.bud_buds_right)
-    BudsModel.BUDS_PLUS -> EarbudSheets(R.drawable.bud_buds_plus_left, R.drawable.bud_buds_plus_right)
-    BudsModel.BUDS_LIVE -> EarbudSheets(R.drawable.bud_buds_live_left, R.drawable.bud_buds_live_right)
-    BudsModel.BUDS_PRO -> EarbudSheets(R.drawable.bud_buds_pro_left, R.drawable.bud_buds_pro_right)
-    BudsModel.BUDS_2 -> EarbudSheets(R.drawable.bud_buds_2_left, R.drawable.bud_buds_2_right)
-    BudsModel.BUDS_2_PRO -> EarbudSheets(R.drawable.bud_buds_2_pro_left, R.drawable.bud_buds_2_pro_right)
-    BudsModel.BUDS_FE -> EarbudSheets(R.drawable.bud_buds_fe_left, R.drawable.bud_buds_fe_right)
-    BudsModel.BUDS_3 -> EarbudSheets(R.drawable.bud_buds_3_left, R.drawable.bud_buds_3_right)
-    BudsModel.BUDS_3_PRO -> EarbudSheets(R.drawable.bud_buds_3_pro_left, R.drawable.bud_buds_3_pro_right)
-    BudsModel.BUDS_3_FE -> EarbudSheets(R.drawable.bud_buds_3_fe_left, R.drawable.bud_buds_3_fe_right)
-    BudsModel.BUDS_4 -> EarbudSheets(R.drawable.bud_buds_4_left, R.drawable.bud_buds_4_right)
-    BudsModel.BUDS_4_PRO -> EarbudSheets(R.drawable.bud_buds_4_pro_left, R.drawable.bud_buds_4_pro_right)
-    BudsModel.UNKNOWN -> null
-}
 
 fun isChargingShown(charging: Boolean, battery: Int, placement: PlacementState?): Boolean =
     charging && battery > 0 &&

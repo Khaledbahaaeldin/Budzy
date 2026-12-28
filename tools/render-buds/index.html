@@ -1,9 +1,9 @@
 <!doctype html><meta charset="utf-8"><title>Render earbud frames</title>
 <!--
   Renders the earbud sprite sheets used by the Home screen. Run serve.py, then open:
-    http://127.0.0.1:8766/                 resting frames of every model, nothing is written
+    http://127.0.0.1:8766/                 resting frames of every finish, nothing is written
     http://127.0.0.1:8766/?save            renders every sheet into app/src/main/res/drawable-nodpi
-    add &only=buds_live,buds_pro           limits either to some models
+    add &only=buds_live,buds_2_pro_white   limits either to some models or finishes
     add &spin                              shows the first and last yaw as well as the resting one
 -->
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
@@ -14,14 +14,14 @@ function studio(r){const sc=new THREE.Scene(),add=(c,i,x,y,z,w,h)=>{const m=new 
   const g=new THREE.PMREMGenerator(r),t=g.fromScene(sc,.03).texture;g.dispose();return t;}
 const COLS=5,ROWS=3,PX=416,REST=7,STEP=.6/7,UNITS=2.75,Z=9.6;
 const query=new URLSearchParams(location.search),save=query.has('save'),only=query.get('only');
-const names=Object.keys(MODELS).filter(n=>!only||only.split(',').includes(n));
+const names=Object.keys(MODELS).filter(n=>!only||only.split(',').some(o=>o===n||o===MODELS[n].model));
 const r=new THREE.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});
 r.outputEncoding=THREE.sRGBEncoding;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=.82;r.setPixelRatio(1);r.setSize(PX*2,PX*2,false);
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(2*Math.atan(UNITS/2/Z)*180/Math.PI,1,.1,50);cam.position.z=Z;scene.environment=studio(r);
 const key=new THREE.DirectionalLight(0xffffff,.55);key.position.set(-2.5,4,4);scene.add(key);
 /** Spins around the middle of the mesh, so it never drifts sideways between frames. */
 function mount(name,side){
-  const {build,pose,size}=MODELS[name],g=build(),c=new THREE.Box3().setFromObject(g).getCenter(new THREE.Vector3()),q=pose[side];
+  const {build,pose,size}=MODELS[name],g=build(side),c=new THREE.Box3().setFromObject(g).getCenter(new THREE.Vector3()),q=pose[side];
   g.position.sub(c);const b=new THREE.Group();b.add(g);b.scale.set(side==='L'?size:-size,size,size);
   b.turn=i=>b.rotation.set(q[0],q[1]+(i-REST)*STEP,q[2]);scene.add(b);return b;}
 function edges(c,w,h){const d=c.getImageData(0,0,w,h).data;let n=0;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if((x%PX===0||y%PX===0||x%PX===PX-1||y%PX===PX-1)&&d[(y*w+x)*4+3]>8)n++;return n;}
@@ -33,7 +33,7 @@ for(const name of names){const row=document.createElement('div');row.style='disp
     frames.forEach((f,i)=>{b.turn(f);r.render(scene,cam);c.drawImage(r.domElement,(i%cols)*PX,Math.floor(i/cols)*PX,PX,PX);});
     scene.remove(b);
     const clipped=edges(c,sheet.width,sheet.height),file=`bud_${name}_${side==='L'?'left':'right'}.webp`;let note=`${file} clipped ${clipped}`;
-    if(save){const blob=await new Promise(k=>sheet.toBlob(k,'image/webp',.88)),res=await fetch('/save/'+file,{method:'POST',body:blob});note+=`, ${blob.size} bytes, saved ${res.ok}`;}
+    if(save){const blob=await new Promise(k=>sheet.toBlob(k,'image/webp',.85)),res=await fetch('/save/'+file,{method:'POST',body:blob});note+=`, ${blob.size} bytes, saved ${res.ok}`;}
     out.push(note);sheet.style.width=(save?300:(query.get('w')||200)*frames.length)+'px';row.append(sheet);
   }}
 document.title='done';window.report=out;if(save||out.some(n=>!n.endsWith('clipped 0')))document.body.append(Object.assign(document.createElement('pre'),{textContent:out.join('\n')}));})();

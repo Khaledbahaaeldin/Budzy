@@ -3,6 +3,7 @@ package com.benegedeniz.budsdynamiceq.data.repository
 import android.content.Context
 import android.content.SharedPreferences
 import com.benegedeniz.budsdynamiceq.bluetooth.BudsModel
+import com.benegedeniz.budsdynamiceq.data.model.BudsFinish
 
 class SettingsRepository(context: Context) {
     companion object {
@@ -29,6 +30,7 @@ class SettingsRepository(context: Context) {
             .remove(KEY_MAC_ADDRESS)
             .remove("detected_model_$mac")
             .remove("model_override_$mac")
+            .remove("finish_$mac")
             .remove("experimental_gestures_enabled_$mac")
             .remove("ambient_sound_volume_$mac")
             .remove(customEqKey(mac, 1))
@@ -81,6 +83,15 @@ class SettingsRepository(context: Context) {
         } else {
             prefs.edit().remove("model_override_$mac").apply()
         }
+    }
+
+    fun getFinish(mac: String): BudsFinish? {
+        val saved = prefs.getString("finish_$mac", null)
+        return BudsFinish.entries.find { it.name == saved }
+    }
+
+    fun saveFinish(mac: String, finish: BudsFinish) {
+        prefs.edit().putString("finish_$mac", finish.name).apply()
     }
 
     fun isExperimentalGesturesEnabled(mac: String): Boolean {

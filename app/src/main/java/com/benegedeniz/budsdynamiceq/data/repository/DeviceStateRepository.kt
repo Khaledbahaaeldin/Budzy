@@ -2,6 +2,7 @@ package com.benegedeniz.budsdynamiceq.data.repository
 
 import com.benegedeniz.budsdynamiceq.bluetooth.BudsController.ImuSide
 import com.benegedeniz.budsdynamiceq.bluetooth.BudsModel
+import com.benegedeniz.budsdynamiceq.data.model.BudsFinish
 import com.benegedeniz.budsdynamiceq.data.model.EqPreset
 import com.benegedeniz.budsdynamiceq.data.model.EqRule
 import com.benegedeniz.budsdynamiceq.data.model.FitTestResult
@@ -21,6 +22,10 @@ class DeviceStateRepository {
     
     val connectedModel = MutableStateFlow(BudsModel.UNKNOWN)
     val modelOverride = MutableStateFlow<BudsModel?>(null)
+
+    /** The colour picked for this pair, and the one the earbuds report. Either may belong to another model; see BudsUiState. */
+    val savedFinish = MutableStateFlow<BudsFinish?>(null)
+    val detectedFinish = MutableStateFlow<BudsFinish?>(null)
     
     val activeImuSide = MutableStateFlow(ImuSide.UNKNOWN)
     val activeImuReason = MutableStateFlow("Initializing...")
@@ -73,6 +78,7 @@ class DeviceStateRepository {
 
     fun reset() {
         isConnecting.value = false
+        detectedFinish.value = null
         batteryL.value = -1
         batteryR.value = -1
         batteryCase.value = -1

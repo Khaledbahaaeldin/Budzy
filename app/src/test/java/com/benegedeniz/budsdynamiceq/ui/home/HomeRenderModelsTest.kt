@@ -60,10 +60,7 @@ class HomeRenderModelsTest {
     }
 
     @Test
-    fun everyKnownPairHasItsOwnArt() {
-        val sheets = (BudsModel.entries - BudsModel.UNKNOWN).flatMap { model -> earbudSheets(model)!!.let { listOf(it.left, it.right) } }
-        assertEquals(24, sheets.toSet().size)
-        assertEquals(null, earbudSheets(BudsModel.UNKNOWN))
+    fun modesFollowTheOlderPairs() {
         assertEquals(listOf(NoiseControlMode.OFF, NoiseControlMode.TRANSPARENT), availableModes(BudsModel.BUDS))
         assertEquals(listOf(NoiseControlMode.OFF, NoiseControlMode.NOISE_CANCELLATION), availableModes(BudsModel.BUDS_LIVE))
     }

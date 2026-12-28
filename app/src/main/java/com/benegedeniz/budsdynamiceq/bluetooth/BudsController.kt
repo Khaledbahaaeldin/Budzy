@@ -7,6 +7,7 @@ import android.bluetooth.BluetoothManager
 import android.bluetooth.BluetoothSocket
 import android.content.Context
 import android.util.Log
+import com.benegedeniz.budsdynamiceq.data.model.BudsFinish
 import com.benegedeniz.budsdynamiceq.data.model.EqPreset
 import com.benegedeniz.budsdynamiceq.data.model.CustomEqualizer
 import com.benegedeniz.budsdynamiceq.data.model.EqRule
@@ -55,6 +56,8 @@ class BudsController(
     val isHomePageVisible = deviceState.isHomePageVisible
     val connectedModel = deviceState.connectedModel.asStateFlow()
     val modelOverride = deviceState.modelOverride.asStateFlow()
+    val savedFinish = deviceState.savedFinish.asStateFlow()
+    val detectedFinish = deviceState.detectedFinish.asStateFlow()
     
     val effectiveModel = deviceState.modelOverride
         .combine(deviceState.connectedModel) { override, detected -> override ?: detected }
@@ -132,6 +135,7 @@ class BudsController(
         deviceState.savedDeviceMac.value = settingsRepo.getSavedMacAddress()
         deviceState.connectedModel.value = settingsRepo.getDetectedModel(deviceState.savedDeviceMac.value ?: "")
         deviceState.modelOverride.value = settingsRepo.getModelOverride(deviceState.savedDeviceMac.value ?: "")
+        deviceState.savedFinish.value = settingsRepo.getFinish(deviceState.savedDeviceMac.value ?: "")
         deviceState.ambientSoundVolume.value = settingsRepo.getAmbientSoundVolume(deviceState.savedDeviceMac.value)
         deviceState.ancLevel.value = settingsRepo.getAncLevel(deviceState.savedDeviceMac.value)
         loadCustomEqBands()
@@ -222,6 +226,12 @@ class BudsController(
         }
     }
 
+    fun setFinish(finish: BudsFinish) {
+        val mac = deviceState.savedDeviceMac.value ?: return
+        deviceState.savedFinish.value = finish
+        settingsRepo.saveFinish(mac, finish)
+    }
+
     fun setActiveImuSide(side: ImuSide, reason: String? = null) {
         deviceState.activeImuSide.value = side
         if (reason != null) {
@@ -289,6 +299,8 @@ class BudsController(
         }
         
         deviceState.modelOverride.value = settingsRepo.getModelOverride(device.address)
+        deviceState.savedFinish.value = settingsRepo.getFinish(device.address)
+        deviceState.detectedFinish.value = null
         @SuppressLint("MissingPermission")
         val services = device.uuids?.map { it.uuid }.orEmpty()
         wire = BudsWire.of(deviceState.modelOverride.value ?: savedModel, services)
@@ -377,6 +389,7 @@ class BudsController(
             deviceState.savedDeviceMac.value = null
             deviceState.connectedModel.value = BudsModel.UNKNOWN
             deviceState.modelOverride.value = null
+            deviceState.savedFinish.value = null
             loadCustomEqBands()
         }
         synchronized(spatialConsumers) { spatialConsumers.clear() }
