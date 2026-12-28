@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Budzy screens</title>
+<meta name="claude:search" content="Design review for Budzy, an Android app for Galaxy Buds in Material 3 Expressive. Shows every screen and dialog as a small live preview. Open one to use it with spring animation, switch its states, change the wallpaper color or theme, then approve it or write a change request. App prototype gallery, UI kit, screen map.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,500,0..1,0&icon_names=accessibility_new,add,apps,arrow_back,arrow_forward,auto_awesome,balance,block,bluetooth,bluetooth_connected,bluetooth_disabled,bluetooth_searching,brightness_auto,bug_report,call,call_end,category,chat_bubble,check,check_circle,chevron_left,chevron_right,cleaning_services,close,cloud_download,code,content_copy,dark_mode,delete,devices_other,directions_bus,directions_walk,do_not_disturb_on,done,done_all,drag_indicator,earbuds,edit,edit_note,expand_less,fiber_manual_record,flashlight_on,gesture,graphic_eq,grid_view,hearing,hearing_disabled,history,home,info,library_music,light_mode,mic,monitoring,more_vert,music_note,music_off,noise_control_off,noise_control_on,notifications,notifications_active,open_in_new,palette,pause,person,play_arrow,play_pause,queue_music,record_voice_over,refresh,remove,restart_alt,science,search,search_off,settings,skip_next,skip_previous,spatial_audio_off,stop,swap_horiz,swap_vert,thumb_up,timer,translate,tune,undo,update,vibration,volume_down,volume_off,volume_up,watch_off,wifi&display=block">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="atlas" id="atlas">
+  <header class="top">
+    <div><h1>Every screen of Budzy</h1><p id="lead">Open one, play with it, then approve it or write what you want changed.</p><div class="tools" id="tools"></div></div>
+    <div class="hero" id="heroart" data-turn></div>
+  </header>
+  <div id="groups"></div>
+  <div class="dock"><span class="n" id="count"></span><button class="btn s" id="copy" hidden><span class="i" aria-hidden="true">content_copy</span><span>Copy review</span></button></div>
+  <div id="out" hidden class="card" style="position:fixed;z-index:6;left:16px;right:16px;bottom:96px;max-width:520px;margin:auto"><label for="outt" style="font-weight:650">Copy this into the chat</label><textarea id="outt" readonly style="width:100%;height:160px;margin:10px 0;border:0;border-radius:16px;padding:12px;background:var(--bg);font-size:16px"></textarea><button class="btn s">Close</button></div>
+</main>
+<div class="stage" id="stage" hidden><div class="phone" id="phone" tabindex="-1"></div><aside class="panel shut" id="panel" aria-label="Review"></aside></div>
+<script src="core.js"></script>
+<script src="head.js"></script>
+<script src="screens.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
