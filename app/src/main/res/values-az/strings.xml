@@ -564,4 +564,15 @@
     <string name="qs_tile_cycle_all">Hamısını Dövr Et</string>
     <string name="qs_tile_label">Səs-küy Nəzarəti</string>
     <string name="permission_required_answer_calls">Zəngləri cavablandırmaq/rədd etmək üçün icazə lazımdır</string>
+    <!-- Home -->
+    <string name="home_off_detail">Səsi yalnız qulaqlığın ucluqları azaldır</string>
+    <string name="home_anc_detail">Kənar səs-küy boğulur</string>
+    <string name="home_adaptive_detail">Ətrafdakı səs-küyə uyğunlaşır</string>
+    <string name="home_transparent_detail">Kənar səslər eşidilir</string>
+    <string name="home_wear_to_switch">Rejimi dəyişmək üçün qulaqlıqları taxın</string>
+    <string name="home_wear_both">Bütün rejimlər üçün hər iki qulaqlığı taxın</string>
+    <string name="home_rule_active">Aktiv qayda: %1$s</string>
+    <string name="home_eq_by_rule">Qayda ilə təyin edilib</string>
+    <string name="home_left">Sol</string>
+    <string name="home_right">Sağ</string>
 </resources>

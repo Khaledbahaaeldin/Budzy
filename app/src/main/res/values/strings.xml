@@ -564,4 +564,15 @@
     <string name="qs_tile_cycle_all">Cycle All</string>
     <string name="qs_tile_label">Noise Control</string>
     <string name="permission_required_answer_calls">Permission required to answer/reject calls</string>
+    <!-- Home -->
+    <string name="home_off_detail">Your earbuds only block what their tips block</string>
+    <string name="home_anc_detail">Outside noise is cancelled</string>
+    <string name="home_adaptive_detail">Adjusts to the noise around you</string>
+    <string name="home_transparent_detail">Outside sound comes through</string>
+    <string name="home_wear_to_switch">Put your earbuds in to change modes</string>
+    <string name="home_wear_both">Put both earbuds in to use every mode</string>
+    <string name="home_rule_active">Active rule: %1$s</string>
+    <string name="home_eq_by_rule">Set by a rule</string>
+    <string name="home_left">Left</string>
+    <string name="home_right">Right</string>
 </resources>

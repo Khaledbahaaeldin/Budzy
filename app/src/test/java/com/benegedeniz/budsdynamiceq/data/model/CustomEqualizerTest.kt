@@ -37,6 +37,8 @@ class CustomEqualizerTest {
 
     @Test
     fun customPreset_usesWearablePayload() {
-        assertEquals(0x07.toByte(), EqPreset.CUSTOM.payloadByte)
+        listOf(EqPreset.CUSTOM_1, EqPreset.CUSTOM_2, EqPreset.CUSTOM_3).forEach {
+            assertEquals(0x07.toByte(), it.payloadByte)
+        }
     }
 }

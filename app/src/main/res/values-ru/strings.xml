@@ -564,4 +564,15 @@
     <string name="qs_tile_cycle_all">Переключать все</string>
     <string name="qs_tile_label">Шумоподавление</string>
     <string name="permission_required_answer_calls">Требуется разрешение для ответа/отклонения вызовов</string>
+    <!-- Home -->
+    <string name="home_off_detail">Шум приглушают только амбушюры</string>
+    <string name="home_anc_detail">Внешний шум подавляется</string>
+    <string name="home_adaptive_detail">Подстраивается под шум вокруг</string>
+    <string name="home_transparent_detail">Внешние звуки слышны</string>
+    <string name="home_wear_to_switch">Наденьте наушники, чтобы сменить режим</string>
+    <string name="home_wear_both">Наденьте оба наушника, чтобы выбрать любой режим</string>
+    <string name="home_rule_active">Активное правило: %1$s</string>
+    <string name="home_eq_by_rule">Задано правилом</string>
+    <string name="home_left">Левый</string>
+    <string name="home_right">Правый</string>
 </resources>

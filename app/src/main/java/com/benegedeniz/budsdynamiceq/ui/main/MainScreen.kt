@@ -5,32 +5,16 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.GraphicEq
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Sensors
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.zIndex
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.draw.blur
 import androidx.compose.animation.core.animateDpAsState
@@ -39,6 +23,7 @@ import com.benegedeniz.budsdynamiceq.ui.buds.components.AppSearchOverlay
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.benegedeniz.budsdynamiceq.R
 import com.benegedeniz.budsdynamiceq.di.ServiceLocator
+import com.benegedeniz.budsdynamiceq.ui.components.ExpressiveNavBar
 import com.benegedeniz.budsdynamiceq.ui.balance.SoundBalanceTestScreen
 import com.benegedeniz.budsdynamiceq.ui.balance.SoundBalanceOptionsScreen
 import com.benegedeniz.budsdynamiceq.ui.buds.BudsScreen
@@ -165,7 +150,7 @@ fun MainScreen() {
                     0 -> BudsScreen(
                         viewModel = budsViewModel,
                         rulesViewModel = rulesViewModel,
-                        headShakeViewModel = headShakeViewModel,
+                        isActive = selectedTab == 0 && activeSubScreen == SubScreen.NONE && !isAppSearchVisible,
                         onFitTestClick = { activeSubScreen = SubScreen.FIT_TEST },
                         onWearStateClick = { activeSubScreen = SubScreen.WEAR_STATE },
                         onSoundBalanceTestClick = { activeSubScreen = SubScreen.SOUND_BALANCE_OPTIONS },
@@ -195,7 +180,7 @@ fun MainScreen() {
                 enter = slideInVertically(initialOffsetY = { it }),
                 exit = slideOutVertically(targetOffsetY = { it })
             ) {
-                GlassyBottomNavBar(
+                ExpressiveNavBar(
                     selectedTab = selectedTab,
                     disabledTabs = if (effectiveModel.supportsHeadGestures && effectiveModel.isExperimentalGestures && !experimentalGesturesEnabled) listOf(2) else emptyList(),
                     supportsHeadGestures = effectiveModel.supportsHeadGestures,
@@ -208,7 +193,7 @@ fun MainScreen() {
                             }
                         } else {
                             coroutineScope.launch {
-                                pagerState.animateScrollToPage(targetTabIndex)
+                                pagerState.animateScrollToPage(targetTabIndex, animationSpec = spring(.8f, 380f))
                             }
                         }
                     },
@@ -218,7 +203,7 @@ fun MainScreen() {
                         if (selectedTab == 1) {
                             rulesViewModel.isEditScreenOpen = true
                         } else if (selectedTab == 2) {
-                            if (locked) return@GlassyBottomNavBar
+                            if (locked) return@ExpressiveNavBar
                             if (headShakeViewModel.isMovementCancellingScreenOpen) {
                                 headShakeViewModel.startNewNoiseProfileSetup()
                             } else {
@@ -364,143 +349,6 @@ fun MainScreen() {
                 titleContentColor = MaterialTheme.colorScheme.onSurface,
                 textContentColor = MaterialTheme.colorScheme.onSurfaceVariant
             )
-        }
-    }
-}
-
-@Composable
-fun GlassyBottomNavBar(
-    selectedTab: Int,
-    onTabSelected: (Int) -> Unit,
-    showFab: Boolean,
-    fabEnabled: Boolean = true,
-    disabledTabs: List<Int> = emptyList(),
-    supportsHeadGestures: Boolean = true,
-    onFabClick: () -> Unit
-) {
-    val haptic = LocalHapticFeedback.current
-    val fabProgress by animateFloatAsState(
-        targetValue = if (showFab) 1f else 0f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessLow
-        ),
-        label = "fabProgress"
-    )
-
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(bottom = 12.dp)
-            .height(64.dp)
-    ) {
-        Layout(
-            content = {
-                // index 0: Pill
-                Row(
-                    modifier = Modifier
-                        .fillMaxHeight()
-                        .shadow(6.dp, CircleShape)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.95f))
-                        .padding(horizontal = 6.dp, vertical = 4.dp),
-                    horizontalArrangement = Arrangement.SpaceEvenly,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    val tabs = buildList {
-                        add(Triple(stringResource(R.string.tab_home), Icons.Default.Home, 0))
-                        add(Triple(stringResource(R.string.tab_rules), Icons.Default.GraphicEq, 1))
-                        if (supportsHeadGestures) {
-                            add(Triple(stringResource(R.string.tab_gestures), Icons.Default.Sensors, 2))
-                        }
-                    }
-
-                    tabs.forEach { (label, icon, index) ->
-                        val isSelected = selectedTab == index
-                        val isDisabled = index in disabledTabs
-                        val backgroundColor = if (isSelected) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.15f) else Color.Transparent
-                        val contentColor = if (isDisabled) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f) else MaterialTheme.colorScheme.onSurface
-
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center,
-                            modifier = Modifier
-                                .width(80.dp)
-                                .fillMaxHeight()
-                                .clip(CircleShape)
-                                .clickable {
-                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                    onTabSelected(index)
-                                }
-                                .background(backgroundColor)
-                        ) {
-                            Icon(
-                                imageVector = icon,
-                                contentDescription = label,
-                                modifier = Modifier.size(22.dp),
-                                tint = contentColor
-                            )
-                            Spacer(modifier = Modifier.height(1.dp))
-                            Text(
-                                text = label,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = contentColor
-                            )
-                        }
-                    }
-                }
-
-                // index 1: FAB — always in Layout so position can be interpolated
-                FloatingActionButton(
-                    onClick = {
-                        if (fabProgress > 0.5f && fabEnabled) {
-                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                            onFabClick()
-                        }
-                    },
-                    modifier = Modifier
-                        .size(64.dp)
-                        .graphicsLayer {
-                            scaleX = fabProgress
-                            scaleY = fabProgress
-                            alpha = if (fabEnabled) fabProgress else fabProgress * 0.5f
-                            shadowElevation = 6.dp.toPx()
-                            shape = CircleShape
-                        },
-                    shape = CircleShape,
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                    elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 0.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Add,
-                        contentDescription = stringResource(R.string.add),
-                        modifier = Modifier.size(26.dp)
-                    )
-                }
-            }
-        ) { measurables, constraints ->
-            val pillPlaceable = measurables[0].measure(constraints.copy(minWidth = 0))
-            val fabPlaceable = measurables[1].measure(constraints.copy(minWidth = 0))
-
-            val screenWidth = constraints.maxWidth
-            val spacingPx = 16.dp.roundToPx()
-
-            val centeredPillX = (screenWidth - pillPlaceable.width) / 2f
-            val totalGroupWidth = pillPlaceable.width + spacingPx + fabPlaceable.width
-            val groupCenteredPillX = (screenWidth - totalGroupWidth) / 2f
-
-            // Interpolate pill position smoothly using fabProgress (0=centered, 1=grouped)
-            val pillX = groupCenteredPillX + (centeredPillX - groupCenteredPillX) * (1f - fabProgress)
-            val fabX = pillX + pillPlaceable.width + spacingPx
-
-            val pillY = (constraints.maxHeight - pillPlaceable.height) / 2f
-            val fabY = (constraints.maxHeight - fabPlaceable.height) / 2f
-
-            layout(constraints.maxWidth, constraints.maxHeight) {
-                pillPlaceable.placeRelative(pillX.toInt(), pillY.toInt())
-                fabPlaceable.placeRelative(fabX.toInt(), fabY.toInt())
-            }
         }
     }
 }

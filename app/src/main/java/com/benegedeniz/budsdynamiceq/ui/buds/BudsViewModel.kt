@@ -174,6 +174,8 @@ class BudsViewModel(application: Application) : AndroidViewModel(application) {
         initialValue = BudsUiState()
     )
 
+    val isPlaying: StateFlow<Boolean> = mediaObserver.isPlaying
+
     init {
         refreshPairedDevices()
     }
@@ -237,6 +239,17 @@ class BudsViewModel(application: Application) : AndroidViewModel(application) {
     
     fun applyImmediateNoiseControl(ncMode: NoiseControlMode) {
         budsController.sendNoiseControl(ncMode)
+    }
+
+    /** Taps from the user, so they go out as plain media keys and count as manual play or pause. */
+    fun togglePlayback() = sendMediaKey(android.view.KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE)
+
+    fun skipToNext() = sendMediaKey(android.view.KeyEvent.KEYCODE_MEDIA_NEXT)
+
+    private fun sendMediaKey(keyCode: Int) {
+        val audio = getApplication<Application>().getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager
+        audio.dispatchMediaKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, keyCode))
+        audio.dispatchMediaKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_UP, keyCode))
     }
 
     fun setHomePageVisible(visible: Boolean) {

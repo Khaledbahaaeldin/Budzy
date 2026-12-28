@@ -71,6 +71,16 @@ class MediaObserver(private val context: Context) {
     private val _currentMetadata = MutableStateFlow<SongMetadata?>(null)
     val currentMetadata: StateFlow<SongMetadata?> = _currentMetadata.asStateFlow()
 
+    private val _isPlaying = MutableStateFlow(false)
+    /** Whether any media session is playing right now, for the play button on Home. */
+    val isPlaying: StateFlow<Boolean> = _isPlaying.asStateFlow()
+
+    private fun refreshIsPlaying() {
+        _isPlaying.value = controllerCallbacks.keys.any {
+            it.playbackState?.state == android.media.session.PlaybackState.STATE_PLAYING
+        }
+    }
+
     private val _recentHistory = MutableStateFlow<List<SongMetadata>>(emptyList())
     val recentHistory: StateFlow<List<SongMetadata>> = _recentHistory.asStateFlow()
 
@@ -130,6 +140,7 @@ class MediaObserver(private val context: Context) {
             controller.unregisterCallback(callback)
         }
         controllerCallbacks.clear()
+        _isPlaying.value = false
         // Do NOT cancel the scope — MediaObserver is a singleton shared across service
         // lifecycles. Cancelling the scope permanently kills it, causing genre fetches
         // launched after a service restart to silently no-op and get stuck on LOADING.
@@ -179,6 +190,7 @@ class MediaObserver(private val context: Context) {
                         val currentState = state?.state
                         if (currentState == lastKnownState) return
                         lastKnownState = currentState
+                        refreshIsPlaying()
                         
                         if (currentState == android.media.session.PlaybackState.STATE_PLAYING) {
                             if (pendingAutomationPlay) {
@@ -204,6 +216,7 @@ class MediaObserver(private val context: Context) {
                 controllerCallbacks[controller] = callback
             }
         }
+        refreshIsPlaying()
 
         val prefs = context.getSharedPreferences("BudsPrefs", Context.MODE_PRIVATE)
         val ignoredPlayers = prefs.getStringSet("ignored_media_players", emptySet()) ?: emptySet()

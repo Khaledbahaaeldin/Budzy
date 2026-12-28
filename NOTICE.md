@@ -1,0 +1,14 @@
+# Notice
+
+Budzy is a modified version of [BudBuddy](https://github.com/BenEgeDeniz/BudBuddy) by Ben Ege Deniz and
+contributors, used under the GNU General Public License v3.0. Budzy is distributed under the same licence; see
+[LICENSE](LICENSE).
+
+Changes since December 2026: a new Home screen, navigation bar, theme and typography, earbud artwork, updated
+build dependencies, and tests for Home. The git history lists every change.
+
+Also included:
+
+- Roboto Flex, under the SIL Open Font License 1.1; see [licenses/roboto-flex-OFL.txt](licenses/roboto-flex-OFL.txt).
+- The earbud images are rendered from the original 3D model in [tools/render-buds](tools/render-buds). They are not
+  Samsung assets. Budzy is not affiliated with Samsung.

@@ -564,4 +564,15 @@
     <string name="qs_tile_cycle_all">Tümünü Döngüye Al</string>
     <string name="qs_tile_label">Gürültü Kontrolü</string>
     <string name="permission_required_answer_calls">Aramaları yanıtlamak/reddetmek için izin gerekli</string>
+    <!-- Home -->
+    <string name="home_off_detail">Yalnızca kulaklık uçları sesi engeller</string>
+    <string name="home_anc_detail">Dış gürültü engelleniyor</string>
+    <string name="home_adaptive_detail">Çevrendeki gürültüye uyum sağlar</string>
+    <string name="home_transparent_detail">Dış sesler duyuluyor</string>
+    <string name="home_wear_to_switch">Modu değiştirmek için kulaklıkları tak</string>
+    <string name="home_wear_both">Tüm modlar için iki kulaklığı da tak</string>
+    <string name="home_rule_active">Etkin kural: %1$s</string>
+    <string name="home_eq_by_rule">Bir kural belirledi</string>
+    <string name="home_left">Sol</string>
+    <string name="home_right">Sağ</string>
 </resources>
