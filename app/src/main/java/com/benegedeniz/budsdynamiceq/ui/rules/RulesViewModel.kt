@@ -80,21 +80,23 @@ class RulesViewModel(application: Application) : AndroidViewModel(application) {
         budsController.isHomePageVisible.value = visible
     }
 
+    private val budsPrefs get() = getApplication<Application>().getSharedPreferences("BudsPrefs", android.content.Context.MODE_PRIVATE)
+
     private val _pauseMediaOnConversationEnabled = MutableStateFlow(false)
     val pauseMediaOnConversationEnabled: StateFlow<Boolean> = _pauseMediaOnConversationEnabled.asStateFlow()
 
-    fun setPauseMediaOnConversation(enabled: Boolean, prefs: android.content.SharedPreferences) {
+    fun setPauseMediaOnConversation(enabled: Boolean) {
         _pauseMediaOnConversationEnabled.value = enabled
-        prefs.edit().putBoolean("pause_media_on_conversation", enabled).apply()
+        budsPrefs.edit().putBoolean("pause_media_on_conversation", enabled).apply()
         ServiceLocator.setPauseMediaOnConversation(enabled)
     }
 
     private val _playMediaOnAncEnabled = MutableStateFlow(false)
     val playMediaOnAncEnabled: StateFlow<Boolean> = _playMediaOnAncEnabled.asStateFlow()
 
-    fun setPlayMediaOnAnc(enabled: Boolean, prefs: android.content.SharedPreferences) {
+    fun setPlayMediaOnAnc(enabled: Boolean) {
         _playMediaOnAncEnabled.value = enabled
-        prefs.edit().putBoolean("play_media_on_anc", enabled).apply()
+        budsPrefs.edit().putBoolean("play_media_on_anc", enabled).apply()
         ServiceLocator.setPlayMediaOnAnc(enabled)
     }
 
@@ -239,13 +241,6 @@ class RulesViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setStereoBalance(value: Int) {
         budsController.setStereoBalance(value)
-    }
-
-    fun setPauseMediaOnConversation(enabled: Boolean) {
-        _pauseMediaOnConversationEnabled.value = enabled
-        ServiceLocator.setPauseMediaOnConversation(enabled)
-        val prefs = getApplication<Application>().getSharedPreferences("BudsPrefs", android.content.Context.MODE_PRIVATE)
-        prefs.edit().putBoolean("pause_media_on_conversation", enabled).apply()
     }
 
     fun startFitTest() {

@@ -15,27 +15,29 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.animation.core.tween
-import androidx.compose.ui.draw.blur
-import androidx.compose.animation.core.animateDpAsState
-import androidx.activity.compose.BackHandler
-import com.benegedeniz.budsdynamiceq.ui.buds.components.AppSearchOverlay
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.benegedeniz.budsdynamiceq.R
 import com.benegedeniz.budsdynamiceq.di.ServiceLocator
 import com.benegedeniz.budsdynamiceq.ui.components.ExpressiveNavBar
-import com.benegedeniz.budsdynamiceq.ui.balance.SoundBalanceTestScreen
-import com.benegedeniz.budsdynamiceq.ui.balance.SoundBalanceOptionsScreen
 import com.benegedeniz.budsdynamiceq.ui.buds.BudsScreen
 import com.benegedeniz.budsdynamiceq.ui.connect.ConnectFirstDialog
 import com.benegedeniz.budsdynamiceq.ui.connect.ExperimentalDialog
-import com.benegedeniz.budsdynamiceq.ui.fittest.FitTestScreen
 import com.benegedeniz.budsdynamiceq.ui.headshake.HeadShakeScreen
 import com.benegedeniz.budsdynamiceq.ui.headshake.HeadShakeViewModel
 import com.benegedeniz.budsdynamiceq.ui.rules.RulesScreen
 import com.benegedeniz.budsdynamiceq.ui.rules.RulesViewModel
 import com.benegedeniz.budsdynamiceq.ui.buds.BudsViewModel
+import com.benegedeniz.budsdynamiceq.ui.kit.LocalNotices
+import com.benegedeniz.budsdynamiceq.ui.kit.Notices
+import com.benegedeniz.budsdynamiceq.ui.search.SearchOverlay
+import com.benegedeniz.budsdynamiceq.ui.search.SearchPlaces
+import com.benegedeniz.budsdynamiceq.ui.search.searchItems
 import com.benegedeniz.budsdynamiceq.ui.settings.AppSettingsScreen
+import com.benegedeniz.budsdynamiceq.ui.sound.BalanceScreen
+import com.benegedeniz.budsdynamiceq.ui.sound.EqualizerScreen
+import com.benegedeniz.budsdynamiceq.ui.sound.FindScreen
+import com.benegedeniz.budsdynamiceq.ui.sound.FitTestScreen
+import com.benegedeniz.budsdynamiceq.ui.sound.HearingTestScreen
 import com.benegedeniz.budsdynamiceq.ui.settings.AboutBudBuddyScreen
 import com.benegedeniz.budsdynamiceq.ui.wearstate.WearStateScreen
 import com.benegedeniz.budsdynamiceq.ui.wearstate.WearStateViewModel
@@ -90,10 +92,6 @@ fun MainScreen(startByConnecting: Boolean = false) {
     
     var isAppSearchVisible by remember { mutableStateOf(false) }
 
-    BackHandler(enabled = isAppSearchVisible) {
-        isAppSearchVisible = false
-    }
-    
     // Update synchronously during composition to avoid "instant open" glitches
     if (activeSubScreen != SubScreen.NONE) {
         lastVisibleSubScreen = activeSubScreen
@@ -134,17 +132,12 @@ fun MainScreen(startByConnecting: Boolean = false) {
         }
     }
 
-    val blurRadius by animateDpAsState(
-        targetValue = if (isAppSearchVisible) 16.dp else 0.dp,
-        animationSpec = tween(300), label = "mainBlur"
-    )
+    val snackbars = remember { SnackbarHostState() }
+    val notices = remember { Notices(snackbars, coroutineScope) }
 
+    CompositionLocalProvider(LocalNotices provides notices) {
     Box(modifier = Modifier.fillMaxSize()) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .then(if (blurRadius > 0.dp) Modifier.blur(blurRadius) else Modifier)
-        ) {
+        Box(modifier = Modifier.fillMaxSize()) {
             HorizontalPager(
                 state = pagerState,
                 beyondViewportPageCount = 2,
@@ -227,22 +220,22 @@ fun MainScreen(startByConnecting: Boolean = false) {
                 targetState = activeSubScreen,
                 transitionSpec = {
                     if (initialState == SubScreen.NONE && targetState != SubScreen.NONE) {
-                        slideInHorizontally(initialOffsetX = { it }, animationSpec = spring(stiffness = Spring.StiffnessLow))
+                        slideInHorizontally(initialOffsetX = { it }, animationSpec = spring(.86f, 380f))
                             .togetherWith(ExitTransition.KeepUntilTransitionsFinished)
                             .apply { targetContentZIndex = 1f }
                     } else if (initialState != SubScreen.NONE && targetState == SubScreen.NONE) {
                         EnterTransition.None
-                            .togetherWith(slideOutHorizontally(targetOffsetX = { it }, animationSpec = spring(stiffness = Spring.StiffnessLow)))
+                            .togetherWith(slideOutHorizontally(targetOffsetX = { it }, animationSpec = spring(.86f, 380f)))
                             .apply { targetContentZIndex = -1f }
                     } else {
                         val isPush = targetState == SubScreen.SOUND_BALANCE_TEST || targetState == SubScreen.ABOUT_APP
                         if (isPush) {
-                            slideInHorizontally(initialOffsetX = { it }, animationSpec = spring(stiffness = Spring.StiffnessLow))
-                                .togetherWith(slideOutHorizontally(targetOffsetX = { -it / 3 }, animationSpec = spring(stiffness = Spring.StiffnessLow)))
+                            slideInHorizontally(initialOffsetX = { it }, animationSpec = spring(.86f, 380f))
+                                .togetherWith(slideOutHorizontally(targetOffsetX = { -it / 3 }, animationSpec = spring(.86f, 380f)))
                                 .apply { targetContentZIndex = 1f }
                         } else {
-                            slideInHorizontally(initialOffsetX = { -it / 3 }, animationSpec = spring(stiffness = Spring.StiffnessLow))
-                                .togetherWith(slideOutHorizontally(targetOffsetX = { it }, animationSpec = spring(stiffness = Spring.StiffnessLow)))
+                            slideInHorizontally(initialOffsetX = { -it / 3 }, animationSpec = spring(.86f, 380f))
+                                .togetherWith(slideOutHorizontally(targetOffsetX = { it }, animationSpec = spring(.86f, 380f)))
                                 .apply { targetContentZIndex = -1f }
                         }
                     }
@@ -261,13 +254,13 @@ fun MainScreen(startByConnecting: Boolean = false) {
                             onBack = { activeSubScreen = SubScreen.NONE },
                             modifier = Modifier.fillMaxSize()
                         )
-                        SubScreen.SOUND_BALANCE_OPTIONS -> SoundBalanceOptionsScreen(
+                        SubScreen.SOUND_BALANCE_OPTIONS -> BalanceScreen(
                             viewModel = budsViewModel,
                             onBack = { activeSubScreen = SubScreen.NONE },
-                            onTakeTestClick = { activeSubScreen = SubScreen.SOUND_BALANCE_TEST },
+                            onTest = { activeSubScreen = SubScreen.SOUND_BALANCE_TEST },
                             modifier = Modifier.fillMaxSize()
                         )
-                        SubScreen.SOUND_BALANCE_TEST -> SoundBalanceTestScreen(
+                        SubScreen.SOUND_BALANCE_TEST -> HearingTestScreen(
                             viewModel = budsViewModel,
                             onBack = { activeSubScreen = SubScreen.SOUND_BALANCE_OPTIONS },
                             modifier = Modifier.fillMaxSize()
@@ -281,12 +274,12 @@ fun MainScreen(startByConnecting: Boolean = false) {
                             onBack = { activeSubScreen = SubScreen.SETTINGS },
                             modifier = Modifier.fillMaxSize()
                         )
-                        SubScreen.FIND_MY_BUDS -> com.benegedeniz.budsdynamiceq.ui.findmybuds.FindMyBudsScreen(
+                        SubScreen.FIND_MY_BUDS -> FindScreen(
                             viewModel = budsViewModel,
                             onBack = { activeSubScreen = SubScreen.NONE },
                             modifier = Modifier.fillMaxSize()
                         )
-                        SubScreen.EQUALIZER -> com.benegedeniz.budsdynamiceq.ui.equalizer.EqualizerScreen(
+                        SubScreen.EQUALIZER -> EqualizerScreen(
                             viewModel = rulesViewModel,
                             onBack = { activeSubScreen = SubScreen.NONE },
                             modifier = Modifier.fillMaxSize()
@@ -295,24 +288,47 @@ fun MainScreen(startByConnecting: Boolean = false) {
                     }
                 }
             }
-        } // End of blurred Box
+        }
 
         val gesturesTabEnabled = effectiveModel.supportsHeadGestures && !(effectiveModel.isExperimentalGestures && !experimentalGesturesEnabled)
 
-        AppSearchOverlay(
-            isVisible = isAppSearchVisible,
+        // The reason is given for pages that are no use without earbuds.
+        fun leaveTo(screen: SubScreen, reason: String? = null): () -> Unit = {
+            isAppSearchVisible = false
+            if (reason != null && !budsUiState.isConnected) missingEarbudsFor = reason else activeSubScreen = screen
+        }
+        val needSound = stringResource(R.string.need_sound)
+        val needFind = stringResource(R.string.need_find)
+        val needFit = stringResource(R.string.need_fit)
+        val needWear = stringResource(R.string.need_wear)
+        SearchOverlay(
+            isOpen = isAppSearchVisible,
+            items = {
+                searchItems(
+                    budsViewModel, rulesViewModel, headShakeViewModel, gesturesTabEnabled,
+                    SearchPlaces(
+                        tab = {
+                            isAppSearchVisible = false
+                            activeSubScreen = SubScreen.NONE
+                            coroutineScope.launch { pagerState.animateScrollToPage(it, animationSpec = spring(.8f, 380f)) }
+                        },
+                        equalizer = leaveTo(SubScreen.EQUALIZER, needSound),
+                        balance = leaveTo(SubScreen.SOUND_BALANCE_OPTIONS, needSound),
+                        fitTest = leaveTo(SubScreen.FIT_TEST, needFit),
+                        find = leaveTo(SubScreen.FIND_MY_BUDS, needFind),
+                        wearActions = leaveTo(SubScreen.WEAR_STATE, needWear),
+                        settings = leaveTo(SubScreen.SETTINGS),
+                    ),
+                )
+            },
             onClose = { isAppSearchVisible = false },
-            onNavigateToTab = { coroutineScope.launch { pagerState.animateScrollToPage(it) } },
-            gesturesTabEnabled = gesturesTabEnabled,
-            budsViewModel = budsViewModel,
-            rulesViewModel = rulesViewModel,
-            headShakeViewModel = headShakeViewModel,
-            onFitTestClick = { activeSubScreen = SubScreen.FIT_TEST },
-            onWearStateClick = { activeSubScreen = SubScreen.WEAR_STATE },
-            onSoundBalanceTestClick = { activeSubScreen = SubScreen.SOUND_BALANCE_OPTIONS },
-            onFindMyBudsClick = { activeSubScreen = SubScreen.FIND_MY_BUDS },
-            onEqualizerClick = { activeSubScreen = SubScreen.EQUALIZER }
         )
+
+        SnackbarHost(
+            snackbars,
+            Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.navigationBars).imePadding()
+                .padding(bottom = if (activeSubScreen == SubScreen.NONE) 96.dp else 16.dp),
+        ) { Snackbar(it, shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp)) }
 
         // ── Dialogs ────────────────────────────────────────────────────────
         if (showGesturesDisabledDialog) {
@@ -337,5 +353,6 @@ fun MainScreen(startByConnecting: Boolean = false) {
                 onClose = { missingEarbudsFor = null },
             )
         }
+    }
     }
 }

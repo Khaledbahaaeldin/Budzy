@@ -25,6 +25,7 @@ fun HomeRule.show(dark: Boolean = false, millis: Int = 2400, content: @Composabl
 
 /** Images load off the main thread, so they get real time as well as test time. */
 fun HomeRule.pass(millis: Int) = repeat(millis / 96) {
+    waitForIdle()
     Thread.sleep(25)
     mainClock.advanceTimeBy(96)
 }

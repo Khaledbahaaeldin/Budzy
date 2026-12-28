@@ -217,15 +217,15 @@ internal fun HomeTiles(ui: HomeUi, actions: HomeActions, modifier: Modifier = Mo
         Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             EqualizerTile(ui, actions.onEqualizer, Modifier.weight(1.15f).fillMaxHeight())
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                ActionTile(R.string.find_my_earbuds, Icons.Rounded.NotificationsActive, scheme.secondaryContainer, scheme.onSecondaryContainer, buds.isConnected, actions.onFindEarbuds, Modifier.weight(1f))
+                ActionTile(R.string.find_my_earbuds, Icons.Rounded.NotificationsActive, scheme.secondaryContainer, scheme.onSecondaryContainer, actions.onFindEarbuds, Modifier.weight(1f))
                 if (buds.effectiveModel.supportsFitTest) {
-                    ActionTile(R.string.earbud_fit_test, Icons.Rounded.Hearing, scheme.surface, scheme.onSurface, buds.bothWorn, actions.onFitTest, Modifier.weight(1f))
+                    ActionTile(R.string.earbud_fit_test, Icons.Rounded.Hearing, scheme.surface, scheme.onSurface, actions.onFitTest, Modifier.weight(1f))
                 }
             }
         }
         Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            ActionTile(R.string.wear_state_actions, Icons.Rounded.AccessibilityNew, scheme.surface, scheme.onSurface, buds.isConnected, actions.onWearActions, Modifier.weight(1f).fillMaxHeight())
-            if (buds.effectiveModel.supportsBalance) ActionTile(R.string.left_right_sound_balance, Icons.Rounded.Balance, scheme.surface, scheme.onSurface, buds.isConnected, actions.onBalance, Modifier.weight(1.15f).fillMaxHeight())
+            ActionTile(R.string.wear_state_actions, Icons.Rounded.AccessibilityNew, scheme.surface, scheme.onSurface, actions.onWearActions, Modifier.weight(1f).fillMaxHeight())
+            if (buds.effectiveModel.supportsBalance) ActionTile(R.string.left_right_sound_balance, Icons.Rounded.Balance, scheme.surface, scheme.onSurface, actions.onBalance, Modifier.weight(1.15f).fillMaxHeight())
         }
     }
 }
@@ -236,7 +236,6 @@ private fun ActionTile(
     icon: ImageVector,
     container: Color,
     content: Color,
-    enabled: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -244,8 +243,7 @@ private fun ActionTile(
         modifier
             .fillMaxWidth()
             .heightIn(min = 96.dp)
-            .graphicsLayer { alpha = if (enabled) 1f else .5f }
-            .springClickable(CARD_CORNER, enabled = enabled, onClick = onClick)
+            .springClickable(CARD_CORNER, onClick = onClick)
             .background(container)
             .padding(16.dp),
         verticalArrangement = Arrangement.SpaceBetween,
@@ -261,11 +259,9 @@ private fun EqualizerTile(ui: HomeUi, onClick: () -> Unit, modifier: Modifier) {
     val scheme = MaterialTheme.colorScheme
     val buds = ui.buds
     val preset = buds.shownPreset?.takeIf { it != EqPreset.IGNORE } ?: EqPreset.DEFAULT
-    val enabled = buds.isConnected && !buds.isEqualizerLockedByRule
     Column(
         modifier
-            .graphicsLayer { alpha = if (enabled || (buds.isConnected && buds.isEqualizerLockedByRule)) 1f else .5f }
-            .springClickable(CARD_CORNER, enabled = enabled, onClick = onClick)
+            .springClickable(CARD_CORNER, onClick = onClick)
             .background(scheme.tertiaryContainer)
             .testTag("equalizer_tile"),
     ) {
