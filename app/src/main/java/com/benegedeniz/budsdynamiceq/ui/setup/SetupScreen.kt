@@ -27,13 +27,14 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
-import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import android.content.Intent
 import android.provider.Settings
 import androidx.compose.ui.res.stringResource
 import com.benegedeniz.budsdynamiceq.R
+import com.benegedeniz.budsdynamiceq.util.PermissionManager
+import kotlinx.coroutines.delay
 
 @Composable
 fun SetupScreen(onPermissionsGranted: () -> Unit) {
@@ -59,7 +60,7 @@ fun SetupScreen(onPermissionsGranted: () -> Unit) {
     }
     
     var notificationPermGranted by remember {
-        mutableStateOf(NotificationManagerCompat.getEnabledListenerPackages(context).contains(context.packageName))
+        mutableStateOf(PermissionManager.hasNotificationAccess(context))
     }
 
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -69,7 +70,7 @@ fun SetupScreen(onPermissionsGranted: () -> Unit) {
                 systemPermsGranted = requiredPermissions.all { 
                     ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED 
                 }
-                notificationPermGranted = NotificationManagerCompat.getEnabledListenerPackages(context).contains(context.packageName)
+                notificationPermGranted = PermissionManager.hasNotificationAccess(context)
                 if (systemPermsGranted && notificationPermGranted) {
                     onPermissionsGranted()
                 }
@@ -77,6 +78,17 @@ fun SetupScreen(onPermissionsGranted: () -> Unit) {
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    // Access can be recorded a moment after returning from Settings, so keep looking while this is open.
+    LaunchedEffect(systemPermsGranted) {
+        while (systemPermsGranted) {
+            if (PermissionManager.hasNotificationAccess(context)) {
+                onPermissionsGranted()
+                break
+            }
+            delay(700)
+        }
     }
 
     val launcher = rememberLauncherForActivityResult(
@@ -250,6 +262,12 @@ fun SetupScreen(onPermissionsGranted: () -> Unit) {
                                 )
                             ) {
                                 Text(stringResource(R.string.grant_notification_access), style = MaterialTheme.typography.titleMedium)
+                            }
+                            TextButton(
+                                onClick = onPermissionsGranted,
+                                modifier = Modifier.fillMaxWidth().padding(top = 8.dp).heightIn(min = 48.dp),
+                            ) {
+                                Text(stringResource(R.string.continue_anyway), style = MaterialTheme.typography.titleMedium)
                             }
                         }
                     }

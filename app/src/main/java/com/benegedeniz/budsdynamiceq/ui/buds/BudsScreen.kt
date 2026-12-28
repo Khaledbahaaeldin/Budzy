@@ -17,7 +17,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.benegedeniz.budsdynamiceq.R
 import com.benegedeniz.budsdynamiceq.bluetooth.BudsModel
@@ -30,6 +29,7 @@ import com.benegedeniz.budsdynamiceq.ui.home.HomeContent
 import com.benegedeniz.budsdynamiceq.ui.home.HomeUi
 import com.benegedeniz.budsdynamiceq.ui.home.shownPreset
 import com.benegedeniz.budsdynamiceq.ui.rules.RulesViewModel
+import com.benegedeniz.budsdynamiceq.util.PermissionManager
 import com.benegedeniz.budsdynamiceq.util.UpdateChecker
 import kotlinx.coroutines.delay
 
@@ -80,7 +80,7 @@ fun BudsScreen(
     // Checked again on every return, because the permission is granted in system settings.
     var isNotificationGranted by remember { mutableStateOf(true) }
     LifecycleResumeEffect(context) {
-        isNotificationGranted = NotificationManagerCompat.getEnabledListenerPackages(context).contains(context.packageName)
+        isNotificationGranted = PermissionManager.hasNotificationAccess(context)
         onPauseOrDispose {}
     }
 

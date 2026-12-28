@@ -64,7 +64,11 @@ class MediaObserver(private val context: Context) {
     }
 
     fun isCurrentlyPlaying(): Boolean {
-        val controllers = mediaSessionManager.getActiveSessions(ComponentName(context, MediaListenerService::class.java))
+        val controllers = try {
+            mediaSessionManager.getActiveSessions(ComponentName(context, MediaListenerService::class.java))
+        } catch (e: SecurityException) {
+            return false // No notification access.
+        }
         return controllers.any { it.playbackState?.state == android.media.session.PlaybackState.STATE_PLAYING }
     }
 

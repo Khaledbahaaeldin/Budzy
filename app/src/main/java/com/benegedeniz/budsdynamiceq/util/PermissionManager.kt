@@ -1,11 +1,14 @@
 package com.benegedeniz.budsdynamiceq.util
 
 import android.Manifest
+import android.app.NotificationManager
+import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import com.benegedeniz.budsdynamiceq.media.MediaListenerService
 
 object PermissionManager {
     fun hasRequiredPermissions(context: Context): Boolean {
@@ -34,7 +37,14 @@ object PermissionManager {
         val systemPerms = requiredPermissions.all {
             ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED
         }
-        val notificationPerm = NotificationManagerCompat.getEnabledListenerPackages(context).contains(context.packageName)
-        return systemPerms && notificationPerm
+        // Only media features need notification access, so it must never lock anyone out after setup.
+        return systemPerms && (hasCompletedSetup || hasNotificationAccess(context))
     }
+
+    /** Asks the system directly as well: the settings list alone can miss access that was granted. */
+    fun hasNotificationAccess(context: Context): Boolean =
+        MediaListenerService.instance != null ||
+            context.getSystemService(NotificationManager::class.java)
+                .isNotificationListenerAccessGranted(ComponentName(context, MediaListenerService::class.java)) ||
+            NotificationManagerCompat.getEnabledListenerPackages(context).contains(context.packageName)
 }
