@@ -19,7 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.benegedeniz.budsdynamiceq.ui.main.MainScreen
-import com.benegedeniz.budsdynamiceq.ui.setup.AppIntroScreen
+import com.benegedeniz.budsdynamiceq.ui.setup.IntroScreen
 import com.benegedeniz.budsdynamiceq.ui.setup.SetupScreen
 import com.benegedeniz.budsdynamiceq.ui.theme.BudsDynamicEQTheme
 import com.benegedeniz.budsdynamiceq.util.PermissionManager
@@ -76,9 +76,10 @@ class MainActivity : ComponentActivity() {
 
             BudsDynamicEQTheme(darkTheme = isDarkTheme) {
                 var permissionsGranted by remember { mutableStateOf(PermissionManager.hasRequiredPermissions(this@MainActivity)) }
-                var hasSeenAppIntro by remember { 
-                    mutableStateOf(prefs.getBoolean("has_seen_app_intro", false)) 
-                }
+                // The saved name is older than the first-run order: it now means setup was finished once.
+                var isSetUp by remember { mutableStateOf(prefs.getBoolean("has_seen_app_intro", false)) }
+                var hasSeenWelcome by remember { mutableStateOf(prefs.getBoolean("has_seen_welcome", false)) }
+                var startByConnecting by remember { mutableStateOf(false) }
                 val appCoroutineScope = rememberCoroutineScope()
                 val appContext = LocalContext.current
                 
@@ -113,23 +114,18 @@ class MainActivity : ComponentActivity() {
                         modifier = Modifier.fillMaxSize(),
                         color = MaterialTheme.colorScheme.background
                     ) {
-                    if (permissionsGranted) {
-                        if (!hasSeenAppIntro) {
-                            AppIntroScreen(
-                                onIntroFinished = {
-                                    getSharedPreferences("BudsPrefs", Context.MODE_PRIVATE).edit().putBoolean("has_seen_app_intro", true).apply()
-                                    hasSeenAppIntro = true
-                                }
-                            )
-                        } else {
-                            MainScreen()
-                        }
-                    } else {
-                        SetupScreen(
-                            onPermissionsGranted = {
+                        when {
+                            permissionsGranted && isSetUp -> MainScreen(startByConnecting)
+                            !isSetUp && !hasSeenWelcome -> IntroScreen {
+                                prefs.edit().putBoolean("has_seen_welcome", true).apply()
+                                hasSeenWelcome = true
+                            }
+                            else -> SetupScreen {
+                                startByConnecting = !isSetUp && !hasSavedDevice
+                                prefs.edit().putBoolean("has_seen_app_intro", true).apply()
+                                isSetUp = true
                                 permissionsGranted = true
                             }
-                        )
                         }
                     }
                 }

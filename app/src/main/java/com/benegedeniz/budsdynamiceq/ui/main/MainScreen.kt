@@ -27,6 +27,8 @@ import com.benegedeniz.budsdynamiceq.ui.components.ExpressiveNavBar
 import com.benegedeniz.budsdynamiceq.ui.balance.SoundBalanceTestScreen
 import com.benegedeniz.budsdynamiceq.ui.balance.SoundBalanceOptionsScreen
 import com.benegedeniz.budsdynamiceq.ui.buds.BudsScreen
+import com.benegedeniz.budsdynamiceq.ui.connect.ConnectFirstDialog
+import com.benegedeniz.budsdynamiceq.ui.connect.ExperimentalDialog
 import com.benegedeniz.budsdynamiceq.ui.fittest.FitTestScreen
 import com.benegedeniz.budsdynamiceq.ui.headshake.HeadShakeScreen
 import com.benegedeniz.budsdynamiceq.ui.headshake.HeadShakeViewModel
@@ -44,7 +46,7 @@ private enum class SubScreen { NONE, FIT_TEST, WEAR_STATE, SOUND_BALANCE_OPTIONS
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun MainScreen() {
+fun MainScreen(startByConnecting: Boolean = false) {
     val headShakeViewModel: HeadShakeViewModel = viewModel()
     val wearStateViewModel: WearStateViewModel = viewModel()
     val rulesViewModel: RulesViewModel = viewModel()
@@ -58,7 +60,10 @@ fun MainScreen() {
     val selectedTab = pagerState.targetPage
 
     var showGesturesDisabledDialog by remember { mutableStateOf(false) }
-    var showNoDeviceDialog by remember { mutableStateOf(false) }
+    // Why a page needs earbuds, while the dialog that says so is open.
+    var missingEarbudsFor by remember { mutableStateOf<String?>(null) }
+    var connectRequested by remember { mutableStateOf(startByConnecting) }
+    val gesturesNeedBuds = stringResource(R.string.need_gestures)
 
     val appContext = LocalContext.current
     val budsController = ServiceLocator.provideBudsController(appContext)
@@ -158,6 +163,9 @@ fun MainScreen() {
                         onFindMyBudsClick = { activeSubScreen = SubScreen.FIND_MY_BUDS },
                         onEqualizerClick = { activeSubScreen = SubScreen.EQUALIZER },
                         onOpenSearch = { isAppSearchVisible = true },
+                        onNeedsConnection = { missingEarbudsFor = it },
+                        connectRequested = connectRequested,
+                        onConnectRequestSeen = { connectRequested = false },
                         modifier = Modifier.fillMaxSize()
                     )
                     1 -> RulesScreen(
@@ -187,7 +195,7 @@ fun MainScreen() {
                     onTabSelected = { targetTabIndex ->
                         if (targetTabIndex == 2 && effectiveModel.supportsHeadGestures && effectiveModel.isExperimentalGestures && !experimentalGesturesEnabled) {
                             if (savedMac == null) {
-                                showNoDeviceDialog = true
+                                missingEarbudsFor = gesturesNeedBuds
                             } else {
                                 showGesturesDisabledDialog = true
                             }
@@ -308,46 +316,25 @@ fun MainScreen() {
 
         // ── Dialogs ────────────────────────────────────────────────────────
         if (showGesturesDisabledDialog) {
-            AlertDialog(
-                onDismissRequest = { showGesturesDisabledDialog = false },
-                title = { Text(stringResource(R.string.gestures_not_supported)) },
-                text = { Text(stringResource(R.string.experimental_gestures_warning)) },
-                confirmButton = {
-                    TextButton(onClick = {
-                        prefs.edit()
-                            .putBoolean("experimental_gestures_enabled_${savedMac ?: ""}", true)
-                            .apply()
-                        experimentalGesturesEnabled = true
-                        showGesturesDisabledDialog = false
-                        coroutineScope.launch { pagerState.animateScrollToPage(2) }
-                    }) {
-                        Text(stringResource(R.string.enable))
-                    }
+            ExperimentalDialog(
+                effectiveModel,
+                onTurnOn = {
+                    prefs.edit().putBoolean("experimental_gestures_enabled_${savedMac ?: ""}", true).apply()
+                    experimentalGesturesEnabled = true
+                    coroutineScope.launch { pagerState.animateScrollToPage(2, animationSpec = spring(.8f, 380f)) }
                 },
-                dismissButton = {
-                    TextButton(onClick = { showGesturesDisabledDialog = false }) {
-                        Text(stringResource(R.string.cancel))
-                    }
-                },
-                containerColor = MaterialTheme.colorScheme.surface,
-                titleContentColor = MaterialTheme.colorScheme.onSurface,
-                textContentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                onClose = { showGesturesDisabledDialog = false },
             )
         }
 
-        if (showNoDeviceDialog) {
-            AlertDialog(
-                onDismissRequest = { showNoDeviceDialog = false },
-                title = { Text(stringResource(R.string.no_device_connected)) },
-                text = { Text(stringResource(R.string.connect_the_buds_first_to_access_this_fe)) },
-                confirmButton = {
-                    TextButton(onClick = { showNoDeviceDialog = false }) {
-                        Text(stringResource(R.string.got_it))
-                    }
+        missingEarbudsFor?.let { reason ->
+            ConnectFirstDialog(
+                effectiveModel, reason,
+                onConnect = {
+                    coroutineScope.launch { pagerState.animateScrollToPage(0, animationSpec = spring(.8f, 380f)) }
+                    connectRequested = true
                 },
-                containerColor = MaterialTheme.colorScheme.surface,
-                titleContentColor = MaterialTheme.colorScheme.onSurface,
-                textContentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                onClose = { missingEarbudsFor = null },
             )
         }
     }

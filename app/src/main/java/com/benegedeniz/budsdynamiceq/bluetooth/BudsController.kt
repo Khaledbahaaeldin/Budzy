@@ -250,7 +250,11 @@ class BudsController(
     @SuppressLint("MissingPermission")
     fun getPairedDevices(): List<BluetoothDevice> {
         if (bluetoothAdapter == null || !bluetoothAdapter.isEnabled) return emptyList()
-        return bluetoothAdapter.bondedDevices?.toList() ?: emptyList()
+        return try {
+            bluetoothAdapter.bondedDevices?.toList() ?: emptyList()
+        } catch (_: SecurityException) {
+            emptyList() // Bluetooth has not been allowed yet.
+        }
     }
 
     @SuppressLint("MissingPermission")

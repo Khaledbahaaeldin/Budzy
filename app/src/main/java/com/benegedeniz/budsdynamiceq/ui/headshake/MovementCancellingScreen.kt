@@ -218,12 +218,12 @@ fun NoiseProfileCard(
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 fun MovementCancellingIntroDialog(onDismiss: () -> Unit) {
     val steps = listOf(
-        com.benegedeniz.budsdynamiceq.ui.setup.IntroStep(
+        IntroStep(
             icon = Icons.Default.SensorsOff,
             title = stringResource(R.string.movement_cancelling),
             description = stringResource(R.string.movement_cancelling_detects_background_p)
         ),
-        com.benegedeniz.budsdynamiceq.ui.setup.IntroStep(
+        IntroStep(
             icon = Icons.Default.Shield,
             title = stringResource(R.string.prevent_accidental_triggers),
             description = stringResource(R.string.once_recorded_the_profile_runs_continuou)
@@ -350,3 +350,10 @@ fun MovementCancellingIntroDialog(onDismiss: () -> Unit) {
         }
     }
 }
+
+private data class IntroStep(
+    val icon: androidx.compose.ui.graphics.vector.ImageVector,
+    val title: String,
+    val description: String,
+    val isWarning: Boolean = false,
+)

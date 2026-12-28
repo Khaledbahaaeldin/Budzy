@@ -30,20 +30,13 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Bluetooth
-import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.MoreVert
-import androidx.compose.material.icons.rounded.Palette
-import androidx.compose.material.icons.rounded.PowerSettingsNew
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -87,6 +80,10 @@ import com.benegedeniz.budsdynamiceq.R
 import com.benegedeniz.budsdynamiceq.bluetooth.BudsModel
 import com.benegedeniz.budsdynamiceq.data.model.CustomEqualizer
 import com.benegedeniz.budsdynamiceq.data.model.NoiseControlMode
+import com.benegedeniz.budsdynamiceq.ui.connect.EarbudMenu
+import com.benegedeniz.budsdynamiceq.ui.kit.Btn
+import com.benegedeniz.budsdynamiceq.ui.kit.ButtonKind
+import com.benegedeniz.budsdynamiceq.ui.kit.NoticeCard
 import com.benegedeniz.budsdynamiceq.ui.state.BudsUiState
 import com.benegedeniz.budsdynamiceq.ui.theme.robotoFlexDisplay
 
@@ -113,6 +110,7 @@ class HomeActions(
     val onChangeFinish: () -> Unit = {},
     val onForgetDevice: () -> Unit = {},
     val onGrantNotificationAccess: () -> Unit = {},
+    val onDismissAccess: () -> Unit = {},
     val onMode: (NoiseControlMode) -> Unit = {},
     val onAmbientVolume: (Int) -> Unit = {},
     val onAncLevel: (Int) -> Unit = {},
@@ -166,11 +164,15 @@ fun HomeContent(ui: HomeUi, actions: HomeActions, modifier: Modifier = Modifier)
 
             if (ui.needsNotificationAccess) {
                 item("access") {
-                    Button(
-                        onClick = actions.onGrantNotificationAccess,
-                        modifier = Modifier.homeWidth().padding(top = 8.dp).heightIn(min = 56.dp),
-                        colors = ButtonDefaults.buttonColors(scheme.errorContainer, scheme.onErrorContainer),
-                    ) { Text(stringResource(R.string.grant_notification_access), textAlign = TextAlign.Center) }
+                    NoticeCard(
+                        stringResource(R.string.access_title), stringResource(R.string.access_text), isError = false,
+                        modifier = Modifier.homeWidth().padding(top = 8.dp).animateItem(),
+                    ) {
+                        Row(Modifier.padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Btn(stringResource(R.string.turn_on), actions.onGrantNotificationAccess, small = true)
+                            Btn(stringResource(R.string.not_now), actions.onDismissAccess, kind = ButtonKind.TEXT, small = true, contentColor = scheme.onTertiaryContainer)
+                        }
+                    }
                 }
             }
 
@@ -256,58 +258,12 @@ private fun HomeHeader(ui: HomeUi, actions: HomeActions) {
         if (buds.isConnected) {
             Box {
                 IconButton({ menuOpen = true }) { Icon(Icons.Rounded.MoreVert, stringResource(R.string.device_options)) }
-                DeviceMenu(buds, menuOpen, { menuOpen = false }, actions)
+                EarbudMenu(
+                    buds, menuOpen, { menuOpen = false }, onColor = actions.onChangeFinish, onModel = actions.onChangeModel,
+                    onOther = actions.onSelectDevice, onDisconnect = actions.onDisconnect, onForget = actions.onForgetDevice,
+                )
             }
         }
-    }
-}
-
-@Composable
-private fun DeviceMenu(buds: BudsUiState, isOpen: Boolean, onClose: () -> Unit, actions: HomeActions) {
-    val error = MaterialTheme.colorScheme.error
-    fun pick(action: () -> Unit): () -> Unit = { onClose(); action() }
-    DropdownMenu(isOpen, onClose, shape = MaterialTheme.shapes.large) {
-        DropdownMenuItem(
-            { Text(stringResource(R.string.disconnect)) }, pick(actions.onDisconnect),
-            leadingIcon = { Icon(Icons.Rounded.PowerSettingsNew, null) },
-        )
-        DropdownMenuItem(
-            { Text(stringResource(R.string.select_another_device)) }, pick(actions.onSelectDevice),
-            leadingIcon = { Icon(Icons.Rounded.Bluetooth, null) },
-        )
-        DropdownMenuItem(
-            {
-                Column {
-                    Text(stringResource(R.string.change_model))
-                    val name = stringResource(buds.effectiveModel.displayNameRes)
-                    Text(
-                        stringResource(if (buds.modelOverride != null) R.string.buds_override else R.string.buds_auto, name),
-                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            },
-            pick(actions.onChangeModel),
-            leadingIcon = { Icon(Icons.Rounded.Tune, null) },
-        )
-        buds.finish?.let { finish ->
-            DropdownMenuItem(
-                {
-                    Column {
-                        Text(stringResource(R.string.change_finish))
-                        Text(
-                            stringResource(finish.nameRes),
-                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                },
-                pick(actions.onChangeFinish),
-                leadingIcon = { Icon(Icons.Rounded.Palette, null) },
-            )
-        }
-        DropdownMenuItem(
-            { Text(stringResource(R.string.forget_device), color = error) }, pick(actions.onForgetDevice),
-            leadingIcon = { Icon(Icons.Rounded.Delete, null, tint = error) },
-        )
     }
 }
 
@@ -373,7 +329,7 @@ internal fun SpringVisibility(visible: Boolean, content: @Composable () -> Unit)
 
 // ---- Pull down to search ----
 
-private class PullToSearch(
+internal class PullToSearch(
     val threshold: Float,
     private val isAtTop: () -> Boolean,
     private val onSearch: () -> Unit,
@@ -404,14 +360,14 @@ private class PullToSearch(
 }
 
 @Composable
-private fun rememberPullToSearch(isAtTop: () -> Boolean, onSearch: () -> Unit): PullToSearch {
+internal fun rememberPullToSearch(isAtTop: () -> Boolean, onSearch: () -> Unit): PullToSearch {
     val threshold = with(LocalDensity.current) { SEARCH_PULL.toPx() }
     val search by rememberUpdatedState(onSearch)
     return remember(threshold) { PullToSearch(threshold, isAtTop) { search() } }
 }
 
 @Composable
-private fun SearchHint(pull: PullToSearch, modifier: Modifier) {
+internal fun SearchHint(pull: PullToSearch, modifier: Modifier) {
     val haptics = LocalHapticFeedback.current
     val scheme = MaterialTheme.colorScheme
     val isReady = pull.isReady

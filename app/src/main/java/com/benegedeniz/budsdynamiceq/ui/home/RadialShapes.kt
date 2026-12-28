@@ -8,6 +8,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import com.benegedeniz.budsdynamiceq.data.model.NoiseControlMode
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.min
@@ -27,6 +28,14 @@ class RadialShape(val radii: FloatArray) {
         val Cookie6 = petals(6, .075f)
         val Cookie9 = petals(9, .052f)
         val Bloom = petals(8, .125f)
+        val Cookie4 = petals(4, .09f)
+        val Cookie12 = petals(12, .04f)
+        val Burst = RadialShape(
+            FloatArray(POINTS) {
+                val turn = it * 12f / POINTS
+                1f + .13f * (abs(turn - floor(turn) - .5f) * 4f - 1f)
+            }
+        )
 
         /** Writes the outline of [radii] into [path]. */
         fun trace(

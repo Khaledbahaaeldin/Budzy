@@ -38,14 +38,14 @@ class SetupScreenTest {
         .setNotificationListenerAccessGranted(ComponentName(app, MediaListenerService::class.java), true)
 
     @Test
-    fun movesOnWhenAccessArrivesWhileOpen() {
+    fun noticesAccessThatArrivesWhileOpen() {
         allowBluetooth()
         rule.setContent { SetupScreen { done = true } }
         rule.mainClock.advanceTimeBy(2000)
-        assertFalse(done)
+        rule.onNodeWithText("Choose earbuds").assertDoesNotExist()
         allowNotificationAccess()
         rule.mainClock.advanceTimeBy(2000)
-        rule.waitForIdle()
+        rule.onNodeWithText("Choose earbuds").assertIsDisplayed().performClick()
         assertTrue(done)
     }
 
@@ -53,7 +53,7 @@ class SetupScreenTest {
     fun canContinueWithoutAccess() {
         allowBluetooth()
         rule.setContent { SetupScreen { done = true } }
-        rule.onNodeWithText("Continue Anyway").assertIsDisplayed().performClick()
+        rule.onNodeWithText("Continue anyway").assertIsDisplayed().performClick()
         assertTrue(done)
     }
 

@@ -87,7 +87,7 @@ private const val BUD_SIZE = 180f
 /** Seconds of drifting before the wave settles, so an untouched screen stops drawing frames. */
 private const val DRIFT_SECONDS = 14f
 
-internal class EarbudArt(val left: ImageBitmap, val right: ImageBitmap)
+class EarbudArt(val left: ImageBitmap, val right: ImageBitmap)
 
 internal suspend fun loadEarbuds(resources: Resources, finish: BudsFinish) = withContext(Dispatchers.IO) {
     EarbudArt(ImageBitmap.imageResource(resources, finish.left), ImageBitmap.imageResource(resources, finish.right))
