@@ -84,6 +84,14 @@ fun BudsScreen(
         onPauseOrDispose {}
     }
 
+    // The system can record it a moment later, so keep looking while Home asks for it.
+    LaunchedEffect(isNotificationGranted, isActive) {
+        while (!isNotificationGranted && isActive) {
+            delay(1000)
+            isNotificationGranted = PermissionManager.hasNotificationAccess(context)
+        }
+    }
+
     var showDeviceDialog by remember { mutableStateOf(false) }
     var showConnectingDialog by remember { mutableStateOf(false) }
     var showModelDialog by remember { mutableStateOf(false) }
@@ -148,7 +156,7 @@ fun BudsScreen(
             onChangeModel = { showModelDialog = true },
             onChangeFinish = { showFinishSheet = true },
             onForgetDevice = { viewModel.disconnect(forget = true) },
-            onGrantNotificationAccess = { context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) },
+            onGrantNotificationAccess = { PermissionManager.openNotificationAccess(context) },
             onMode = viewModel::applyImmediateNoiseControl,
             onAmbientVolume = viewModel::setAmbientSoundVolume,
             onAncLevel = viewModel::setAncLevel,

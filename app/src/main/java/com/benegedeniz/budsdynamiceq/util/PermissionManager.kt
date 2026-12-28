@@ -2,10 +2,13 @@ package com.benegedeniz.budsdynamiceq.util
 
 import android.Manifest
 import android.app.NotificationManager
+import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import android.provider.Settings
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.benegedeniz.budsdynamiceq.media.MediaListenerService
@@ -39,6 +42,23 @@ object PermissionManager {
         }
         // Only media features need notification access, so it must never lock anyone out after setup.
         return systemPerms && (hasCompletedSetup || hasNotificationAccess(context))
+    }
+
+    /** Opens this app's own switch where Android has such a page, so it cannot be confused with another app's. */
+    fun openNotificationAccess(context: Context) {
+        val listener = ComponentName(context, MediaListenerService::class.java)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            try {
+                context.startActivity(
+                    Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
+                        .putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, listener.flattenToString()),
+                )
+                return
+            } catch (_: ActivityNotFoundException) {
+                // Not every system has the page; the list below always exists.
+            }
+        }
+        context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
     }
 
     /** Asks the system directly as well: the settings list alone can miss access that was granted. */

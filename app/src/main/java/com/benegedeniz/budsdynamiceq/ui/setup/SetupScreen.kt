@@ -29,8 +29,6 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
-import android.content.Intent
-import android.provider.Settings
 import androidx.compose.ui.res.stringResource
 import com.benegedeniz.budsdynamiceq.R
 import com.benegedeniz.budsdynamiceq.util.PermissionManager
@@ -251,7 +249,7 @@ fun SetupScreen(onPermissionsGranted: () -> Unit) {
                             }
                         } else if (!notificationPermGranted) {
                             Button(
-                                onClick = { context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) },
+                                onClick = { PermissionManager.openNotificationAccess(context) },
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .height(56.dp),

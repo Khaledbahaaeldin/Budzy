@@ -170,7 +170,7 @@ fun HomeContent(ui: HomeUi, actions: HomeActions, modifier: Modifier = Modifier)
                         onClick = actions.onGrantNotificationAccess,
                         modifier = Modifier.homeWidth().padding(top = 8.dp).heightIn(min = 56.dp),
                         colors = ButtonDefaults.buttonColors(scheme.errorContainer, scheme.onErrorContainer),
-                    ) { Text(stringResource(R.string.allow_notifications_required), textAlign = TextAlign.Center) }
+                    ) { Text(stringResource(R.string.grant_notification_access), textAlign = TextAlign.Center) }
                 }
             }
 
