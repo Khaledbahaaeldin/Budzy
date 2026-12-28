@@ -15,6 +15,7 @@ android {
         versionCode = 14
         versionName = "1.9.0"
 
+        manifestPlaceholders["appLabel"] = "@string/app_name"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         resourceConfigurations += listOf("en", "tr", "az", "ru")
     }
@@ -45,6 +46,15 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+        }
+        // An optimised build to try on a phone. Its own ID lets it sit next to an installed BudBuddy.
+        create("preview") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".preview"
+            versionNameSuffix = "-preview"
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += "release"
+            manifestPlaceholders["appLabel"] = "Budzy"
         }
     }
     compileOptions {
