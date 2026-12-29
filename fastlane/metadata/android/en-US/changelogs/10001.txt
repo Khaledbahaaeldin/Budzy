@@ -1,0 +1,6 @@
+Made from the first feedback on a real Soundcore Liberty 5.
+
+- One swipe on Home moves one noise mode, shows it before you let go, and can be felt
+- A late back swipe no longer crashes Budzy, and quick back presses no longer close it
+- Liberty 5: LDAC switch, blue and apricot
+- If Budzy crashes, you can share the report from Settings, About

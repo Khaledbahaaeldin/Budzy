@@ -1,0 +1,6 @@
+Gerçek bir Soundcore Liberty 5 ile gelen ilk geri bildirimlerle hazırlandı.
+
+- Ana sayfada bir kaydırma bir gürültü modu değiştirir, bırakmadan önce modu gösterir ve titreşir
+- Geç gelen geri kaydırma artık Budzy'yi çökertmiyor, hızlı geri basışlar uygulamayı kapatmıyor
+- Liberty 5: LDAC anahtarı, mavi ve kayısı rengi
+- Budzy çökerse raporu Ayarlar, Budzy hakkında bölümünden paylaşabilirsiniz

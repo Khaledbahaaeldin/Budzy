@@ -27,7 +27,7 @@
 Budzy is a full redesign of [BudBuddy](https://github.com/BenEgeDeniz/BudBuddy) by Ben Ege Deniz, drawn from scratch in Material 3 Expressive with spring motion. It started because Samsung's own app does not work on every phone, such as those with custom ROMs. It talks to the earbuds directly over Bluetooth.
 
 > [!IMPORTANT]
-> Budzy 1.0.0 is the first public version. It knows 18 models, but only the **Galaxy Buds2 Pro** is in regular use with it so far. The tables below say exactly how sure we are about each of the others.
+> Budzy is young. It knows 18 models, but only the **Galaxy Buds2 Pro** is in regular use with it so far, and a tester has tried the **Soundcore Liberty 5**. The tables below say exactly how sure we are about each of the others.
 
 <p align="center">
   <img src="docs/images/screens.webp" alt="Four screens: home with the battery ring, music rules, head gestures and tiled settings" width="100%">

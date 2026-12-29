@@ -34,8 +34,14 @@ function update(file) {
 const pieces = (file, [w, h], alt, boxes) => boxes.map(([l, t, r, b], i) => `<img src="assets/screens/${file}.webp" width="${w}" height="${h}" alt="${i ? "" : esc(alt)}" loading="lazy" style="--i:${i};clip-path:inset(${[t / h, 1 - r / w, 1 - b / h, l / w].map((v) => (Math.max(0, v) * 100).toFixed(2) + "%").join(" ")});transform-origin:${((l + r) / 2 / w * 100).toFixed(1)}% ${((t + b) / 2 / h * 100).toFixed(1)}%">`).join("");
 
 const latest = await release();
+/** Whether a release's own page, named after its version, is about one that people can already download. */
+const isOut = (f) => {
+  const parts = (v) => (/v(\d+)\.(\d+)\.(\d+)/.exec(v) || []).slice(1).map(Number), want = parts(f), have = parts(latest?.tag || "");
+  const i = want.findIndex((n, k) => n !== have[k]);
+  return have.length === 3 && (i < 0 || want[i] < have[i]);
+};
 /** What is coming leaves the page once there is a download, and what a release brought waits for that release. */
-const timely = (f) => { const s = read("updates/" + f); return !(latest && /^kind: next$/m.test(s)) && (!/^kind: release$/m.test(s) || !!latest); };
+const timely = (f) => { const s = read("updates/" + f); return !(latest && /^kind: next$/m.test(s)) && (!/^kind: release$/m.test(s) || isOut(f)); };
 const values = {
   site_url: host.replace(/\/$/, ""), repo: data.repo, branch: data.branch,
   cta_url: latest ? latest.url : data.repo, cta_label: latest ? "Download" : "View on GitHub", cta_short: latest ? "Download" : "GitHub",
