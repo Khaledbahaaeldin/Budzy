@@ -651,4 +651,7 @@
     <string name="eq_hear_id">HearID açık. Hazır ayar seçerseniz kapanır. Soundcore uygulamasından yeniden açabilirsiniz.</string>
     <string name="connect_dropped_soundcore">Kulaklıklar yanıt verdi, sonra ayrıldı. Başka bir uygulama veya cihaz kullanıyor olabilir. Soundcore uygulaması varsa kapatın veya devre dışı bırakıp tekrar deneyin.</string>
     <string name="choose_your_earbuds">Kulaklığınızı seçin</string>
+    <string name="report_title">Budzy bu Soundcore modelini henüz tanımıyor</string>
+    <string name="report_text">Bir rapor paylaşın, ekleyebilelim. Bluetooth adresiniz rapora girmez.</string>
+    <string name="report_share">Rapor paylaş</string>
 </resources>

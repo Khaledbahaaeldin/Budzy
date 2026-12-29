@@ -103,6 +103,8 @@ data class HomeUi(
     val customBands: List<Int> = CustomEqualizer.FLAT,
     val needsNotificationAccess: Boolean = false,
     val isUpdateAvailable: Boolean = false,
+    /** A Soundcore pair has answered, but nobody has described its model yet. */
+    val needsSoundcoreReport: Boolean = false,
     /** False while another tab or page covers Home; stops free-running motion. */
     val isActive: Boolean = true,
 )
@@ -127,6 +129,7 @@ class HomeActions(
     val onFitTest: () -> Unit = {},
     val onBalance: () -> Unit = {},
     val onWearActions: () -> Unit = {},
+    val onShareReport: () -> Unit = {},
     val onSearch: () -> Unit = {},
     val onSettings: () -> Unit = {},
 )
@@ -171,6 +174,17 @@ fun HomeContent(ui: HomeUi, actions: HomeActions, modifier: Modifier = Modifier)
                             Btn(stringResource(R.string.turn_on), actions.onGrantNotificationAccess, small = true)
                             Btn(stringResource(R.string.not_now), actions.onDismissAccess, kind = ButtonKind.TEXT, small = true, contentColor = scheme.onTertiaryContainer)
                         }
+                    }
+                }
+            }
+
+            if (ui.needsSoundcoreReport) {
+                item("report") {
+                    NoticeCard(
+                        stringResource(R.string.report_title), stringResource(R.string.report_text), isError = false,
+                        modifier = Modifier.homeWidth().padding(top = 8.dp).animateItem(),
+                    ) {
+                        Btn(stringResource(R.string.report_share), actions.onShareReport, Modifier.padding(top = 14.dp), small = true)
                     }
                 }
             }

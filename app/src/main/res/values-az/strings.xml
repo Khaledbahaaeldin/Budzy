@@ -651,4 +651,7 @@
     <string name="eq_hear_id">HearID açıqdır. Hazır rejim seçsəniz, sönəcək. Onu Soundcore tətbiqində yenidən yandıra bilərsiniz.</string>
     <string name="connect_dropped_soundcore">Qulaqlıqlar cavab verdi, sonra ayrıldı. Onları başqa tətbiq və ya cihaz istifadə edə bilər. Soundcore tətbiqi varsa, onu bağlayın və ya söndürün və yenidən cəhd edin.</string>
     <string name="choose_your_earbuds">Qulaqlığınızı seçin</string>
+    <string name="report_title">Budzy bu Soundcore modelini hələ tanımır</string>
+    <string name="report_text">Hesabat paylaşın, biz onu əlavə edə bilək. Bluetooth ünvanınız hesabata düşmür.</string>
+    <string name="report_share">Hesabat paylaş</string>
 </resources>

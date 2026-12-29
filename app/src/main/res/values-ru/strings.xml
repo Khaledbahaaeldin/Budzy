@@ -651,4 +651,7 @@
     <string name="eq_hear_id">HearID включён. Если выбрать пресет, он отключится. Включить его снова можно в приложении Soundcore.</string>
     <string name="connect_dropped_soundcore">Наушники ответили, но связь прервалась. Возможно, их занимает другое приложение или устройство. Если у вас есть приложение Soundcore, закройте или отключите его и попробуйте ещё раз.</string>
     <string name="choose_your_earbuds">Выберите свои наушники</string>
+    <string name="report_title">Budzy пока не знает эту модель Soundcore</string>
+    <string name="report_text">Поделитесь отчётом, и мы сможем её добавить. Вашего адреса Bluetooth в нём нет.</string>
+    <string name="report_share">Поделиться отчётом</string>
 </resources>

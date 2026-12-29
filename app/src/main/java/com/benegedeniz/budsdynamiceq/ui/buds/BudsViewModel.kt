@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import com.benegedeniz.budsdynamiceq.util.SoundcoreReport
 
 class BudsViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -260,6 +261,16 @@ class BudsViewModel(application: Application) : AndroidViewModel(application) {
         val audio = getApplication<Application>().getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager
         audio.dispatchMediaKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, keyCode))
         audio.dispatchMediaKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_UP, keyCode))
+    }
+
+    val soundcoreStatus = budsController.soundcoreStatus
+
+    /** What a pair Budzy does not know answered, without anything that says whose it is. Null once it has left. */
+    fun soundcoreReport(): String? {
+        val state = budsController.lastSoundcoreState ?: return null
+        val app = getApplication<Application>()
+        val version = app.packageManager.getPackageInfo(app.packageName, 0).versionName.orEmpty()
+        return SoundcoreReport.of(state, budsController.savedDeviceMac.value.orEmpty(), version)
     }
 
     fun setHomePageVisible(visible: Boolean) {

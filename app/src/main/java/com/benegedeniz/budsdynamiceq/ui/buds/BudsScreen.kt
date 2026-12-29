@@ -31,6 +31,7 @@ import com.benegedeniz.budsdynamiceq.util.PermissionManager
 import com.benegedeniz.budsdynamiceq.util.OfficialApp
 import com.benegedeniz.budsdynamiceq.util.UpdateChecker
 import kotlinx.coroutines.delay
+import android.content.Intent
 
 private const val ACCESS_DISMISSED = "notification_access_dismissed"
 
@@ -63,6 +64,7 @@ fun BudsScreen(
     val customBands1 by rulesViewModel.customEqBands1.collectAsState()
     val customBands2 by rulesViewModel.customEqBands2.collectAsState()
     val customBands3 by rulesViewModel.customEqBands3.collectAsState()
+    val soundcoreStatus by viewModel.soundcoreStatus.collectAsState()
     val isUpdateAvailable by UpdateChecker.isUpdateAvailable.collectAsState()
 
     val isConnected = uiState.isConnected
@@ -169,6 +171,8 @@ fun BudsScreen(
             },
             needsNotificationAccess = !isNotificationGranted && !isAccessDismissed,
             isUpdateAvailable = isUpdateAvailable,
+            // Before the first answer the model may only be unknown because the pair was renamed.
+            needsSoundcoreReport = isConnected && soundcoreStatus?.model == BudsModel.SOUNDCORE_OTHER,
             isActive = isActive,
         ),
         actions = HomeActions(
@@ -200,6 +204,7 @@ fun BudsScreen(
             onFitTest = ifConnected(needFit, onFitTestClick),
             onBalance = ifConnected(needSound, onSoundBalanceTestClick),
             onWearActions = ifConnected(needWear, onWearStateClick),
+            onShareReport = { viewModel.soundcoreReport()?.let { shareText(context, it) } },
             onSearch = onOpenSearch,
             onSettings = onSettingsClick,
         ),
@@ -256,4 +261,10 @@ fun BudsScreen(
     if (showModel) {
         ModelSheet(uiState.connectedModel, uiState.modelOverride, isModelUnknown, onPick = viewModel::setModelOverride, onClose = { showModel = false })
     }
+}
+
+/** Hands [text] to an app the owner picks. Budzy sends nothing by itself. */
+private fun shareText(context: Context, text: String) {
+    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
+    context.startActivity(Intent.createChooser(send, null))
 }

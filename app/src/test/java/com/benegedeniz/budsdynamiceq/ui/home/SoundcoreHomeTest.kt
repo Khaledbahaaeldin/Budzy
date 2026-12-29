@@ -7,6 +7,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
 import com.benegedeniz.budsdynamiceq.bluetooth.BudsModel
 import com.benegedeniz.budsdynamiceq.di.ServiceLocator
@@ -121,5 +122,30 @@ class SoundcoreHomeTest {
         assertTrue("Equalizer" in titles("equalizer", BudsModel.SOUNDCORE_P20I))
         assertFalse("Equalizer" in titles("equalizer", BudsModel.SOUNDCORE_OTHER))
         connected.value = BudsModel.UNKNOWN
+    }
+
+    @Test fun unknownModelOffersAReport() {
+        var shared = 0
+        val other = p20i.copy(connectedModel = BudsModel.SOUNDCORE_OTHER, effectiveModel = BudsModel.SOUNDCORE_OTHER, batteryL = -1, batteryR = -1, currentMetadata = null)
+        stage.ui = HomeUi(other, deviceName = "soundcore Liberty 5 Pro", needsSoundcoreReport = true)
+        stage.show(actions = HomeActions(onShareReport = { shared++ }))
+        stage.shoot("soundcore-unknown")
+        has("Liberty 5 Pro", 1)
+        has("Budzy does not know this Soundcore model yet", 1)
+        has("Equalizer", 0)
+        has("ANC", 0)
+        has("This model has no noise modes", 0)
+        rule.onNodeWithText("Share a report").performClick()
+        assertEquals(1, shared)
+        stage.ui = stage.ui.copy(needsSoundcoreReport = false)
+        rule.mainClock.advanceTimeBy(1500)
+        has("Share a report", 0)
+    }
+
+    @Test @Config(qualifiers = "ru-w360dp-h640dp-xhdpi", fontScale = 1.3f)
+    fun unknownModelSmallRussian() {
+        stage.ui = HomeUi(p20i.copy(effectiveModel = BudsModel.SOUNDCORE_OTHER, batteryL = -1, batteryR = -1), deviceName = "soundcore Liberty 5 Pro", needsSoundcoreReport = true)
+        stage.show(dark = true)
+        stage.shoot("soundcore-unknown-ru")
     }
 }

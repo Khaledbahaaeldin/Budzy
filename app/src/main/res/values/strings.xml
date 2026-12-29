@@ -651,4 +651,7 @@
     <string name="eq_hear_id">HearID is on. Choosing a preset turns it off. You can turn it back on in the Soundcore app.</string>
     <string name="connect_dropped_soundcore">Your earbuds answered, then left. Another app or device may be using them. If you have the Soundcore app, close it or turn it off, then try again.</string>
     <string name="choose_your_earbuds">Choose your earbuds</string>
+    <string name="report_title">Budzy does not know this Soundcore model yet</string>
+    <string name="report_text">Share a report and we can add it. Your Bluetooth address is left out.</string>
+    <string name="report_share">Share a report</string>
 </resources>
