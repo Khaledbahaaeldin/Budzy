@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Budzy</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A free, open-source Android app for Samsung Galaxy Buds: noise control, music rules, head gestures and more, without Galaxy Wearable.">
+<meta name="theme-color" content="#f8fcfc" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a1415" media="(prefers-color-scheme: dark)">
+<meta property="og:title" content="Budzy">
+<meta property="og:description" content="Your Galaxy Buds, without Galaxy Wearable.">
+<meta property="og:image" content="{{site_url}}/assets/og.png">
+<meta property="og:url" content="{{site_url}}/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/google-sans-flex.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+<script src="boot.js"></script>
+</head>
+<body>
+<a class="skip" href="#more">Skip the tour</a>
+<canvas id="back" aria-hidden="true"></canvas>
+<img id="poster" src="assets/pair.webp" width="994" height="794" alt="" fetchpriority="high">
+<canvas id="front" aria-hidden="true"></canvas>
+
+<header class="nav">
+  <a class="brand" href="#top" aria-label="Budzy, back to the top"><span class="mark" id="mark"><svg viewBox="-54 -54 108 108" aria-hidden="true"><path data-shape="cookie9" d=""></path></svg><img src="assets/icon-flat.webp" alt=""></span><span>Budzy</span></a>
+  <nav aria-label="Page"><a href="#noise" class="wide">Features</a><a href="#screens" class="wide">Screens</a><a href="#changelog">Changelog</a></nav>
+  <a class="btn small" href="{{cta_url}}">{{cta_short}}</a>
+</header>
+
+<main id="top">
+<div class="story" id="story">
+  <i class="stop" id="s-hero" data-scene="hero"></i><i class="stop" id="noise" data-scene="noise"></i><i class="stop" id="rules" data-scene="rules"></i><i class="stop" id="gestures" data-scene="gestures"></i><i class="stop" id="pairs" data-scene="pairs"></i>
+  <div class="pin">
+    <div class="rail" role="group" aria-label="Parts of the tour"></div>
+
+    <section class="panel hero on" data-panel="hero">
+      <div class="grab" data-grab></div>
+      <div class="text">
+        <h1>Your Galaxy Buds, without Galaxy Wearable</h1>
+        <p class="lead">Noise control, music rules and head gestures. Free and open source, for Android 10 and newer.</p>
+        <p class="acts"><a class="btn" href="{{cta_url}}">{{cta_label}}<span class="chip">{{icon:arrow-right-bold}}</span></a><a class="quiet" href="#changelog">What's new</a></p>
+      </div>
+    </section>
+
+    <section class="panel noise" data-panel="noise">
+      <div class="grab" data-grab></div>
+      <div class="text">
+        <h2 id="mode-title">ANC</h2>
+        <p class="lead" id="mode-text" aria-live="polite">Outside noise is cancelled</p>
+        <div class="modes" role="radiogroup" aria-label="Noise control">
+          <button role="radio" aria-checked="false" data-mode="off">{{icon:prohibit-bold}}Off</button>
+          <button role="radio" aria-checked="true" data-mode="anc">{{icon:ear-slash-fill}}ANC</button>
+          <button role="radio" aria-checked="false" data-mode="open">{{icon:ear-fill}}Transparent</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel rules" data-panel="rules">
+      <div class="grab" data-grab></div>
+      <div class="text">
+        <h2>Sound that follows the music</h2>
+        <p class="lead">Write a rule for a song, an artist or a genre. When it plays, Budzy changes the equalizer and noise control.</p>
+        <div class="songs" role="radiogroup" aria-label="Now playing">
+          <button role="radio" aria-checked="true" data-song="0"><span class="disc">{{icon:music-notes-fill}}</span><span><b>Blue in Green</b><small>Miles Davis</small></span><em>Smooth</em></button>
+          <button role="radio" aria-checked="false" data-song="1"><span class="disc">{{icon:microphone-fill}}</span><span><b>Any podcast</b><small>Genre: podcast</small></span><em>Clear</em></button>
+          <button role="radio" aria-checked="false" data-song="2"><span class="disc">{{icon:waveform-bold}}</span><span><b>Strings of Life</b><small>Rhythim Is Rhythim</small></span><em>Bass boost</em></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel gestures" data-panel="gestures">
+      <div class="grab" data-grab></div>
+      <div class="text">
+        <h2>Nod to pause, shake to skip</h2>
+        <p class="lead">Your earbuds feel how your head moves. Record any movement and choose what it does.</p>
+      </div>
+      <div class="side">
+        <div class="player" aria-live="polite">
+          <span class="disc big"><svg viewBox="-54 -54 108 108" aria-hidden="true"><path data-shape="cookie9" d=""></path></svg><i class="ic play">{{icon:play-fill}}</i><i class="ic pause">{{icon:pause-fill}}</i></span>
+          <span class="track"><b id="track">Blue in Green</b><small id="artist">Miles Davis</small></span>
+          <svg class="vol" viewBox="0 0 200 16" preserveAspectRatio="none" aria-hidden="true"><path class="rest" d="M4 8H196"></path><path class="now" d=""></path></svg>
+        </div>
+        <div class="moves">
+          <button data-gesture="nod"><b>Nod twice</b><small>Play or pause</small></button>
+          <button data-gesture="shake"><b>Shake no</b><small>Next track</small></button>
+          <button data-gesture="tilt"><b>Tilt</b><small>Turn volume up</small></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel pairs" data-panel="pairs">
+      <div class="grab" data-grab></div>
+      <div class="text">
+        <h2>Every pair, in its real color</h2>
+        <div class="colors" role="radiogroup" aria-label="Color"></div>
+        <p class="lead" id="support" aria-live="polite"></p>
+        <div class="models" role="radiogroup" aria-label="Earbuds"></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div id="more">
+<section class="block screens" id="screens" data-dock>
+  <h2 data-in>Every screen, redesigned</h2>
+  <div class="reel" tabindex="0" role="group" aria-label="Screenshots">
+    {{screens}}
+  </div>
+  <div class="reel-bar"><svg viewBox="0 0 400 16" preserveAspectRatio="none" aria-hidden="true"><path class="rest" d="M4 8H396"></path><path class="now" d=""></path></svg><span><button data-step="-1" aria-label="Previous screens">{{icon:arrow-right-bold}}</button><button data-step="1" aria-label="Next screens">{{icon:arrow-right-bold}}</button></span></div>
+</section>
+
+<section class="block small-things" data-dock>
+  <h2 data-in>Around the rest of your phone</h2>
+  <div class="grid">
+    <article class="cell widgets" data-in><div class="widget-stage"><img src="assets/screens/widget-wide.webp" width="760" height="340" alt="Wide widget with the battery of each earbud and three noise control buttons" loading="lazy"><img src="assets/screens/widget-battery.webp" width="340" height="340" alt="Square widget with three battery levels" loading="lazy"><img src="assets/screens/widget-small.webp" width="340" height="340" alt="Square widget that switches noise control" loading="lazy"></div><h3>Widgets for your home screen</h3><p>Battery and noise control at a glance, in your wallpaper's colors.</p></article>
+    <article class="cell icons" data-in><div class="pick" role="radiogroup" aria-label="App icon"><button role="radio" aria-checked="true" data-icon="real" aria-label="3D earbuds"><img src="assets/icon-3d.webp" width="96" height="96" alt=""></button><button role="radio" aria-checked="false" data-icon="flat" aria-label="Flat earbuds"><img src="assets/icon-flat.webp" width="96" height="96" alt=""></button></div><h3>Two app icons</h3><p>Pick one and look at the top left of this page.</p></article>
+    <article class="cell tongues" data-in><button class="say" aria-label="Show the next language"><span lang="en" class="on">Noise Control</span><span lang="tr">Gürültü Kontrolü</span><span lang="az">Səs-küy Nəzarəti</span><span lang="ru">Шумоподавление</span></button><h3>Four languages</h3><p>English, Turkish, Azerbaijani and Russian. Tap the words.</p></article>
+    <article class="cell finder" data-in><button class="ping" aria-pressed="false"><svg viewBox="-60 -60 120 120" aria-hidden="true"><path class="ring" d=""></path><path class="ring" d=""></path><path class="core" d=""></path></svg><span>Start</span></button><div><h3>Find a lost earbud</h3><p>Make the left, the right or both beep until you hear them. There is a fit test and a hearing test too.</p></div></article>
+  </div>
+</section>
+
+<section class="block log" id="changelog" data-dock>
+  <h2 data-in>Changelog</h2>
+  <div class="spine"><svg aria-hidden="true"><path class="rest"></path><path class="now"></path></svg>
+  <ol>
+{{changelog}}
+  </ol></div>
+</section>
+</div>
+
+<section class="finale" data-end>
+  <div class="grab" data-grab></div>
+  <div class="text">
+    <h2>Yours to use, read and change</h2>
+    <p class="lead">Budzy is free under the GPL-3.0 license. It has no account and no ads, and your settings stay on your phone.</p>
+    <p class="acts"><a class="btn" href="{{cta_url}}">{{cta_label}}<span class="chip">{{icon:arrow-right-bold}}</span></a></p>
+    <p class="status">{{status}}</p>
+  </div>
+  <footer>
+    <p>Based on <a href="https://github.com/BenEgeDeniz/BudBuddy">BudBuddy</a> by Ben Ege Deniz. Not affiliated with Samsung. The earbuds on this page are original 3D models.</p>
+    <p><a href="{{repo}}">Source code</a><a href="{{repo}}/issues">Report a problem</a><a href="{{repo}}/blob/{{branch}}/PRIVACY_POLICY.md">Privacy</a></p>
+  </footer>
+</section>
+</main>
+<script src="stage.js" defer></script>
+<script src="app.js" defer></script>
+<script src="assets/vendor/three.min.js" defer></script>
+<script src="models.js" defer></script>
+</body>
+</html>

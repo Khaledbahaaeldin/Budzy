@@ -49,6 +49,8 @@ function stripes(base, width, side) {
 }
 
 /* ---------- geometry ---------- */
+/** Detail of the round bodies. The website sets fewer, because it builds the meshes on the visitor's phone. */
+const DETAIL = globalThis.BUD_DETAIL || 128;
 /** Closed Catmull-Rom through evenly spaced radii: outline radius at an angle, counter-clockwise from +x. */
 function outline(radii) {
   const n = radii.length;
@@ -59,7 +61,7 @@ function outline(radii) {
 }
 /** A pebble: a sphere pushed out to `radii`, `front` and `back` deep. Faces in front of `seam` use the shell material. */
 function pebble({ radii, front, back, seam = -.07, groove = .02, dome = 1, warp }, shell, inner) {
-  const R = outline(radii), g = new THREE.SphereGeometry(1, 128, 128).rotateX(Math.PI / 2), p = g.attributes.position;
+  const R = outline(radii), g = new THREE.SphereGeometry(1, DETAIL, DETAIL).rotateX(Math.PI / 2), p = g.attributes.position;
   for (let i = 0; i < p.count; i++) {
     let x = p.getX(i), y = p.getY(i), z = p.getZ(i);
     const r = R(Math.atan2(y, x)), cut = 1 - groove * Math.exp(-(((z * (z > 0 ? front : back) - seam) / .022) ** 2));
@@ -69,9 +71,9 @@ function pebble({ radii, front, back, seam = -.07, groove = .02, dome = 1, warp 
   }
   g.computeVertexNormals();
   // SphereGeometry duplicates its seam vertices, so average their normals to hide the join.
-  const nr = g.attributes.normal, W = 129;
+  const nr = g.attributes.normal, W = DETAIL + 1;
   for (let row = 0; row < W; row++) {
-    const a = row * W, b = a + 128, m = V(nr.getX(a) + nr.getX(b), nr.getY(a) + nr.getY(b), nr.getZ(a) + nr.getZ(b)).normalize();
+    const a = row * W, b = a + DETAIL, m = V(nr.getX(a) + nr.getX(b), nr.getY(a) + nr.getY(b), nr.getZ(a) + nr.getZ(b)).normalize();
     nr.setXYZ(a, m.x, m.y, m.z); nr.setXYZ(b, m.x, m.y, m.z);
   }
   const ix = g.index.array, o = [], n = [];
