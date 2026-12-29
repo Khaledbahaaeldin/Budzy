@@ -20,6 +20,7 @@ import com.benegedeniz.budsdynamiceq.data.model.FitTestResult
 import com.benegedeniz.budsdynamiceq.data.model.PlacementState
 import com.benegedeniz.budsdynamiceq.data.repository.DeviceStateRepository
 import com.benegedeniz.budsdynamiceq.data.repository.SettingsRepository
+import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -422,7 +423,7 @@ class BudsController(
 
     private suspend fun listen(link: BudsLink) {
         val context = currentCoroutineContext()
-        val session = if (brand == BudsBrand.SOUNDCORE) SoundcoreSession(link, deviceState, scope, ::onSoundcoreModel, soundcoreWaitMs) else null
+        val session = if (brand == BudsBrand.SOUNDCORE) SoundcoreSession(link, deviceState, scope, { ifCurrent(context) { onSoundcoreModel(it) } }, soundcoreWaitMs) else null
         synchronized(this) {
             context.ensureActive()
             // Set before "connected", which makes the rules send their first mode and preset.
@@ -446,7 +447,7 @@ class BudsController(
             index += bytes
 
             val processed = SppFrames.read(buffer, index, wire) { msgId, payload ->
-                packetParser.parsePacket(msgId, payload, payload.size)
+                ifCurrent(context) { packetParser.parsePacket(msgId, payload, payload.size) }
                 if (msgId == 0x61.toByte() && !greeted) {
                     greeted = true
                     sendSppPacket(SppPacketEncoder.MSG_ID_MANAGER_INFO, SppPacketEncoder.managerInfo(Build.VERSION.SDK_INT))
@@ -460,6 +461,9 @@ class BudsController(
             }
         }
     }
+
+    /** Earbuds may still answer while the owner switches to another pair. That answer must not be saved for the new one. */
+    private fun ifCurrent(connection: CoroutineContext, block: () -> Unit) = synchronized(this) { if (connection.isActive) block() }
 
     /** A hand-picked model is for Galaxy Buds. The serial number of a Soundcore pair already says for certain what it is. */
     private fun pickModel(picked: BudsModel?, detected: BudsModel): BudsModel =

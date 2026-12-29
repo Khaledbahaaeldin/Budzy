@@ -6,8 +6,10 @@ import android.content.Context
 import android.os.ParcelUuid
 import com.benegedeniz.budsdynamiceq.bluetooth.BudsController
 import com.benegedeniz.budsdynamiceq.bluetooth.BudsModel
+import com.benegedeniz.budsdynamiceq.bluetooth.BudsWire
 import com.benegedeniz.budsdynamiceq.bluetooth.FakeLink
 import com.benegedeniz.budsdynamiceq.bluetooth.ReconnectPolicy
+import com.benegedeniz.budsdynamiceq.bluetooth.SppPacketEncoder
 import com.benegedeniz.budsdynamiceq.bluetooth.soundcore.Recordings.bytes
 import com.benegedeniz.budsdynamiceq.data.model.EqPreset
 import com.benegedeniz.budsdynamiceq.data.model.NoiseControlMode
@@ -63,9 +65,9 @@ class SoundcoreSessionTest {
         return link
     }
 
-    private fun start(name: String = "soundcore") {
+    private fun start(name: String = "soundcore", services: Array<ParcelUuid> = arrayOf(ParcelUuid(service))) {
         shadowOf(device).setName(name)
-        shadowOf(device).setUuids(arrayOf(ParcelUuid(service)))
+        shadowOf(device).setUuids(services)
         controller.connect(device)
     }
 
@@ -234,6 +236,35 @@ class SoundcoreSessionTest {
         until("a second link") { links.size == 2 && controller.soundcoreStatus.value != null && state.batteryL.value == 50 }
         assertEquals(0x0101, links[1].commands().first().first)
         assertFalse(links[1].isClosed)
+    }
+
+    @Test
+    fun aLateAnswerIsNotTakenForTheNextPair() {
+        next = { FakeLink().apply { lastWords = soundcore(0x0101, Recordings.P30I) } }
+        start()
+        until("connected") { state.isConnected.value }
+        val buds = BluetoothAdapter.getDefaultAdapter().getRemoteDevice("A4:C1:38:4E:09:D4")
+        shadowOf(buds).setName("Galaxy Buds2 Pro")
+        next = { FakeLink() }
+        controller.connect(buds)
+        until("connected to the next pair") { links.size == 2 && state.isConnected.value }
+        assertEquals(BudsModel.BUDS_2_PRO, settings.getDetectedModel(buds.address))
+        assertEquals(BudsModel.BUDS_2_PRO, state.connectedModel.value)
+    }
+
+    @Test
+    fun aLateGalaxyAnswerIsNotTakenForTheNextPair() {
+        val version = ByteArray(22).also { "R510".toByteArray().copyInto(it, 2) }
+        next = { FakeLink().apply { lastWords = SppPacketEncoder.buildPacket(0x26, version, BudsWire.MODERN) } }
+        start("Galaxy Buds2 Pro", emptyArray())
+        until("connected") { state.isConnected.value }
+        val buds = BluetoothAdapter.getDefaultAdapter().getRemoteDevice("A4:C1:38:4E:09:D4")
+        shadowOf(buds).setName("Galaxy Buds FE")
+        next = { FakeLink() }
+        controller.connect(buds)
+        until("connected to the next pair") { links.size == 2 && state.isConnected.value }
+        assertEquals(BudsModel.BUDS_FE, settings.getDetectedModel(buds.address))
+        assertEquals(BudsModel.BUDS_FE, state.connectedModel.value)
     }
 
     @Test
