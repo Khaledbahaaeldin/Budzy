@@ -1,5 +1,5 @@
 @font-face{font-family:"Google Sans Flex";src:url(assets/fonts/google-sans-flex.woff2) format("woff2");font-weight:400 800;font-display:swap}
-/* The app's own colors. Radii: controls are pills, panels 28px, pictures inside panels 20px. Layers: 0 back canvas, 1 page, 2 menu, 3 front canvas. */
+/* The app's own colors. Radii: controls are pills, panels 28px, pictures inside panels 20px. Layers: 0 back canvas, 1 earbuds and page, 2 menu, 3 earbuds on their way into the menu. */
 :root{color-scheme:light;--bg:#f8fcfc;--card:#edf4f5;--high:#dce7e9;--ink:#111e1f;--soft:#46585b;--accent:#006972;--on-accent:#ffffff;--cyan:#8ff2ff;--on-cyan:#004f56;--sky:#cae6ff;--on-sky:#174b6b;--outline:#697a7d;--line:#b8cacc;--head:#3b98a3;--pop:#ffffff;
 --out:cubic-bezier(.23,1,.32,1);--spring:linear(0,.009,.037 2.1%,.147 4.7%,.62 12.3%,.808 16.1%,.939 20.2%,1.024 25%,1.056 29.5%,1.06 33.5%,1.02 47%,1.001 60%,.998 75%,1)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0a1415;--card:#142022;--high:#253335;--ink:#dfeced;--soft:#a9bcbe;--accent:#7cd3df;--on-accent:#00363c;--cyan:#004f56;--on-cyan:#8ff2ff;--sky:#174b6b;--on-sky:#cae6ff;--outline:#839496;--line:#394a4c;--head:#5fb9c4;--pop:#223032}}
@@ -17,7 +17,7 @@ a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1px}button{
 svg{display:block}.i{width:1.15em;height:1.15em;flex:none}
 :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 .skip{position:fixed;left:16px;top:-80px;z-index:4;background:var(--accent);color:var(--on-accent);padding:12px 20px;border-radius:99px}.skip:focus{top:16px}
-#back,#front{position:fixed;left:0;top:0;pointer-events:none}#back{z-index:0}#front{z-index:3;opacity:0}#poster{position:fixed;left:0;top:0;width:364px;height:auto;z-index:3;pointer-events:none;transform-origin:center}
+#back,#front{position:fixed;left:0;top:0;pointer-events:none}#back{z-index:0}#front{z-index:1;opacity:0}#poster{position:fixed;left:0;top:0;width:364px;height:auto;z-index:3;pointer-events:none;transform-origin:center}
 .gl #front{opacity:1}.gl #poster{visibility:hidden}html:not(.js) :is(#poster,#front,#back){display:none}
 main{position:relative;z-index:1}
 
@@ -39,7 +39,7 @@ main{position:relative;z-index:1}
 /* the tour */
 .panel{padding:110px 24px 40px}.text>*+*{margin-top:18px}.grab{display:none}
 .js .story{height:575vh;position:relative}.stop{position:absolute;left:0;width:1px;height:115vh;pointer-events:none}
-.stop:nth-of-type(1){top:0}.stop:nth-of-type(2){top:115vh}.stop:nth-of-type(3){top:230vh}.stop:nth-of-type(4){top:345vh}.stop:nth-of-type(5){top:460vh}
+.stop:nth-of-type(1){top:0}.stop:nth-of-type(2){top:115vh}.stop:nth-of-type(3){top:230vh}.stop:nth-of-type(4){top:345vh}.stop:nth-of-type(5){top:460vh;height:82vh}.stop:nth-of-type(6){top:542vh;height:33vh}
 #noise,#rules,#gestures,#pairs{scroll-margin-top:-8vh}
 .js .pin{position:sticky;top:0;height:100vh;height:100svh;overflow:clip}
 .js .panel{position:absolute;inset:0;visibility:hidden;transition:visibility 0s .2s;max-width:1500px;margin-inline:auto;padding:0 clamp(24px,5vw,80px)}
@@ -114,9 +114,10 @@ footer{display:flex;flex-wrap:wrap;gap:12px 40px;justify-content:space-between;c
   .js .panel.pairs .text{padding-inline:0}.pairs h2{padding-inline:22px}.models{justify-self:stretch}
   .grid{grid-template-columns:minmax(0,1fr)}.cell{grid-column:auto;padding:22px}.cell h3{padding-top:22px}.finder{flex-direction:column;align-items:flex-start;gap:20px}.ping{width:180px;height:180px}
   .spine{padding-left:42px}.knot{left:-46px}
-  .finale{padding-top:56vh;padding-top:56svh}.finale .text{width:auto;align-self:start}.finale .grab{left:12%;right:12%;top:12%;width:auto;height:40%}footer{margin-top:40px}
+  .finale{padding-top:42vh;padding-top:42svh}.finale .text{width:auto;align-self:start}.finale .grab{left:12%;right:12%;top:12%;width:auto;height:40%}footer{margin-top:40px}
 }
-@media(max-width:899px) and (max-height:720px){.acts{gap:4px}.quiet{padding-inline:10px}.js .panel.rules .text{top:50.5%}.rules .text>*+*{margin-top:8px}.songs button{padding-block:2px}.js .panel.pairs .text{top:50%}}
+@media(max-width:899px) and (max-height:720px){.js .panel .text{top:48%}.hero h1{font-size:clamp(28px,9vw,34px)}.hero .text>*+*{margin-top:9px}.hero .acts{gap:2px;flex-wrap:nowrap;margin-top:16px}.hero .btn{padding-left:20px}.quiet{padding-inline:10px;white-space:nowrap}.js .panel.rules .text,.js .panel.gestures .text{top:47%}.gestures .lead{font-size:15px;line-height:1.42;max-width:none}.rules .text>*+*{margin-top:8px}.songs button{padding-block:2px}.js .panel.pairs .text{top:47%}}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition-duration:.2s!important;transition-property:opacity,background-color,color,visibility!important}.js .panel :is(.text,.side)>*,.js [data-in],.say span{transform:none!important;filter:none!important}}
 html:not(.js) .panel :is(.text,.side){position:static;translate:none;width:auto;display:block}html:not(.js) .panel{max-width:760px;margin-inline:auto;padding-block:90px 0}html:not(.js) :is(.modes,.player,.pick,.reel-bar,.say,.ping){display:none}
 @media print{#back,#front,#poster,.nav{display:none}}
+@media(max-width:345px){.hero .chip,.gestures .lead,.rules .text .lead{display:none}.hero .btn{padding-inline:22px}.modes button{font-size:13.5px;padding-inline:4px}.songs b{white-space:nowrap}.songs em{font-size:14px}footer p:last-child{gap:14px}footer p:last-child a{white-space:nowrap}}

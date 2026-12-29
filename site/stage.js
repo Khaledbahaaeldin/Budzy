@@ -68,14 +68,19 @@ const Stage = (() => {
   }
 
   /* ---------- where the stage stands ---------- */
+  // X and Y are measured inside the part of the page being told, so the earbuds always scroll together with their text. In the menu bar they stand still.
+  const pin = document.querySelector('.pin'), finale = document.querySelector('.finale');
+  const host = name => name === 'dock' ? null : name === 'end' ? finale : pin, topOf = name => { const el = host(name); return el ? el.getBoundingClientRect().top : 0; };
+  let lift = 0;
   const isWide = () => w >= 900 || w / h > 1.25;
   function place(name) {
+    const h = pin.offsetHeight; // the part of the screen that is always free, also while the browser's own bar shows
     const big = Math.min(w * .21, h * .34);
     if (name === 'dock') { const b = document.getElementById('mark').getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2, b.width * .385, 0]; }
-    if (!isWide()) { const r = Math.min(w * .35, h * .185);
-      if (name === 'end') { // whatever the closing text leaves free at the bottom of the page
-        const f = document.querySelector('.finale'), free = h - (f.offsetHeight - parseFloat(getComputedStyle(f).paddingTop)) - 84, e = clamp(free / 2.16, 50, w * .38); return [w * .5, 78 + Math.max(free / 2, e), e, 1.9]; }
-      return [w * .5, h * .305, name === 'pairs' ? r * .86 : r, name === 'rules' ? 1.12 : 1.9]; }
+    if (!isWide()) { const short = h <= 720, r = Math.min(w * .35, h * (short ? .162 : .185));
+      if (name === 'end') { // right above the closing text, as big as the space it leaves
+        const pad = parseFloat(getComputedStyle(finale).paddingTop), free = h - (finale.offsetHeight - pad) - 84, e = clamp(free / 2.2, 50, w * .38); return [w * .5, pad - e * 1.08 - 14, e, 1.9]; }
+      return [w * .5, h * (short ? .285 : .305), name === 'pairs' ? r * .86 : r, name === 'rules' ? 1.12 : 1.9]; }
     const mid = w / 2, wide = Math.min(w, 1500);
     return { hero: [mid + wide * .235, h * .53, big, 1.42], noise: [mid, h * .4, Math.min(h * .265, w * .2), w / 2 / Math.min(h * .265, w * .2)], rules: [mid - wide * .21, h * .53, big * 1.02, 1.12],
       gestures: [mid + wide * .025, h * .53, big * .86, 1.2], pairs: [mid, h * .4, Math.min(h * .25, w * .2), 1.5], end: [mid + wide * .235, h * .47, Math.min(h * .37, w * .235), 1.36] }[name];
@@ -84,7 +89,8 @@ const Stage = (() => {
 
   function go(name) {
     if (name === scene) return;
-    const before = scene, s = SCENES[name], l = SCENES[before]; scene = name; stand(); restyle();
+    const before = scene, s = SCENES[name], l = SCENES[before]; Y.v += topOf(before) - topOf(name); scene = name; stand(); restyle();
+    document.getElementById('front').style.zIndex = name === 'dock' ? 3 : 1; // only on their way into the menu bar do the earbuds pass over it
     buds.forEach((b, i) => { b.x.to(s.buds[i * 2]); b.y.to(s.buds[i * 2 + 1]); b.s.to(s.buds[4]); b.dock.to(s.head ? 1 : 0); });
     head.up.to(s.head ? 1 : 0); if (!s.head) { head.yaw.to(0); head.pitch.to(0); head.roll.to(0); }
     lineOn.to(s.line === 'none' ? 0 : 1); if (s.line !== 'none') for (const k in kinds) kinds[k].to(k === s.line ? 1 : 0);
@@ -108,7 +114,7 @@ const Stage = (() => {
   }
   function drawBack(t) {
     c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
-    const x = X.v, y = Y.v, r = Math.max(1, R.v), p = morph.v, turn = spin.v + t * .05, stretch = clamp(Math.abs(X.vel) / r * .02 + Math.abs(morph.vel) * .006, 0, .1), k = clamp(tint.v, 0, 1);
+    const x = X.v, y = Y.v + lift, r = Math.max(1, R.v), p = morph.v, turn = spin.v + t * .05, stretch = clamp(Math.abs(X.vel) / r * .02 + Math.abs(morph.vel) * .006, 0, .1), k = clamp(tint.v, 0, 1);
     fill = fillFrom.map((v, i) => mix(v, fillTo[i], k)); ink = inkFrom.map((v, i) => mix(v, inkTo[i], k));
     const blob = new Path2D(), body = new Path2D(), cos = Math.cos(turn), sin = Math.sin(turn);
     for (let i = 0; i < N; i++) { radii[i] = mix(from[i], goal[i], p); const a = Math.cos(ANG[i]) * radii[i] * r, b = Math.sin(ANG[i]) * radii[i] * r, px = (a * cos - b * sin) * (1 + stretch), py = (a * sin + b * cos) * (1 - stretch); blob[i ? 'lineTo' : 'moveTo'](x + px, y + py); body[i ? 'lineTo' : 'moveTo'](x + px * .97, y + py * .97); }
@@ -169,9 +175,9 @@ const Stage = (() => {
   }
   const e1 = () => new THREE.Euler(), q1 = () => new THREE.Quaternion(), v1 = () => new THREE.Vector3(); let tmp;
   function drawFront(t) {
-    if (!ready) { if (still2) { const r = R.v; still2.style.transform = `translate(${X.v}px,${Y.v - (buds[0].y.v + buds[1].y.v) / 2 * r}px) translate(-50%,-50%) scale(${r / 214 * buds[0].s.v})`; } return; }
+    if (!ready) { if (still2) { const r = R.v; still2.style.transform = `translate(${X.v}px,${Y.v + lift - (buds[0].y.v + buds[1].y.v) / 2 * r}px) translate(-50%,-50%) scale(${r / 214 * buds[0].s.v})`; } return; }
     tmp = tmp || { e: e1(), q: q1(), hq: q1(), dq: q1(), v: v1(), base: [new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -Math.PI / 2), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2)] };
-    const r = Math.max(1, R.v), cx = X.v - w / 2, cy = h / 2 - Y.v, unit = r * .555, up = head.up.v, hs = r * .56, hy = cy + r * mix(-.5, .3, up);
+    const r = Math.max(1, R.v), cx = X.v - w / 2, cy = h / 2 - Y.v - lift, unit = r * .555, up = head.up.v, hs = r * .56, hy = cy + r * mix(-.5, .3, up);
     tmp.hq.setFromEuler(tmp.e.set(head.pitch.v + lookY.v * .25, head.yaw.v + lookX.v * .5 + (yaw.v - yaw.t) * .5, head.roll.v));
     const H = gl.head; H.all.visible = up > .02; H.all.position.set(cx, hy, -r * .1); H.all.scale.setScalar(hs * mix(.8, 1, up)); gl.skin.transparent = up < .98; gl.skin.opacity = clamp(up * 1.3 - .1, 0, 1);
     tmp.v.set(0, .5, 0).applyQuaternion(tmp.hq); H.top.quaternion.copy(tmp.hq); H.top.position.set(tmp.v.x, tmp.v.y - .5, tmp.v.z);
@@ -188,19 +194,20 @@ const Stage = (() => {
 
   /* ---------- the clock: runs while something moves, then rests ---------- */
   const own = [X, Y, R, yaw, pop, morph, spin, tint, lineOn, lookX, lookY, head.up, ...buds.flatMap(b => [b.x, b.y, b.s, b.dock])];
-  let time = 0, last = 0, pace = 0, until = 0, raf = 0; const everyFrame = new Set();
+  let time = 0, last = 0, pace = 0, until = 0, follow = 0, raf = 0; const everyFrame = new Set();
   function wake() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
   /** Lets the wave drift for a while. The app also stops drifting when nothing happens. */
   function drift(seconds = 14) { if (still.matches) return; until = performance.now() + seconds * 1000; wake(); }
-  function draw() { drawBack(time); drawFront(time); }
+  function draw() { lift = topOf(scene); drawBack(time); drawFront(time); }
   function frame(now) {
     raf = -1; /* busy: anything that wakes the clock from inside a frame must not ask for a second one */ const dt = clamp((now - last) / 1000, .001, .05); last = now;
     pace += ((now < until && scene !== 'dock' ? 1 : 0) - pace) * Math.min(1, dt * 3); if (pace < .004) pace = 0; time += dt * pace;
     for (const s of [...live]) s.step(dt);
     for (const f of everyFrame) f(dt);
     if (scene === 'gestures') { trace.push(head.pitch.v * 1.1 + head.yaw.v * .8 + head.roll.v * .9 + lookX.v * .12); trace.shift(); }
+    const at = topOf(scene); if (at !== lift) follow = now + 250;
     if (scene !== 'dock' || own.some(s => live.has(s)) || !rested) { draw(); rested = scene === 'dock' && !own.some(s => live.has(s)); }
-    raf = (live.size || pace || now < until) && !document.hidden ? requestAnimationFrame(frame) : 0;
+    raf = (live.size || pace || now < until || now < follow) && !document.hidden ? requestAnimationFrame(frame) : 0;
   }
   function size() {
     w = document.documentElement.clientWidth; h = innerHeight; dpr = Math.min(devicePixelRatio || 1, w < 900 ? 2 : 1.75);
@@ -231,6 +238,9 @@ const Stage = (() => {
   let lastW = 0, lastH = 0; addEventListener('resize', () => { const nw = document.documentElement.clientWidth, nh = innerHeight; if (nw === lastW && Math.abs(nh - lastH) < 120 && nw < 900) return; lastW = nw; lastH = nh; size(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
   if (matchMedia('(hover: hover) and (pointer: fine)').matches) addEventListener('pointermove', e => { if (scene === 'dock') return; lookX.to((e.clientX / w - .5) * 1.4); lookY.to((e.clientY / h - .5) * 1.2); }, { passive: true });
+
+  // The clock may be resting when the page moves: every bit of scrolling here wakes it, and it stays up until the page stops.
+  const moved = new IntersectionObserver(() => { rested = false; follow = performance.now() + 250; wake(); }, { threshold: Array.from({ length: 101 }, (_, i) => i / 100) }); moved.observe(pin); moved.observe(finale);
 
   readColors(); size(); drift(20);
   return { Spring, go, setMode, wear, gesture, tune, hold, start, drift, pathOf, everyFrame, still, make: n => gl && make(n), get scene() { return scene; }, get mode() { return mode; } };
