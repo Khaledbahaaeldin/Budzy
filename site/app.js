@@ -88,8 +88,8 @@
   new IntersectionObserver(([e]) => { if (!e.isIntersecting && ringing) ping.click(); }).observe(ping); drawPing();
 
   /* ---------- the maker: says hi, and the earbuds in the menu turn to look ---------- */
-  const badge = $('.badge'), face = $('path', badge), hello = $('span', badge); let hiT = 0;
-  badge.addEventListener('click', () => { clearTimeout(hiT); badge.classList.add('hi'); face.setAttribute('d', Stage.pathOf('burst', 46)); swapText(hello, 'Hi!'); Stage.twirl(); hiT = setTimeout(() => { badge.classList.remove('hi'); face.setAttribute('d', Stage.pathOf('cookie9', 46)); swapText(hello, 'KB'); }, 1700); });
+  const badge = $('.badge'), faces = $$('path', badge), hello = $('span', badge); let hiT = 0;
+  badge.addEventListener('click', () => { clearTimeout(hiT); badge.classList.add('hi'); faces.forEach(p => p.setAttribute('d', Stage.pathOf('burst', 46))); swapText(hello, 'Hi!'); Stage.twirl(); hiT = setTimeout(() => { badge.classList.remove('hi'); faces.forEach(p => p.setAttribute('d', Stage.pathOf('cookie9', 46))); swapText(hello, ''); }, 1700); });
   console.log('%cBudzy', 'font:700 20px system-ui;color:#006972', '\nCurious how it works? It is all here: https://github.com/Khaledbahaaeldin/Budzy');
 
   /* ---------- the changelog's line ---------- */
