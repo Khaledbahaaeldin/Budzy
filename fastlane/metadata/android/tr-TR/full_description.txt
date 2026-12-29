@@ -9,6 +9,7 @@ Desteklenen Kulaklıklar:
 - Galaxy Buds 2 Pro (Destekleniyor, ancak Baş Jestleri deneysel)
 - Galaxy Buds 2 (Destekleniyor, ancak Baş Jestleri deneysel)
 - Galaxy Buds FE (Destekleniyor, ancak Baş Jestleri mevcut değil)
+- Galaxy Buds Core (Test edilmedi, Baş Jestleri mevcut değil)
 
 Teşekkürler:
 Kulaklıkların Bluetooth baytları üzerinden kontrol edilme yaklaşımı, GalaxyBudsClient projesinde (https://github.com/timschneeb/GalaxyBudsClient) yapılan harika çalışmalardan öğrenilmiştir.

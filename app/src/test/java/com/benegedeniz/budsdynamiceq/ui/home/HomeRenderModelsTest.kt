@@ -46,6 +46,14 @@ class HomeRenderModelsTest {
     @Test fun dark() = draw(dark = true)
 
     @Test
+    fun budsCore() {
+        stage.show()
+        use(BudsModel.BUDS_CORE)
+        stage.shoot("model-buds_core")
+        assertEquals(listOf(NoiseControlMode.OFF, NoiseControlMode.TRANSPARENT, NoiseControlMode.NOISE_CANCELLATION).toSet(), availableModes(BudsModel.BUDS_CORE).toSet())
+    }
+
+    @Test
     fun olderPairsOnlyShowWhatTheyHave() {
         stage.show()
         for (model in listOf(BudsModel.BUDS, BudsModel.BUDS_LIVE)) {

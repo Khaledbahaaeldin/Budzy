@@ -9,6 +9,7 @@ Dəstəklənən Qulaqlıqlar:
 - Galaxy Buds 2 Pro (Dəstəklənir, lakin Baş Jestləri eksperimentaldır)
 - Galaxy Buds 2 (Dəstəklənir, lakin Baş Jestləri eksperimentaldır)
 - Galaxy Buds FE (Dəstəklənir, lakin Baş Jestləri mövcud deyil)
+- Galaxy Buds Core (Sınaqdan keçirilməyib, Baş Jestləri mövcud deyil)
 
 Təşəkkürlər:
 Qulaqlıqların Bluetooth baytları vasitəsilə idarə edilməsi yanaşması GalaxyBudsClient layihəsində (https://github.com/timschneeb/GalaxyBudsClient) görülən fantastik işlərdən öyrənilmişdir.

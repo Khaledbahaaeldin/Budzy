@@ -208,6 +208,17 @@ function fe({ shell, plate, soft, rim }) {
   const wing = pebble({ radii: [.93, .93, .92, .96, 1.18, .98, .84, .8, .8, .82, .86, .9, .91, .9, .9, .92], front: .13, back: .18, groove: 0 }, inner, inner); wing.position.z = -.16; G.add(wing);
   G.add(tip([-.3, -.24, -.34], [-.7, -.34, -.62], .92, inner, plastic(soft, .62))); contacts(G, b, .32, .02); return G;
 }
+/** Buds Core: a glossy pebble with a flat oval face, in a soft sleeve whose fin stands tall above it. */
+function budsCore({ gloss, face, soft }) {
+  const G = new THREE.Group(), inner = plastic(soft, .5, .1), flat = .36;
+  // The front is cut nearly flat, which leaves the oval face with a soft edge.
+  const b = pebble({ radii: [.8, .8, .81, .83, .85, .84, .82, .8, .8, .82, .86, .89, .9, .88, .84, .81], front: .52, back: .54, seam: -.1, dome: .9,
+    warp: v => { if (v.z > flat) v.z = flat + (v.z - flat) * .3; } }, plastic(gloss, .12, 1), inner); G.add(b);
+  G.add(patch(b, { x: .02, y: .02, w: .47, h: .56, lift: .01, radii: [1, 1.03, 1.08, 1.03, 1, 1.03, 1.08, 1.03] }, plastic(face, .3, .6)));
+  G.add(dot(b, .5, .5, .034)); G.add(dot(b, -.06, -.68, .032));
+  const fin = pebble({ radii: [.9, .95, 1.02, 1.13, 1.3, 1.0, .85, .8, .78, .8, .84, .87, .88, .87, .85, .86], front: .13, back: .2, groove: 0 }, inner, inner); fin.position.z = -.15; G.add(fin);
+  G.add(tip([-.3, -.26, -.34], [-.7, -.4, -.6], .92, inner, plastic(soft, .6))); contacts(G, b, .32, .02); return G;
+}
 /** The head shared by the stemmed pairs: an egg leaning towards the ear. */
 const HEAD = [.6, .62, .66, .68, .68, .69, .73, .79, .84, .86, .82, .74, .66, .6, .57, .58];
 const HEAD_OPEN = [.6, .62, .66, .68, .68, .69, .73, .8, .87, .92, .9, .8, .68, .6, .57, .58];
@@ -308,6 +319,10 @@ const FINISHES = {
     white: { shell: '#eceef0', plate: '#f7f8f9', soft: '#e3e5e8', rim: '#9fa3a9' },
     graphite: { shell: '#3e3f42', plate: '#46474a', soft: '#333437', rim: '#18191b' },
   }],
+  buds_core: [budsCore, {
+    black: { gloss: '#111214', face: '#17181a', soft: '#191a1c' },
+    white: { gloss: '#eff0f2', face: '#e9ebed', soft: '#e3e5e8' },
+  }],
   buds_3: [blade3, {
     silver: { head: '#c6c7c8', stem: '#b4b5b7', soft: '#6e7076', tipped: false, lights: true },
     white: { head: '#eceef0', stem: '#e9ebed', soft: '#c9ccd1', tipped: false, lights: true, roughness: .25 },
@@ -333,7 +348,7 @@ const FINISHES = {
 const SHAPES = {
   buds: { pose: PEBBLE_POSE, size: .84 }, buds_plus: { pose: PEBBLE_POSE, size: .84 }, buds_live: { pose: LIVE_POSE, size: .98 },
   buds_pro: { pose: { L: [-.1, .3, .12], R: PEBBLE_POSE.R }, size: .84 }, buds_2: { pose: PEBBLE_POSE, size: .88 },
-  buds_2_pro: { pose: PEBBLE_POSE, size: .9 }, buds_fe: { pose: PEBBLE_POSE, size: .9 }, buds_3: { pose: STEM_POSE, size: .92 },
+  buds_2_pro: { pose: PEBBLE_POSE, size: .9 }, buds_fe: { pose: PEBBLE_POSE, size: .9 }, buds_core: { pose: PEBBLE_POSE, size: .86 }, buds_3: { pose: STEM_POSE, size: .92 },
   buds_3_pro: { pose: STEM_POSE, size: .92 }, buds_3_fe: { pose: STEM_POSE, size: .92 }, buds_4: { pose: STEM_POSE, size: .93 },
   buds_4_pro: { pose: STEM_POSE, size: .915 },
 };
