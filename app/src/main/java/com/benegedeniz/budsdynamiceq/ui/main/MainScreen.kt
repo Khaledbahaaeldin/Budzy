@@ -74,8 +74,8 @@ fun MainScreen(startByConnecting: Boolean = false) {
         mutableStateOf(prefs.getBoolean("experimental_gestures_enabled_${savedMac ?: ""}", false))
     }
 
-    val locked = headShakeViewModel.isUiLocked.collectAsState().value
-    val isSensorDebugScreenOpen = headShakeViewModel.isSensorDebugScreenOpen
+    val gestures by headShakeViewModel.uiState.collectAsState()
+    val canRecordGesture = gestures.isConnected && !gestures.isMissingEarbud && !gestures.spatialAudioConflict && !gestures.doubleTapEdgeConflict
 
     val budsUiState by budsViewModel.uiState.collectAsState()
 
@@ -164,13 +164,15 @@ fun MainScreen(startByConnecting: Boolean = false) {
                     )
                     2 -> HeadShakeScreen(
                         viewModel = headShakeViewModel,
+                        model = effectiveModel,
+                        finish = budsUiState.finish,
                         onOpenSearch = { isAppSearchVisible = true },
                         modifier = Modifier.fillMaxSize()
                     )
                 }
             }
 
-            val showBottomBar = !isSensorDebugScreenOpen && activeSubScreen == SubScreen.NONE
+            val showBottomBar = activeSubScreen == SubScreen.NONE
             AnimatedVisibility(
                 visible = showBottomBar,
                 modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars),
@@ -195,17 +197,15 @@ fun MainScreen(startByConnecting: Boolean = false) {
                         }
                     },
                     showFab = selectedTab == 1 || selectedTab == 2,
-                    fabEnabled = if (selectedTab == 2) !locked else true,
+                    fabEnabled = selectedTab != 2 || canRecordGesture,
                     onFabClick = {
                         if (selectedTab == 1) {
                             rulesViewModel.isEditScreenOpen = true
                         } else if (selectedTab == 2) {
-                            if (locked) return@ExpressiveNavBar
-                            if (headShakeViewModel.isMovementCancellingScreenOpen) {
-                                headShakeViewModel.startNewNoiseProfileSetup()
-                            } else {
-                                headShakeViewModel.startNewGesture()
-                            }
+                            if (!canRecordGesture) return@ExpressiveNavBar
+                            // Whoever records a gesture wants gestures on.
+                            if (!gestures.headShakeEnabled) headShakeViewModel.toggleHeadShake(true)
+                            headShakeViewModel.startNewGesture()
                         }
                     }
                 )

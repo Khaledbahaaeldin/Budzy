@@ -265,12 +265,6 @@ class HeadShakeViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
-    fun updateGestureAction(gesture: HeadGesture, newAction: GestureAction) {
-        viewModelScope.launch {
-            gestureRepo.updateGesture(gesture.copy(actions = listOf(FlowAction.SystemAction(newAction))))
-        }
-    }
-
     // --- Recording Flow ---
 
     private val _isRecordingNoise = MutableStateFlow(false)
@@ -493,7 +487,7 @@ class HeadShakeViewModel(application: Application) : AndroidViewModel(applicatio
             // Check for conflict against other gestures for this sample
             val gesturesToCheck = gestures.value.filter { it.id != _editingGesture.value?.id }
             val conflict = DtwEngine.checkConflict(listOf(motionSegment.toList()), gesturesToCheck)
-            if (conflict.hasConflict) {
+            if (conflict.hasConflict && !allowsSimilar) {
                 conflictWarning.value = conflict
             }
 
@@ -577,7 +571,15 @@ class HeadShakeViewModel(application: Application) : AndroidViewModel(applicatio
         conflictWarning.value = null
     }
 
-    fun saveGesture(name: String, action: FlowAction, ignoreConflict: Boolean = false) {
+    private var allowsSimilar = false
+
+    /** The wearer has seen that two movements are alike and wants both, so this recording does not ask again. */
+    fun keepSimilar() {
+        allowsSimilar = true
+        conflictWarning.value = null
+    }
+
+    fun saveGesture(name: String, actions: List<FlowAction>, ignoreConflict: Boolean = allowsSimilar) {
         viewModelScope.launch {
             val templatesToTest = if (_editingGesture.value != null) {
                 _editingGesture.value!!.templates + _recordedTemplates.value
@@ -603,7 +605,7 @@ class HeadShakeViewModel(application: Application) : AndroidViewModel(applicatio
             } else {
                 val newGesture = HeadGesture(
                     name = name,
-                    actions = listOf(action),
+                    actions = actions,
                     templates = templatesToTest
                 )
                 gestureRepo.addGesture(newGesture)
@@ -652,10 +654,10 @@ class HeadShakeViewModel(application: Application) : AndroidViewModel(applicatio
         _blockGesturesOnMatch.value = blockGestures
     }
 
-    fun updateGestureNameAndActions(id: String, name: String, actions: List<FlowAction>, playChime: Boolean) {
+    fun updateGestureNameAndActions(id: String, name: String, actions: List<FlowAction>, playChime: Boolean, enabled: Boolean) {
         viewModelScope.launch {
             val gesture = gestures.value.find { it.id == id } ?: return@launch
-            val updated = gesture.copy(name = name, actions = actions, playChime = playChime)
+            val updated = gesture.copy(name = name, actions = actions, playChime = playChime, enabled = enabled)
             gestureRepo.updateGesture(updated)
         }
     }
@@ -676,7 +678,47 @@ class HeadShakeViewModel(application: Application) : AndroidViewModel(applicatio
         _currentRecordingIndex.value = 0
         _recordingProgress.value = 0f
         conflictWarning.value = null
+        consistencyWarning.value = null
+        testResult.value = null
+        allowsSimilar = false
         _editingGesture.value = null
+    }
+
+    /** Gives up on the sample being recorded and goes back to the ones already kept. */
+    fun stopSample() {
+        recordingJob?.cancel()
+        detector.stop()
+        budsController.stopSpatialSensor("recording")
+        _currentMotionIntensity.value = 0f
+        val kept = _recordedTemplates.value.size
+        _currentRecordingIndex.value = (kept - 1).coerceAtLeast(0)
+        _recordingState.value = if (kept == 0) RecordingState.READY_FOR_SAMPLE else RecordingState.SAMPLE_DONE
+    }
+
+    /** After a dropped connection the sensor has to be asked again, and a half recorded sample is lost. */
+    fun resumeRecording() {
+        when (_recordingState.value) {
+            RecordingState.IDLE, RecordingState.SETUP, RecordingState.SAVING -> return
+            RecordingState.RECORDING, RecordingState.COUNTDOWN -> stopSample()
+            RecordingState.CONTINUOUS_RECORDING -> {
+                recordingJob?.cancel()
+                _recordingState.value = RecordingState.READY_FOR_SAMPLE
+            }
+            else -> {}
+        }
+        budsController.startSpatialSensor("training_session")
+    }
+
+    fun reconnect() = budsController.startAutoConnect()
+
+    fun turnOffDoubleTap() {
+        budsController.setDoubleTapEdgeEnabled(false)
+        _doubleTapEdgeConflict.value = false
+        toggleHeadShake(true)
+    }
+
+    fun restoreGesture(gesture: HeadGesture) {
+        viewModelScope.launch { gestureRepo.addGesture(gesture) }
     }
 
     // Spatial flow proxy for UI visualizer
