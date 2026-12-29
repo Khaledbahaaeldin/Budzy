@@ -132,6 +132,18 @@ class SettingsRenderTest {
         assertEquals(1, shared)
     }
 
+    @Test @Config(qualifiers = "w412dp-h1300dp-xhdpi")
+    fun updateNoticesCanBeTurnedOff() {
+        settings()
+        open(SettingsPage.ABOUT)
+        rule.shoot("settings-about-updates")
+        rule.onNodeWithText("Tell me about updates").performClick()
+        assertEquals(false, ui.view.tellsUpdates)
+        ui = ui.copy(canCheck = false)
+        rule.pass(600)
+        rule.onNodeWithText("Tell me about updates").assertDoesNotExist()
+    }
+
     @Test @Config(qualifiers = "w412dp-h1100dp-xhdpi")
     fun nothingConnected() {
         ui = SettingsUi(version = "1.0.0", hasUpdate = true)

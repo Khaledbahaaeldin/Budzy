@@ -561,6 +561,9 @@
     <string name="upd_later">Sonra</string>
     <string name="upd_get">GitHub-dan al</string>
     <string name="upd_no_notes">Dəyişikliklər buraxılış səhifəsindədir.</string>
+    <string name="upd_channel">Yeniləmələr</string>
+    <string name="upd_tell">Yeniləmələri mənə bildir</string>
+    <string name="upd_tell_text">Budzy gündə bir dəfə GitHub-dan soruşur və hər versiya üçün bir dəfə səssiz bildiriş göstərir</string>
     <string name="ign_text">Bu tətbiqlər səslənəndə qaydalar işləmir.</string>
     <string name="ign_search">Pleyer axtar</string>
     <string name="ign_nothing">Bu adda pleyer yoxdur.</string>

@@ -41,6 +41,7 @@ import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.MusicOff
 import androidx.compose.material.icons.rounded.NoiseAware
+import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.PauseCircle
 import androidx.compose.material.icons.rounded.PhoneInTalk
@@ -355,6 +356,8 @@ private fun AboutPage(ui: SettingsUi, actions: SettingsActions) {
     Lead(stringResource(R.string.about_text), Modifier.padding(top = 6.dp))
     val check = stringResource(R.string.check_for_updates)
     val checkText = if (ui.isChecking) stringResource(R.string.set_checking) else stringResource(R.string.set_version, ui.version)
+    val tell = stringResource(R.string.upd_tell)
+    val tellText = stringResource(R.string.upd_tell_text)
     val code = stringResource(R.string.about_code)
     val crash = stringResource(R.string.about_crash)
     val crashText = stringResource(R.string.about_crash_text)
@@ -362,6 +365,7 @@ private fun AboutPage(ui: SettingsUi, actions: SettingsActions) {
     val licenseText = stringResource(R.string.about_license_text)
     Rows {
         if (ui.canCheck) link(check, checkText, Icons.Rounded.Update, end = null, enabled = !ui.isChecking, onClick = actions.onCheck)
+        if (ui.canCheck) switch(tell, ui.view.tellsUpdates, tellText, Icons.Rounded.Notifications) { actions.onView(ui.view.copy(tellsUpdates = it)) }
         if (ui.hasCrashed) link(crash, crashText, Icons.Rounded.BugReport, end = null, onClick = actions.onShareCrash)
         link(code, "GitHub", Icons.Rounded.Code, out, onClick = open(SOURCE))
         link(license, licenseText, Icons.Rounded.Balance, out, onClick = open("https://www.gnu.org/licenses/gpl-3.0.html"))

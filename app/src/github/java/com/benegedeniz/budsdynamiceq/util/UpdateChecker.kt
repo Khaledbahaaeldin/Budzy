@@ -1,5 +1,6 @@
 package com.benegedeniz.budsdynamiceq.util
 
+import android.content.Context
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,42 +29,58 @@ object UpdateChecker {
     private val _isUpdateAvailable = MutableStateFlow(false)
     val isUpdateAvailable: StateFlow<Boolean> = _isUpdateAvailable.asStateFlow()
 
+    /** Asks GitHub: the status code and the answer. Tests put their own here. */
+    internal var ask: () -> Pair<Int, String> = ::askGitHub
+
+    private fun askGitHub(): Pair<Int, String> {
+        val connection = URL(LATEST_URL).openConnection() as HttpURLConnection
+        connection.connectTimeout = 5000
+        connection.readTimeout = 5000
+        connection.useCaches = false
+        val code = connection.responseCode
+        return code to if (code == HttpURLConnection.HTTP_OK) connection.inputStream.bufferedReader().use { it.readText() } else ""
+    }
+
+    internal fun forget() {
+        _updateStatus.value = UpdateStatus.Idle
+        _isUpdateAvailable.value = false
+    }
+
+    internal fun found(status: UpdateStatus) {
+        _updateStatus.value = status
+        _isUpdateAvailable.value = status is UpdateStatus.Available
+    }
+
+    /** What GitHub says about [currentVersion]. Goes online, so not for the main thread. */
+    internal fun look(currentVersion: String): UpdateStatus = try {
+        val (code, answer) = ask()
+        when (code) {
+            HttpURLConnection.HTTP_OK -> {
+                val release = JSONObject(answer)
+                val latest = release.getString("tag_name").trimStart('v', 'V')
+                if (isVersionLower(currentVersion, latest)) UpdateStatus.Available(latest, release.getString("html_url"), release.optString("body")) else UpdateStatus.UpToDate
+            }
+            // No release has been published yet.
+            HttpURLConnection.HTTP_NOT_FOUND -> UpdateStatus.UpToDate
+            else -> UpdateStatus.Error("HTTP $code")
+        }
+    } catch (e: Exception) {
+        UpdateStatus.Error(e.localizedMessage ?: "Network error")
+    }
+
     fun checkForUpdates(currentVersion: String, scope: CoroutineScope) {
         if (currentVersion.isEmpty() || currentVersion == "N/A") return
-        
         scope.launch(Dispatchers.IO) {
-            _updateStatus.value = UpdateStatus.Checking
-            try {
-                val url = URL(LATEST_URL)
-                val connection = url.openConnection() as HttpURLConnection
-                connection.connectTimeout = 5000
-                connection.readTimeout = 5000
-                connection.requestMethod = "GET"
-                connection.useCaches = false
-                
-                val responseCode = connection.responseCode
-                if (responseCode == HttpURLConnection.HTTP_OK) {
-                    val release = JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
-                    val latest = release.getString("tag_name").trimStart('v', 'V')
-                    if (isVersionLower(currentVersion, latest)) {
-                        _isUpdateAvailable.value = true
-                        _updateStatus.value = UpdateStatus.Available(latest, release.getString("html_url"), release.optString("body"))
-                    } else {
-                        _isUpdateAvailable.value = false
-                        _updateStatus.value = UpdateStatus.UpToDate
-                    }
-                } else if (responseCode == HttpURLConnection.HTTP_NOT_FOUND) {
-                    // No release has been published yet.
-                    _isUpdateAvailable.value = false
-                    _updateStatus.value = UpdateStatus.UpToDate
-                } else {
-                    _updateStatus.value = UpdateStatus.Error("HTTP $responseCode")
-                }
-            } catch (e: Exception) {
-                _updateStatus.value = UpdateStatus.Error(e.localizedMessage ?: "Network error")
-            }
+            // An update that is known stays on screen while asking again, and when there is no answer.
+            val known = _updateStatus.value is UpdateStatus.Available
+            if (!known) _updateStatus.value = UpdateStatus.Checking
+            val status = look(currentVersion)
+            if (!known || status !is UpdateStatus.Error) found(status)
         }
     }
+
+    /** Looks once a day while the app is closed, if the setting allows it. */
+    fun keepWatch(context: Context) = UpdateWatch.keep(context)
 
     fun isVersionLower(current: String, latest: String): Boolean {
         fun parse(v: String): List<Int> {

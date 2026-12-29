@@ -50,7 +50,7 @@ private enum class SubScreen { NONE, FIT_TEST, WEAR_STATE, SOUND_BALANCE_OPTIONS
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun MainScreen(startByConnecting: Boolean = false) {
+fun MainScreen(startByConnecting: Boolean = false, showUpdate: Boolean = false, onUpdateShown: () -> Unit = {}) {
     val headShakeViewModel: HeadShakeViewModel = viewModel()
     val wearStateViewModel: WearStateViewModel = viewModel()
     val rulesViewModel: RulesViewModel = viewModel()
@@ -113,6 +113,15 @@ fun MainScreen(startByConnecting: Boolean = false) {
                 activeSubScreen = SubScreen.NONE
             }
         }
+    }
+
+    LaunchedEffect(showUpdate) {
+        if (!showUpdate) return@LaunchedEffect
+        settingsPage = null
+        settingsSheet = SettingsSheet.UPDATE
+        isAppSearchVisible = false
+        activeSubScreen = SubScreen.SETTINGS
+        onUpdateShown()
     }
 
     val context = LocalContext.current

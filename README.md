@@ -39,7 +39,7 @@ You need Android 10 or newer.
 
 | From | Status | Updates |
 | :--- | :--- | :--- |
-| [**GitHub Releases**](https://github.com/Khaledbahaaeldin/Budzy/releases/latest) | The main source, signed by us | Budzy tells you when there is a new version |
+| [**GitHub Releases**](https://github.com/Khaledbahaaeldin/Budzy/releases/latest) | The main source, signed by us | Budzy tells you when there is a new version, also with a notification |
 | [**Obtainium**](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/Khaledbahaaeldin/Budzy) | Takes the same file from GitHub | Obtainium finds and installs them |
 | **Orion Store** | Planned, not listed yet | |
 | **Google Play** | Planned, waiting for a developer account | |
@@ -235,12 +235,12 @@ Have a pair marked 🔵 or 🟡? Ten minutes with it is the most useful thing yo
 Budzy has no account, no ads, no tracking and no server of its own. Your settings stay on the phone. It goes online for two things only:
 
 - **Genre search.** When a song has no genre, its title and artist go to Apple's iTunes search. You can turn this off in Settings.
-- **Update check.** The version from GitHub asks GitHub for the newest release when it opens.
+- **Update check.** The version from GitHub asks GitHub for the newest release when it opens and once a day. The daily one can be turned off in Settings, under About.
 
 | Permission | What it is for |
 | :--- | :--- |
 | Bluetooth | Finding and controlling your earbuds. Never used for location |
-| Notifications | The notification with batteries and noise modes |
+| Notifications | The notification with batteries and noise modes, and a silent one when there is an update |
 | Notification access | Seeing which song is playing, and reading notifications aloud if you choose that action. Optional |
 | Answer calls | The answer and decline actions. Optional |
 | Run in the background and start with the phone | Keeping the connection, the rules and the widgets working |
@@ -262,7 +262,7 @@ The APK lands in `app/build/outputs/apk/github/debug`. It is signed with your ow
 
 | Edition | For | Difference |
 | :--- | :--- | :--- |
-| `github` | GitHub and Obtainium | Checks GitHub for updates |
+| `github` | GitHub and Obtainium | Checks GitHub for updates and tells about them |
 | `playstore` | Google Play | Leaves updates to the store |
 | `fdroid` | F-Droid | Leaves updates to the store |
 

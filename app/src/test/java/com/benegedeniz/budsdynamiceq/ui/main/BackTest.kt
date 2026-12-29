@@ -2,7 +2,11 @@ package com.benegedeniz.budsdynamiceq.ui.main
 
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -33,6 +37,8 @@ class BackTest {
     @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
     private val state by lazy { ServiceLocator.provideDeviceStateRepository(RuntimeEnvironment.getApplication()) }
 
+    private var showUpdate by mutableStateOf(false)
+
     private fun start() {
         ServiceLocator.provideBudsController(RuntimeEnvironment.getApplication())
         state.connectedModel.value = BudsModel.SOUNDCORE_LIBERTY_5
@@ -40,7 +46,7 @@ class BackTest {
         state.savedFinish.value = BudsFinish.SOUNDCORE_LIBERTY_5_BLACK
         state.isConnected.value = true
         rule.mainClock.autoAdvance = false
-        rule.setContent { BudsDynamicEQTheme(darkTheme = true, dynamicColor = false) { Surface { MainScreen() } } }
+        rule.setContent { BudsDynamicEQTheme(darkTheme = true, dynamicColor = false) { Surface { MainScreen(false, showUpdate) { showUpdate = false } } } }
         repeat(20) {
             rule.waitForIdle()
             Thread.sleep(10)
@@ -91,6 +97,18 @@ class BackTest {
         pass(1500)
         repeat(4) { back(48) }
         assertFalse(rule.activity.isFinishing)
+    }
+
+    @Test
+    fun theUpdateNoticeOpensTheSettings() {
+        start()
+        openEqualizer()
+        showUpdate = true
+        pass(1500)
+        rule.onNodeWithTag("tile_ABOUT").assertExists()
+        assertFalse("it opens once, not each time the screen comes back", showUpdate)
+        back(1500)
+        assertEquals(0, rule.onAllNodesWithTag("tile_ABOUT").fetchSemanticsNodes().size)
     }
 
     /** Some phones keep reporting a back swipe after the window it began on has gone. Older versions of the library crash on it. */
