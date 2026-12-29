@@ -115,9 +115,9 @@ def outside():
 def models():
     """One small pair per model for the support tables."""
     (OUT / "models").mkdir(exist_ok=True)
-    for finish in ("buds_4_pro_black", "buds_4_white", "buds_3_pro_silver", "buds_3_white", "buds_3_fe_gray", "buds_2_pro_violet", "buds_2_olive",
-                   "buds_fe_graphite", "buds_core_black", "buds_on_black", "buds_pro_violet", "buds_live_bronze", "buds_plus_deep_blue", "buds_yellow",
-                   "soundcore_p20i_black", "soundcore_p30i_white", "soundcore_liberty_4_nc_black", "soundcore_liberty_5_white"):
+    for finish in ("buds_4_pro_pink_gold", "buds_4_white", "buds_3_pro_silver", "buds_3_white", "buds_3_fe_gray", "buds_2_pro_violet", "buds_2_olive",
+                   "buds_fe_white", "buds_core_white", "buds_on_black", "buds_pro_violet", "buds_live_bronze", "buds_plus_deep_blue", "buds_yellow",
+                   "soundcore_p20i_white", "soundcore_p30i_white", "soundcore_liberty_4_nc_white", "soundcore_liberty_5_white"):
         pair = Image.new("RGBA", (400, 270))
         for side, at in (("left", (0, 0)), ("right", (170, 40))):
             pair.alpha_composite(frame(finish, side, 7).resize((230, 230), Image.LANCZOS), at)

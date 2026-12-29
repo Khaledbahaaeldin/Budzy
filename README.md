@@ -66,28 +66,28 @@ How sure we are:
 
 | Mark | Meaning |
 | :---: | :--- |
-| 🟢 **Tested** | Used with Budzy on a real pair |
-| 🔵 **Inherited** | On BudBuddy's supported list. Budzy keeps that code, but nobody has confirmed the pair with Budzy yet |
-| 🟡 **Untested** | Built from protocol notes or recorded messages. Not confirmed on a real pair |
+| 🟢&nbsp;**Tested** | Used with Budzy on a real pair |
+| 🔵&nbsp;**Inherited** | On BudBuddy's supported list. Budzy keeps that code, but nobody has confirmed the pair with Budzy yet |
+| 🟡&nbsp;**Untested** | Built from protocol notes or recorded messages. Not confirmed on a real pair |
 
 ### Samsung Galaxy Buds
 
 | | Model | Confidence | Noise modes | Custom EQ | Head gestures | Fit test |
 | :---: | :--- | :--- | :--- | :---: | :---: | :---: |
-| <img src="docs/images/models/buds_4_pro_black.webp" height="40" alt=""> | **Buds4 Pro** | 🔵 Inherited | ANC, Adaptive, Transparent | ✅ | ✅ | ✅ |
-| <img src="docs/images/models/buds_4_white.webp" height="40" alt=""> | **Buds4** | 🔵 Inherited | ANC | ✅ | ✅ | ❌ |
-| <img src="docs/images/models/buds_3_pro_silver.webp" height="40" alt=""> | **Buds3 Pro** | 🔵 Inherited | ANC, Adaptive, Transparent | ✅ | ⚠️ | ✅ |
-| <img src="docs/images/models/buds_3_white.webp" height="40" alt=""> | **Buds3** | 🔵 Inherited | ANC | ✅ | ⚠️ | ❌ |
-| <img src="docs/images/models/buds_3_fe_gray.webp" height="40" alt=""> | **Buds3 FE** | 🔵 Inherited | ANC, Transparent | ❌ | ❌ | ✅ |
-| <img src="docs/images/models/buds_2_pro_violet.webp" height="40" alt=""> | **Buds2 Pro** | 🟢 **Tested** | ANC, Transparent | ❌ | ⚠️ | ✅ |
-| <img src="docs/images/models/buds_2_olive.webp" height="40" alt=""> | **Buds2** | 🔵 Inherited | ANC, Transparent | ❌ | ⚠️ | ✅ |
-| <img src="docs/images/models/buds_fe_graphite.webp" height="40" alt=""> | **Buds FE** | 🔵 Inherited | ANC, Transparent | ❌ | ❌ | ✅ |
-| <img src="docs/images/models/buds_core_black.webp" height="40" alt=""> | **Buds Core** | 🟡 Untested | ANC, Transparent | ❌ | ❌ | ✅ |
-| <img src="docs/images/models/buds_on_black.webp" height="40" alt=""> | **Buds On** | 🟡 Untested | None, open ear | ✅ | ❌ | ❌ |
-| <img src="docs/images/models/buds_pro_violet.webp" height="40" alt=""> | **Buds Pro** | 🟡 Untested | ANC, Transparent | ❌ | ❌ | ❌ |
-| <img src="docs/images/models/buds_live_bronze.webp" height="40" alt=""> | **Buds Live** | 🟡 Untested | ANC | ❌ | ❌ | ❌ |
-| <img src="docs/images/models/buds_plus_deep_blue.webp" height="40" alt=""> | **Buds+** | 🟡 Untested | Transparent | ❌ | ❌ | ❌ |
-| <img src="docs/images/models/buds_yellow.webp" height="40" alt=""> | **Buds** (2019) | 🟡 Untested | Transparent | ❌ | ❌ | ❌ |
+| <img src="docs/images/models/buds_4_pro_pink_gold.webp" height="40" alt=""> | **Buds4 Pro** | 🔵&nbsp;Inherited | ANC, Adaptive, Transparent | ✅ | ✅ | ✅ |
+| <img src="docs/images/models/buds_4_white.webp" height="40" alt=""> | **Buds4** | 🔵&nbsp;Inherited | ANC | ✅ | ✅ | ❌ |
+| <img src="docs/images/models/buds_3_pro_silver.webp" height="40" alt=""> | **Buds3 Pro** | 🔵&nbsp;Inherited | ANC, Adaptive, Transparent | ✅ | ⚠️ | ✅ |
+| <img src="docs/images/models/buds_3_white.webp" height="40" alt=""> | **Buds3** | 🔵&nbsp;Inherited | ANC | ✅ | ⚠️ | ❌ |
+| <img src="docs/images/models/buds_3_fe_gray.webp" height="40" alt=""> | **Buds3 FE** | 🔵&nbsp;Inherited | ANC, Transparent | ❌ | ❌ | ✅ |
+| <img src="docs/images/models/buds_2_pro_violet.webp" height="40" alt=""> | **Buds2 Pro** | 🟢&nbsp;**Tested** | ANC, Transparent | ❌ | ⚠️ | ✅ |
+| <img src="docs/images/models/buds_2_olive.webp" height="40" alt=""> | **Buds2** | 🔵&nbsp;Inherited | ANC, Transparent | ❌ | ⚠️ | ✅ |
+| <img src="docs/images/models/buds_fe_white.webp" height="40" alt=""> | **Buds FE** | 🔵&nbsp;Inherited | ANC, Transparent | ❌ | ❌ | ✅ |
+| <img src="docs/images/models/buds_core_white.webp" height="40" alt=""> | **Buds Core** | 🟡&nbsp;Untested | ANC, Transparent | ❌ | ❌ | ✅ |
+| <img src="docs/images/models/buds_on_black.webp" height="40" alt=""> | **Buds On** | 🟡&nbsp;Untested | None, open ear | ✅ | ❌ | ❌ |
+| <img src="docs/images/models/buds_pro_violet.webp" height="40" alt=""> | **Buds Pro** | 🟡&nbsp;Untested | ANC, Transparent | ❌ | ❌ | ❌ |
+| <img src="docs/images/models/buds_live_bronze.webp" height="40" alt=""> | **Buds Live** | 🟡&nbsp;Untested | ANC | ❌ | ❌ | ❌ |
+| <img src="docs/images/models/buds_plus_deep_blue.webp" height="40" alt=""> | **Buds+** | 🟡&nbsp;Untested | Transparent | ❌ | ❌ | ❌ |
+| <img src="docs/images/models/buds_yellow.webp" height="40" alt=""> | **Buds** (2019) | 🟡&nbsp;Untested | Transparent | ❌ | ❌ | ❌ |
 
 ⚠️ Experimental: gestures may miss movements or stop working.
 Every pair here also has battery levels, equalizer presets, music rules, wear actions and Find earbuds.
@@ -97,10 +97,10 @@ Sound balance works on all of them except the Buds+ and Buds.
 
 | | Model | Confidence | Battery | Noise modes | EQ presets |
 | :---: | :--- | :--- | :--- | :--- | :---: |
-| <img src="docs/images/models/soundcore_p20i_black.webp" height="40" alt=""> | **P20i**, also sold as P25i and R50i | 🟡 Untested | Earbuds | None | 22 |
-| <img src="docs/images/models/soundcore_p30i_white.webp" height="40" alt=""> | **P30i**, also sold as R50i NC | 🟡 Untested | Earbuds | ANC, Transparent | 22 |
-| <img src="docs/images/models/soundcore_liberty_4_nc_black.webp" height="40" alt=""> | **Liberty 4 NC** | 🟡 Untested | Earbuds and case | ANC, Transparent | 22 |
-| <img src="docs/images/models/soundcore_liberty_5_white.webp" height="40" alt=""> | **Liberty 5** | 🟡 Untested | Earbuds and case | ANC, Transparent | 22 |
+| <img src="docs/images/models/soundcore_p20i_white.webp" height="40" alt=""> | **P20i**, also sold as P25i and R50i | 🟡&nbsp;Untested | Earbuds | None | 22 |
+| <img src="docs/images/models/soundcore_p30i_white.webp" height="40" alt=""> | **P30i**, also sold as R50i NC | 🟡&nbsp;Untested | Earbuds | ANC, Transparent | 22 |
+| <img src="docs/images/models/soundcore_liberty_4_nc_white.webp" height="40" alt=""> | **Liberty 4 NC** | 🟡&nbsp;Untested | Earbuds and case | ANC, Transparent | 22 |
+| <img src="docs/images/models/soundcore_liberty_5_white.webp" height="40" alt=""> | **Liberty 5** | 🟡&nbsp;Untested | Earbuds and case | ANC, Transparent | 22 |
 
 Music rules work on these four as well. Head gestures, wear actions, custom EQ, fit test, sound balance and Find earbuds are not available on Soundcore.
 
