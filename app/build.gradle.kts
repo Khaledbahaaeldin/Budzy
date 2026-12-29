@@ -105,6 +105,8 @@ dependencies {
     implementation(libs.androidx.glance.appwidget)
     implementation(libs.androidx.glance.material3)
     implementation(libs.androidx.navigation.compose)
+    // Named only for its version: 1.1, which the libraries above bring, crashes when a back swipe outlives the window it began on.
+    implementation(libs.androidx.navigationevent)
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
     testImplementation(platform(libs.androidx.compose.bom))

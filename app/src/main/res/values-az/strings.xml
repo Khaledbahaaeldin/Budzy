@@ -655,4 +655,10 @@
     <string name="report_text">Hesabat paylaşın, biz onu əlavə edə bilək. Bluetooth ünvanınız hesabata düşmür.</string>
     <string name="report_share">Hesabat paylaş</string>
     <string name="about_openscq30">Oppzippy və başqaları tərəfindən. Soundcore ilə əlaqə qaydası.</string>
+    <string name="finish_apricot">Ərik</string>
+    <string name="set_ldac_head">Səs keyfiyyəti</string>
+    <string name="set_ldac">LDAC</string>
+    <string name="set_ldac_text">Dəstəkləyən telefonlarda daha aydın səs. Daha çox batareya işlədir və keçid zamanı səs qısa müddət kəsilə bilər.</string>
+    <string name="about_crash">Son çökməni paylaş</string>
+    <string name="about_crash_text">Siz paylaşana qədər yalnız bu telefonda qalır</string>
 </resources>

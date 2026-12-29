@@ -64,6 +64,13 @@ class SoundcoreStatusTest {
     }
 
     @Test
+    fun readsLdacWhereThePlaceIsKnown() {
+        assertEquals(false, read(Recordings.LIBERTY_5).ldac)
+        assertEquals(true, read(Recordings.LIBERTY_5.copyOf().also { it[129] = 1 }).ldac)
+        for (body in listOf(Recordings.P20I, Recordings.P30I, Recordings.LIBERTY_4_NC)) assertNull(read(body).ldac)
+    }
+
+    @Test
     fun seesHearId() {
         for (body in listOf(Recordings.LIBERTY_4_NC, Recordings.LIBERTY_5)) {
             assertEquals(48, read(body).hearId!!.size)

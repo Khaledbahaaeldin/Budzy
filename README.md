@@ -147,9 +147,9 @@ Sound balance works on all of them except the Buds+ and Buds.
 | <img src="docs/images/models/soundcore_p20i_white.webp" height="40" alt=""> | **P20i**, also sold as P25i and R50i | 🟡&nbsp;Untested | Earbuds | None | 22 |
 | <img src="docs/images/models/soundcore_p30i_white.webp" height="40" alt=""> | **P30i**, also sold as R50i NC | 🟡&nbsp;Untested | Earbuds | ANC, Transparent | 22 |
 | <img src="docs/images/models/soundcore_liberty_4_nc_white.webp" height="40" alt=""> | **Liberty 4 NC** | 🟡&nbsp;Untested | Earbuds and case | ANC, Transparent | 22 |
-| <img src="docs/images/models/soundcore_liberty_5_white.webp" height="40" alt=""> | **Liberty 5** | 🟡&nbsp;Untested | Earbuds and case | ANC, Transparent | 22 |
+| <img src="docs/images/models/soundcore_liberty_5_white.webp" height="40" alt=""> | **Liberty 5** | 🟢&nbsp;**Tested** | Earbuds and case | ANC, Transparent | 22 |
 
-Music rules work on these four as well. Head gestures, wear actions, custom EQ, fit test, sound balance and Find earbuds are not available on Soundcore.
+The Liberty 5 also has a switch for LDAC, in its color and battery page in the settings. Music rules work on these four as well. Head gestures, wear actions, custom EQ, fit test, sound balance and Find earbuds are not available on Soundcore.
 
 **Another Soundcore pair, such as the Liberty 5 Pro?** Budzy connects to it but shows no controls. It offers a report you can share instead, with your Bluetooth address left out, so the model can be added.
 
@@ -167,7 +167,8 @@ Music rules work on these four as well. Head gestures, wear actions, custom EQ, 
 | **Buds Pro, Buds+, Buds** | ❌ | Checked against messages captured from real pairs by GalaxyBudsClient |
 | **Buds Core** | ❌ | Treated like the Buds FE, as GalaxyBudsClient does |
 | **Buds On** | ❌ | Written from GalaxyBudsClient's notes only |
-| **Soundcore** | ❌ | Checked against replies recorded from real pairs by OpenSCQ30 |
+| **Liberty 5** | ✅ | Connection, battery and noise modes work for a tester with a real pair. The LDAC switch and the presets still need a report |
+| **Other Soundcore pairs** | ❌ | Checked against replies recorded from real pairs by OpenSCQ30 |
 
 Automated tests cover the message formats, the rules, the equalizer and the screens in light and dark. They cannot prove that a real pair answers the way we expect, which is why the tables above are strict.
 

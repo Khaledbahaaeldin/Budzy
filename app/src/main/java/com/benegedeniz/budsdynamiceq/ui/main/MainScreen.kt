@@ -126,7 +126,12 @@ fun MainScreen(startByConnecting: Boolean = false) {
         }
     }
 
+    val pages = updateTransition(activeSubScreen, label = "subScreenTransition")
+    // Only presses made on Home count towards leaving the app, not those that closed a page or came before it.
+    LaunchedEffect(activeSubScreen, isAppSearchVisible) { backPressedTime = 0L }
+
     BackHandler(enabled = !isAppSearchVisible && activeSubScreen == SubScreen.NONE) {
+        if (pages.isRunning) return@BackHandler
         val currentTime = System.currentTimeMillis()
         if (currentTime - backPressedTime < 2000) {
             (context as? android.app.Activity)?.finish()
@@ -221,8 +226,7 @@ fun MainScreen(startByConnecting: Boolean = false) {
             }
 
             // ── Sub-screen overlays (flag-based, no NavHost) ───────────────────
-            AnimatedContent(
-                targetState = activeSubScreen,
+            pages.AnimatedContent(
                 transitionSpec = {
                     if (initialState == SubScreen.NONE && targetState != SubScreen.NONE) {
                         slideInHorizontally(initialOffsetX = { it }, animationSpec = spring(.86f, 380f))
@@ -245,7 +249,6 @@ fun MainScreen(startByConnecting: Boolean = false) {
                         }
                     }
                 },
-                label = "subScreenTransition"
             ) { targetScreen ->
                 Box(modifier = Modifier.fillMaxSize()) {
                     when (targetScreen) {

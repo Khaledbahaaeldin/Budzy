@@ -76,11 +76,12 @@ class FinishPickerTest {
     @Test fun soundcore() = draw(dark = false, BudsFinish.entries.filter { it.model.brand == BudsBrand.SOUNDCORE })
 
     @Test
-    fun everySoundcorePairHasTwoColours() {
+    fun everySoundcorePairStartsBlackAndWhite() {
         val known = BudsModel.entries.filter { it.brand == BudsBrand.SOUNDCORE } - BudsModel.SOUNDCORE_OTHER
         assertEquals(4, known.size)
         for (model in known) {
-            assertEquals("$model", listOf(R.string.finish_black, R.string.finish_white), BudsFinish.of(model).map { it.nameRes })
+            val more = if (model == BudsModel.SOUNDCORE_LIBERTY_5) listOf(R.string.finish_blue, R.string.finish_apricot) else emptyList()
+            assertEquals("$model", listOf(R.string.finish_black, R.string.finish_white) + more, BudsFinish.of(model).map { it.nameRes })
             assertEquals("the earbuds do not say", emptySet<Int>(), BudsFinish.of(model).flatMap { it.ids }.toSet())
         }
         assertEquals("nothing to pick for a pair we do not know", emptyList<BudsFinish>(), BudsFinish.of(BudsModel.SOUNDCORE_OTHER))

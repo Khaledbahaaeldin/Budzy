@@ -106,6 +106,32 @@ class SettingsRenderTest {
         rule.shoot("settings-languages")
     }
 
+    @Test @Config(qualifiers = "w412dp-h1300dp-xhdpi")
+    fun ldacIsThereOnlyForPairsThatHaveIt() {
+        var asked: Boolean? = null
+        settings(actions = SettingsActions(onLdac = { asked = it }))
+        open(SettingsPage.BUDS)
+        rule.onNodeWithText("LDAC").assertDoesNotExist()
+        ui = ui.copy(buds = wornBuds.copy(connectedModel = BudsModel.SOUNDCORE_LIBERTY_5, effectiveModel = BudsModel.SOUNDCORE_LIBERTY_5, savedDeviceMac = "00:11:22:33:44:55"), ldac = false)
+        rule.pass(900)
+        rule.shoot("settings-liberty-5")
+        rule.onNodeWithText("LDAC").performClick()
+        assertEquals(true, asked)
+    }
+
+    @Test @Config(qualifiers = "w412dp-h1300dp-xhdpi")
+    fun aCrashCanBeShared() {
+        var shared = 0
+        settings(actions = SettingsActions(onShareCrash = { shared++ }))
+        open(SettingsPage.ABOUT)
+        rule.onNodeWithText("Share the last crash").assertDoesNotExist()
+        ui = ui.copy(hasCrashed = true)
+        rule.pass(600)
+        rule.shoot("settings-crash")
+        rule.onNodeWithText("Share the last crash").performClick()
+        assertEquals(1, shared)
+    }
+
     @Test @Config(qualifiers = "w412dp-h1100dp-xhdpi")
     fun nothingConnected() {
         ui = SettingsUi(version = "1.0.0", hasUpdate = true)

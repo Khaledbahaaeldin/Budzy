@@ -16,6 +16,8 @@ object SoundcoreCommands {
     const val CHARGING = 0x0104
     const val NOISE_CHANGED = 0x0601
     const val NOISE = 0x0681
+    const val LDAC = 0x01FF
+    const val LDAC_CHANGED = 0x017F
     const val EQUALIZER = 0x0283
     const val EQUALIZER_WITH_HEAR_ID = 0x0387
 
@@ -33,6 +35,8 @@ object SoundcoreCommands {
         if (model == BudsModel.SOUNDCORE_P30I) body[2] = wanted
         return SoundcoreCommand(NOISE, body)
     }
+
+    fun ldac(on: Boolean) = SoundcoreCommand(LDAC, byteArrayOf(if (on) 1 else 0))
 
     /** Null when the preset is not one of this pair's. On pairs with HearID, which replaces presets, it is switched off but not erased. */
     fun equalizer(status: SoundcoreStatus, preset: EqPreset): SoundcoreCommand? {

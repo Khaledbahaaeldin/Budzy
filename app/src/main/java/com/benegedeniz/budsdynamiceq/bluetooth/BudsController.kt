@@ -620,6 +620,9 @@ class BudsController(
         sendCustomEqualizerBands(lastSentEq!!)
     }
 
+    /** Only the Soundcore pairs that report it have this switch. */
+    fun setLdac(on: Boolean) = soundcore.value?.setLdac(on) ?: Unit
+
     fun sendNoiseControl(mode: NoiseControlMode?) {
         if (mode == null || mode == NoiseControlMode.IGNORE) return
         if (brand == BudsBrand.SOUNDCORE) {

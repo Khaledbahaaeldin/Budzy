@@ -250,6 +250,14 @@ enum class BudsFinish(
         BudsModel.SOUNDCORE_LIBERTY_5, R.string.finish_white, R.drawable.bud_soundcore_liberty_5_white_left, R.drawable.bud_soundcore_liberty_5_white_right,
         colors = listOf(0xFFF3F4F5), ids = emptySet(),
     ),
+    SOUNDCORE_LIBERTY_5_BLUE(
+        BudsModel.SOUNDCORE_LIBERTY_5, R.string.finish_blue, R.drawable.bud_soundcore_liberty_5_blue_left, R.drawable.bud_soundcore_liberty_5_blue_right,
+        colors = listOf(0xFF1B3F7D), ids = emptySet(),
+    ),
+    SOUNDCORE_LIBERTY_5_APRICOT(
+        BudsModel.SOUNDCORE_LIBERTY_5, R.string.finish_apricot, R.drawable.bud_soundcore_liberty_5_apricot_left, R.drawable.bud_soundcore_liberty_5_apricot_right,
+        colors = listOf(0xFFEFC6B2), ids = emptySet(),
+    ),
     ;
 
     companion object {

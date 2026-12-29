@@ -18,11 +18,13 @@ data class SoundcoreStatus(
     val noise: ByteArray? = null,
     /** The hearing profile, which some presets would otherwise overwrite. */
     val hearId: ByteArray? = null,
+    /** Whether the pair offers its higher quality sound to the phone. */
+    val ldac: Boolean? = null,
 ) {
     val isHearIdOn: Boolean get() = hearId?.firstOrNull() == 1.toByte()
 
     /** Where a model keeps what the others do not have or keep elsewhere. */
-    private class Layout(val size: Int, val noise: Int? = null, val hearId: Int? = null, val case: Int? = null)
+    private class Layout(val size: Int, val noise: Int? = null, val hearId: Int? = null, val case: Int? = null, val ldac: Int? = null)
 
     companion object {
         private const val NOISE_BYTES = 7
@@ -33,7 +35,7 @@ data class SoundcoreStatus(
             BudsModel.SOUNDCORE_P20I to Layout(88),
             BudsModel.SOUNDCORE_P30I to Layout(91, noise = 64),
             BudsModel.SOUNDCORE_LIBERTY_4_NC to Layout(159, noise = 126, hearId = 60, case = 139),
-            BudsModel.SOUNDCORE_LIBERTY_5 to Layout(154, noise = 119, hearId = 61, case = 37),
+            BudsModel.SOUNDCORE_LIBERTY_5 to Layout(154, noise = 119, hearId = 61, case = 37, ldac = 129),
         )
 
         /** Reads the answer to the state request, or returns null when it is too short to say anything. */
@@ -47,6 +49,7 @@ data class SoundcoreStatus(
             return SoundcoreStatus(
                 model, percent(model, at(2)), percent(model, at(3)), layout.case?.let { percent(model, at(it)) },
                 at(4) == 1, at(5) == 1, part(layout.noise, NOISE_BYTES), part(layout.hearId, HEAR_ID_BYTES),
+                layout.ldac?.let { at(it) == 1 },
             )
         }
 

@@ -81,6 +81,12 @@ private const val RING_ROOM = 10f
 private const val RING_DISTANCE = 17f
 private const val DRAG_PER_MODE = 130f
 
+/** How far towards a mode the shape must be before it is the one aimed at. */
+private const val AIM_AT = .56f
+
+/** The shape follows a finger past the last mode it can reach less and less, and never as far as the next one. */
+private fun give(past: Float) = .32f * past / (past + 1f)
+
 private const val BUD_COLUMNS = 5
 private const val BUD_FRAME_PX = 416
 private const val BUD_FRAMES = 15
@@ -108,6 +114,7 @@ private fun noiseInside(mode: NoiseControlMode, ambientLevel: Float): Float = wh
 /**
  * The noise mode as an object: outside noise is a wave, the shape in the middle is what your ears get.
  * Drag it sideways to change the mode; the finger owns the shape and its release speed carries into the spring.
+ * One drag reaches the mode next door and no further. [aimed] is the mode it would land on, shown before the finger lifts.
  *
  * It repeats what the mode buttons say and do, so it stays out of the accessibility tree.
  */
@@ -116,6 +123,8 @@ fun NoiseHero(
     state: BudsUiState,
     modes: List<NoiseControlMode>,
     isActive: Boolean,
+    aimed: NoiseControlMode?,
+    onAim: (NoiseControlMode?) -> Unit,
     onSelect: (NoiseControlMode) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -125,11 +134,13 @@ fun NoiseHero(
     val haptics = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
 
-    val mode = if (state.isConnected) state.currentMode else NoiseControlMode.OFF
-    val index = modes.indexOf(mode).coerceAtLeast(0)
+    val mode = if (state.isConnected) aimed ?: state.currentMode else NoiseControlMode.OFF
+    val index = (if (state.isConnected) modes.indexOf(state.currentMode) else modes.indexOf(NoiseControlMode.OFF)).coerceAtLeast(0)
     val currentIndex by rememberUpdatedState(index)
     val currentState by rememberUpdatedState(state)
     val currentOnSelect by rememberUpdatedState(onSelect)
+    val currentAimed by rememberUpdatedState(aimed)
+    val currentOnAim by rememberUpdatedState(onAim)
 
     val position = remember(modes) { Animatable(index.toFloat()) }
     val spin = remember { Animatable(0f) }
@@ -140,6 +151,7 @@ fun NoiseHero(
 
     LaunchedEffect(position, index) {
         if (isDragging) return@LaunchedEffect
+        currentOnAim(null)
         val change = index - position.targetValue
         if (change != 0f && !reduceMotion) {
             launch { spin.animateTo(spin.targetValue + change * 4f * PI.toFloat() / 9f, spring(.7f, 120f)) }
@@ -209,17 +221,26 @@ fun NoiseHero(
                 val tracker = VelocityTracker()
                 val step = DRAG_PER_MODE.dp.toPx()
                 var raw = 0f
+                var from = 0
+                var target = 0
+                fun reach() = (from - 1).coerceAtLeast(0)..(from + 1).coerceAtMost(modes.lastIndex)
+                fun aim(at: Int) {
+                    target = at
+                    currentOnAim(modes[at])
+                }
                 fun release(velocityPx: Float) {
                     isDragging = false
                     nudges++
                     val speed = (-velocityPx / step).coerceIn(-14f, 14f)
-                    val wanted = (position.value + speed * .12f).roundToInt().coerceIn(0, modes.lastIndex)
-                    val target = if (currentState.canUse(modes[wanted])) wanted else currentIndex
+                    val wanted = (position.value + speed * .12f).roundToInt().coerceIn(reach())
+                    aim(if (currentState.canUse(modes[wanted])) wanted else currentIndex)
+                    val landing = target
                     if (target != wanted) haptics.performHapticFeedback(HapticFeedbackType.Reject)
                     scope.launch {
-                        position.animateTo(target.toFloat(), motion.defaultSpatialSpec(), initialVelocity = speed)
+                        position.animateTo(landing.toFloat(), motion.defaultSpatialSpec(), initialVelocity = speed)
                         // The earbuds have the last word.
-                        if (currentIndex != target) position.animateTo(currentIndex.toFloat(), motion.defaultSpatialSpec())
+                        currentOnAim(null)
+                        if (currentIndex != landing) position.animateTo(currentIndex.toFloat(), motion.defaultSpatialSpec())
                     }
                     scope.launch { yaw.animateTo(0f, spring(.35f, 90f)) }
                     if (target != currentIndex) {
@@ -232,6 +253,9 @@ fun NoiseHero(
                         tracker.resetTracking()
                         isDragging = true
                         nudges++
+                        // A new drag can start while the last one is still settling, and goes on from where that one was headed.
+                        from = currentAimed?.let(modes::indexOf)?.takeIf { it >= 0 } ?: currentIndex
+                        target = from
                         raw = position.value
                     },
                     onDragEnd = { release(tracker.calculateVelocity().x) },
@@ -240,15 +264,22 @@ fun NoiseHero(
                         change.consume()
                         tracker.addPosition(change.uptimeMillis, change.position)
                         raw -= amount / step
-                        val end = modes.lastIndex.toFloat()
+                        val low = reach().first.toFloat()
+                        val high = reach().last.toFloat()
                         val eased = when {
-                            raw < 0f -> raw * .3f
-                            raw > end -> end + (raw - end) * .3f
+                            raw < low -> low - give(low - raw)
+                            raw > high -> high + give(raw - high)
                             else -> raw
+                        }
+                        val near = eased.roundToInt().coerceIn(reach())
+                        // Half way is a wide line, so a finger resting on it does not flicker between two modes.
+                        if (near != target && abs(eased - target) > AIM_AT && currentState.canUse(modes[near])) {
+                            haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
+                            aim(near)
                         }
                         scope.launch {
                             position.snapTo(eased)
-                            yaw.snapTo(((currentIndex - raw) * .5f).coerceIn(-BUD_YAW_RANGE, BUD_YAW_RANGE))
+                            yaw.snapTo(((from - eased) * .5f).coerceIn(-BUD_YAW_RANGE, BUD_YAW_RANGE))
                         }
                     },
                 )

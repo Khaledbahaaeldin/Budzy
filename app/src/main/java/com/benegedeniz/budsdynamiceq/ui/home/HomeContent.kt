@@ -141,6 +141,9 @@ fun HomeContent(ui: HomeUi, actions: HomeActions, modifier: Modifier = Modifier)
     val buds = ui.buds
     val model = buds.effectiveModel
     val modes = remember(model) { availableModes(model) }
+    // The mode a finger on the shape is about to choose. The page shows it before it is asked for.
+    var aimed by remember(model) { mutableStateOf<NoiseControlMode?>(null) }
+    val shownMode = aimed ?: buds.currentMode
     val scheme = MaterialTheme.colorScheme
     val statusBar = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
 
@@ -192,17 +195,17 @@ fun HomeContent(ui: HomeUi, actions: HomeActions, modifier: Modifier = Modifier)
             item("hero") {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Box(Modifier.homeWidth(0.dp)) {
-                        NoiseHero(buds, modes, ui.isActive, actions.onMode)
+                        NoiseHero(buds, modes, ui.isActive, aimed, { aimed = it }, actions.onMode)
                         if (buds.hasBattery) RingLabels(buds, Modifier.matchParentSize())
                     }
-                    HeroText(ui)
+                    HeroText(ui, shownMode)
                 }
             }
 
             if (buds.isConnected) {
                 if (model.hasNoiseControl) item("modes") {
                     Column(Modifier.homeWidth().padding(top = 18.dp)) {
-                        ModeWaves(modes, buds.currentMode, buds::canUse, actions.onMode, isActive = ui.isActive)
+                        ModeWaves(modes, shownMode, buds::canUse, actions.onMode, isActive = ui.isActive)
                         SpringVisibility(buds.currentMode == NoiseControlMode.TRANSPARENT && model.supportsTransparentVolume) {
                             AmbientVolume(buds, actions.onAmbientVolume, Modifier.padding(top = 18.dp))
                         }
@@ -301,9 +304,8 @@ private fun EarbudBadge(buds: BudsUiState, deviceName: String?, actions: HomeAct
 
 /** The mode in words. Its width axis follows the mode: squeezed when noise is cut, wide open when it is let in. */
 @Composable
-private fun HeroText(ui: HomeUi) {
+private fun HeroText(ui: HomeUi, mode: NoiseControlMode) {
     val buds = ui.buds
-    val mode = buds.currentMode
     val width by animateFloatAsState(
         when {
             !buds.isConnected -> 100f
