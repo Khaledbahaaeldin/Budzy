@@ -49,7 +49,7 @@ import com.benegedeniz.budsdynamiceq.ui.kit.SMALL
 import com.benegedeniz.budsdynamiceq.ui.kit.SubHead
 import com.benegedeniz.budsdynamiceq.ui.kit.WideBtn
 
-internal fun presetsFor(model: BudsModel) = EqPreset.entries.filter { !it.isCustom || model.supportsCustomEqualizer }
+internal fun presetsFor(model: BudsModel) = EqPreset.entries.filter { it.isFor(model) }
 
 internal fun modesFor(model: BudsModel) = NoiseControlMode.entries.filter { model.supports(it) }
 

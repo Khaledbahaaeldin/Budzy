@@ -628,4 +628,23 @@
     <string name="model_soundcore_liberty_4_nc">Soundcore Liberty 4 NC</string>
     <string name="model_soundcore_liberty_5">Soundcore Liberty 5</string>
     <string name="model_soundcore_other">Soundcore qulaqlıqları</string>
+    <string name="eq_acoustic">Akustik</string>
+    <string name="eq_bass_reducer">Az bas</string>
+    <string name="eq_classical">Klassik</string>
+    <string name="eq_podcast">Podkast</string>
+    <string name="eq_dance">Rəqs</string>
+    <string name="eq_deep">Dərin</string>
+    <string name="eq_electronic">Elektron</string>
+    <string name="eq_flat">Düz</string>
+    <string name="eq_hip_hop">Hip-hop</string>
+    <string name="eq_jazz">Caz</string>
+    <string name="eq_latin">Latın</string>
+    <string name="eq_lounge">Launc</string>
+    <string name="eq_piano">Piano</string>
+    <string name="eq_pop">Pop</string>
+    <string name="eq_rnb">R&amp;B</string>
+    <string name="eq_rock">Rok</string>
+    <string name="eq_small_speakers">Kiçik dinamik</string>
+    <string name="eq_spoken_word">Nitq</string>
+    <string name="eq_treble_reducer">Az tiz səs</string>
 </resources>

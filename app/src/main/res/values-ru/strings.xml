@@ -628,4 +628,23 @@
     <string name="model_soundcore_liberty_4_nc">Soundcore Liberty 4 NC</string>
     <string name="model_soundcore_liberty_5">Soundcore Liberty 5</string>
     <string name="model_soundcore_other">Наушники Soundcore</string>
+    <string name="eq_acoustic">Акустика</string>
+    <string name="eq_bass_reducer">Меньше баса</string>
+    <string name="eq_classical">Классика</string>
+    <string name="eq_podcast">Подкаст</string>
+    <string name="eq_dance">Танцевальная</string>
+    <string name="eq_deep">Глубокий</string>
+    <string name="eq_electronic">Электроника</string>
+    <string name="eq_flat">Ровный</string>
+    <string name="eq_hip_hop">Хип-хоп</string>
+    <string name="eq_jazz">Джаз</string>
+    <string name="eq_latin">Латино</string>
+    <string name="eq_lounge">Лаунж</string>
+    <string name="eq_piano">Пианино</string>
+    <string name="eq_pop">Поп</string>
+    <string name="eq_rnb">R&amp;B</string>
+    <string name="eq_rock">Рок</string>
+    <string name="eq_small_speakers">Малые колонки</string>
+    <string name="eq_spoken_word">Речь</string>
+    <string name="eq_treble_reducer">Меньше верхов</string>
 </resources>
