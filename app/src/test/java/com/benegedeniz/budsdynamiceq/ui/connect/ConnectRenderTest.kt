@@ -16,6 +16,9 @@ import androidx.compose.ui.unit.dp
 import com.benegedeniz.budsdynamiceq.R
 import com.benegedeniz.budsdynamiceq.bluetooth.BudsModel
 import com.benegedeniz.budsdynamiceq.ui.home.wornBuds
+import com.benegedeniz.budsdynamiceq.ui.kit.Btn
+import com.benegedeniz.budsdynamiceq.ui.kit.ButtonKind
+import com.benegedeniz.budsdynamiceq.ui.kit.WideBtn
 import com.benegedeniz.budsdynamiceq.ui.kit.DialogBody
 import com.benegedeniz.budsdynamiceq.ui.kit.FlatSheet
 import com.benegedeniz.budsdynamiceq.ui.kit.shoot
@@ -118,7 +121,7 @@ class ConnectRenderTest {
     }
 
     @Test fun experimental() {
-        rule.show(dark = true) { Box(Modifier.padding(16.dp)) { DialogBody(stringResource(R.string.experimental_title, "Buds FE"), stringResource(R.string.experimental_text), { ExperimentalArt() }) { ConnectFirstButtons({}, {}) } } }
+        rule.show(dark = true) { Box(Modifier.padding(16.dp)) { DialogBody(stringResource(R.string.experimental_title, "Buds FE"), stringResource(R.string.experimental_text), { ExperimentalArt() }) { Btn("Not now", {}, kind = ButtonKind.TEXT); WideBtn("Turn on", {}) } } }
         rule.shoot("experimental-dark")
     }
 
