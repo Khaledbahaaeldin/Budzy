@@ -116,9 +116,11 @@ fun RuleEditor(
         val presets = presetsFor(model)
         ChoiceGrid(presets.map { Choice(stringResource(it.displayNameRes)) }, presets.indexOf(preset), { preset = presets[it] })
 
-        SubHead(stringResource(R.string.noise_control))
-        val modes = modesFor(model)
-        ChoiceGrid(modes.map { Choice(stringResource(it.displayNameRes)) }, modes.indexOf(noise), { noise = modes[it] })
+        if (model.hasNoiseControl) {
+            SubHead(stringResource(R.string.noise_control))
+            val modes = modesFor(model)
+            ChoiceGrid(modes.map { Choice(stringResource(it.displayNameRes)) }, modes.indexOf(noise), { noise = modes[it] })
+        }
 
         val played = history.filter { !it.title.isNullOrBlank() || !it.artist.isNullOrBlank() }
         if (played.isNotEmpty()) {

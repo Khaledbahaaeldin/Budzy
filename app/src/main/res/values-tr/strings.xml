@@ -150,6 +150,7 @@
 	<string name="model_buds_4_pro">Galaxy Buds4 Pro</string>
 	<string name="model_buds_3_fe">Galaxy Buds3 FE</string>
 	<string name="model_buds_core">Galaxy Buds Core</string>
+	<string name="model_buds_on">Galaxy Buds On</string>
 	<string name="model_buds_fe">Galaxy Buds FE</string>
 	<string name="model_buds_unknown">Galaxy Buds (Bilinmiyor)</string>
 	<string name="btn_next">İleri</string>
@@ -202,6 +203,8 @@
     <string name="home_anc_detail">Dış gürültü engelleniyor</string>
     <string name="home_adaptive_detail">Çevrendeki gürültüye uyum sağlar</string>
     <string name="home_transparent_detail">Dış sesler duyuluyor</string>
+    <string name="home_open_ear">Açık kulak</string>
+    <string name="home_open_ear_detail">Kulaklarını hiçbir şey kapatmıyor, bu yüzden gürültü modu yok</string>
     <string name="home_wear_to_switch">Modu değiştirmek için kulaklıkları tak</string>
     <string name="home_wear_both">Tüm modlar için iki kulaklığı da tak</string>
     <string name="home_rule_active">Etkin kural: %1$s</string>

@@ -20,7 +20,7 @@ class BudsFinishTest {
 
     @Test
     fun everyPairHasColoursAndEveryColourItsOwnArt() {
-        for (model in BudsModel.entries - BudsModel.UNKNOWN) assertTrue("$model", BudsFinish.of(model).size >= 2)
+        for (model in BudsModel.entries - BudsModel.UNKNOWN) assertTrue("$model", BudsFinish.of(model).size >= if (model == BudsModel.BUDS_ON) 1 else 2)
         assertTrue(BudsFinish.of(BudsModel.UNKNOWN).isEmpty())
         assertEquals(BudsFinish.entries.size * 2, BudsFinish.entries.flatMap { listOf(it.left, it.right) }.toSet().size)
         for (model in BudsModel.entries) BudsFinish.of(model).map { it.nameRes }.let { assertEquals("$model", it.size, it.toSet().size) }
@@ -42,6 +42,8 @@ class BudsFinishTest {
         fun core(id: Int) = BudsFinish.fromStatus(BudsModel.BUDS_CORE, ByteArray(44).also { for (at in listOf(14, 16)) { it[at] = id.toByte(); it[at + 1] = (id shr 8).toByte() } })
         assertEquals(BudsFinish.BUDS_CORE_BLACK, core(322))
         assertEquals(BudsFinish.BUDS_CORE_WHITE, core(323))
+        // The Buds On status from GalaxyBudsClient's tests, up to the colour: 0x016B is black.
+        assertEquals(BudsFinish.BUDS_ON_BLACK, BudsFinish.fromStatus(BudsModel.BUDS_ON, bytes("010f594a0100132a0106ad6600006b016b01") + ByteArray(45)))
     }
 
     @Test
@@ -61,6 +63,10 @@ class BudsFinishTest {
         val other = picked.copy(modelOverride = BudsModel.BUDS_FE, effectiveModel = BudsModel.BUDS_FE)
         assertTrue(other.needsFinish)
         assertEquals(BudsFinish.BUDS_FE_WHITE, other.finish)
+
+        val single = connected.copy(connectedModel = BudsModel.BUDS_ON, effectiveModel = BudsModel.BUDS_ON)
+        assertFalse("one colour leaves nothing to ask", single.needsFinish)
+        assertEquals(BudsFinish.BUDS_ON_BLACK, single.finish)
 
         assertFalse(connected.copy(isConnected = false).needsFinish)
         assertFalse(connected.copy(effectiveModel = BudsModel.UNKNOWN).needsFinish)

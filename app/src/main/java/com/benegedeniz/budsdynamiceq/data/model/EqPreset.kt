@@ -12,7 +12,7 @@ enum class EqPreset(@param:StringRes val displayNameRes: Int, val payloadByte: B
     DYNAMIC(R.string.eq_dynamic, 0x03),
     CLEAR(R.string.eq_clear, 0x04),
     TREBLE_BOOST(R.string.eq_treble_boost, 0x05),
-    // Wearable "Custom": EQUALIZER payload 0x07 (preset index 6, sent as index+1).
+    // Wearable "Custom": EQUALIZER payload 0x07 (preset index 6, sent as index+1). Buds On use 6 instead, see BudsModel.customEqualizerMode.
     CUSTOM_1(R.string.eq_custom_1, 0x07),
     CUSTOM_2(R.string.eq_custom_2, 0x07),
     CUSTOM_3(R.string.eq_custom_3, 0x07);

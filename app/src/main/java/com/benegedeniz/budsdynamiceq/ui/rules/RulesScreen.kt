@@ -188,7 +188,7 @@ fun RulesContent(
         SubHead(stringResource(R.string.rules_otherwise))
         Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             Fallback(R.string.equalizer, state.manualPreset?.displayNameRes ?: R.string.eq_ignore, state.isConnected, true, Modifier.weight(1f), onPreset)
-            Fallback(R.string.noise_control, state.manualNoiseControl?.displayNameRes ?: R.string.nc_ignore, state.isConnected, false, Modifier.weight(1f), onNoise)
+            if (state.effectiveModel.hasNoiseControl) Fallback(R.string.noise_control, state.manualNoiseControl?.displayNameRes ?: R.string.nc_ignore, state.isConnected, false, Modifier.weight(1f), onNoise)
         }
     }
 }

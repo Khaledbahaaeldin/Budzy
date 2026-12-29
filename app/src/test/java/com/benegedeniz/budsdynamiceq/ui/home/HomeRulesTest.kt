@@ -1,10 +1,12 @@
 package com.benegedeniz.budsdynamiceq.ui.home
 
+import com.benegedeniz.budsdynamiceq.R
 import com.benegedeniz.budsdynamiceq.bluetooth.BudsModel
 import com.benegedeniz.budsdynamiceq.data.model.EqPreset
 import com.benegedeniz.budsdynamiceq.data.model.EqRule
 import com.benegedeniz.budsdynamiceq.data.model.NoiseControlMode
 import com.benegedeniz.budsdynamiceq.data.model.PlacementState
+import com.benegedeniz.budsdynamiceq.ui.flow.actionGroups
 import com.benegedeniz.budsdynamiceq.ui.state.BudsUiState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -46,6 +48,16 @@ class HomeRulesTest {
             assertEquals(it.supportsAdaptiveNC, NoiseControlMode.ADAPTIVE in modes)
             assertEquals(it.supportsTransparencyNC, NoiseControlMode.TRANSPARENT in modes)
         }
+    }
+
+    @Test
+    fun openEarPairsHaveNoNoiseModes() {
+        assertEquals(listOf(BudsModel.BUDS_ON), BudsModel.entries.filter { !it.hasNoiseControl })
+        assertEquals(listOf(NoiseControlMode.OFF), availableModes(BudsModel.BUDS_ON))
+        assertEquals(NoiseControlMode.OFF, worn.copy(effectiveModel = BudsModel.BUDS_ON, activeNoiseControl = NoiseControlMode.TRANSPARENT).currentMode)
+        assertEquals(6.toByte(), BudsModel.BUDS_ON.customEqualizerMode)
+        assertEquals(7.toByte(), BudsModel.BUDS_4_PRO.customEqualizerMode)
+        assertFalse(actionGroups(BudsModel.BUDS_ON).any { it.first == R.string.action_group_noise_controls })
     }
 
     @Test

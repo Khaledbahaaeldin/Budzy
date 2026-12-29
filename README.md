@@ -31,6 +31,7 @@ Budzy is a Material 3 Expressive redesign of [BudBuddy](https://github.com/BenEg
 | **Galaxy Buds 2 Pro** | ✅ Supported | ⚠️ Experimental |
 | **Galaxy Buds 2** | ✅ Supported | ⚠️ Experimental |
 | **Galaxy Buds FE** | ✅ Supported | ❌ Not Supported |
+| **Galaxy Buds On** | 🧪 Untested | ❌ Not Supported |
 | **Galaxy Buds Core** | 🧪 Untested | ❌ Not Supported |
 | **Galaxy Buds Pro** | 🧪 Untested | ❌ Not Supported |
 | **Galaxy Buds Live** | 🧪 Untested | ❌ Not Supported |
@@ -38,7 +39,7 @@ Budzy is a Material 3 Expressive redesign of [BudBuddy](https://github.com/BenEg
 | **Galaxy Buds** | 🧪 Untested | ❌ Not Supported |
 
 Untested pairs are built from [GalaxyBudsClient](https://github.com/timschneeb/GalaxyBudsClient)'s protocol notes and
-checked against messages captured from real earbuds, except the Buds Core, which are treated like the Buds FE. Nobody has tried any of them with this app yet. Reports are welcome.
+checked against messages captured from real earbuds, except the Buds Core, which are treated like the Buds FE, and the Buds On, for which only the notes exist. Nobody has tried any of them with this app yet. Reports are welcome.
 
 ## Building from Source
 

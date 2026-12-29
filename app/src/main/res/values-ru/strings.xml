@@ -151,6 +151,7 @@
 	<string name="model_buds_4_pro">Galaxy Buds4 Pro</string>
 	<string name="model_buds_3_fe">Galaxy Buds3 FE</string>
 	<string name="model_buds_core">Galaxy Buds Core</string>
+	<string name="model_buds_on">Galaxy Buds On</string>
 	<string name="model_buds_fe">Galaxy Buds FE</string>
 	<string name="model_buds_unknown">Galaxy Buds (неизвестно)</string>
 	<string name="btn_next">Далее</string>
@@ -202,6 +203,8 @@
     <string name="home_anc_detail">Внешний шум подавляется</string>
     <string name="home_adaptive_detail">Подстраивается под шум вокруг</string>
     <string name="home_transparent_detail">Внешние звуки слышны</string>
+    <string name="home_open_ear">Открытые</string>
+    <string name="home_open_ear_detail">Уши ничем не закрыты, поэтому режимов шума нет</string>
     <string name="home_wear_to_switch">Наденьте наушники, чтобы сменить режим</string>
     <string name="home_wear_both">Наденьте оба наушника, чтобы выбрать любой режим</string>
     <string name="home_rule_active">Активное правило: %1$s</string>

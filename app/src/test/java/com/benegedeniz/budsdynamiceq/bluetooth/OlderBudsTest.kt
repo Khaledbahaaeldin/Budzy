@@ -135,7 +135,7 @@ class OlderBudsTest {
             "Galaxy Buds2 (A1B2)" to BudsModel.BUDS_2, "Galaxy Buds2 Pro (A1B2)" to BudsModel.BUDS_2_PRO, "Galaxy Buds FE" to BudsModel.BUDS_FE,
             "Galaxy Buds3" to BudsModel.BUDS_3, "Galaxy Buds3 Pro" to BudsModel.BUDS_3_PRO, "Galaxy Buds3 FE" to BudsModel.BUDS_3_FE,
             "Galaxy Buds4" to BudsModel.BUDS_4, "Galaxy Buds4 Pro" to BudsModel.BUDS_4_PRO,
-            "Galaxy Buds Core (A1B2)" to BudsModel.BUDS_CORE, "Galaxy Buds Next" to BudsModel.UNKNOWN, "My earbuds" to BudsModel.UNKNOWN, "" to BudsModel.UNKNOWN,
+            "Galaxy Buds Core (A1B2)" to BudsModel.BUDS_CORE, "Galaxy Buds On (A1B2)" to BudsModel.BUDS_ON, "Galaxy Buds Next" to BudsModel.UNKNOWN, "My earbuds" to BudsModel.UNKNOWN, "" to BudsModel.UNKNOWN,
         )
         assertEquals(names, names.mapValues { BudsModel.fromName(it.key) })
         assertEquals("every model has a name", BudsModel.entries.toSet(), names.values.toSet())

@@ -60,7 +60,7 @@ fun searchItems(budsViewModel: BudsViewModel, rulesViewModel: RulesViewModel, ge
         items += SearchItem(stringResource(title), home, words, isOn, enabled, change)
     }
 
-    open(R.string.noise_controls, home, words(R.string.nc_off, R.string.nc_anc, R.string.nc_transparent, R.string.nc_adaptive), goHome)
+    if (model.hasNoiseControl) open(R.string.noise_controls, home, words(R.string.nc_off, R.string.nc_anc, R.string.nc_transparent, R.string.nc_adaptive), goHome)
     if (model.supportsTransparentVolume) open(R.string.transparent_mode_volume, home, words(R.string.transparent_mode_volume_desc), goHome)
     if (model.supportsAncLevel) open(R.string.anc_level, home, "ANC " + words(R.string.anc_level_desc), goHome)
     if (model.supportsConversationDetection) switch(R.string.conversation_detection, buds.conversationDetectionEnabled, on && buds.bothWorn) { budsViewModel.setConversationDetection(it) }
@@ -69,7 +69,7 @@ fun searchItems(budsViewModel: BudsViewModel, rulesViewModel: RulesViewModel, ge
     if (model.supportsInEarForCalls) switch(R.string.in_ear_detection_for_calls, buds.inEarDetectionForCalls) { budsViewModel.setInEarDetectionForCalls(it) }
     if (model.supportsDoubleTapEdge) switch(R.string.double_tap_earbud_edge, buds.doubleTapEdgeEnabled) { budsViewModel.setDoubleTapEdgeEnabled(it) }
     if (model.supportsTransparencyNC) switch(R.string.auto_pause_media, pauseMedia, true, words(R.string.pauses_media_when_ambient_mode_is_trigge)) { rulesViewModel.setPauseMediaOnConversation(it) }
-    switch(R.string.auto_play_on_anc, playMedia, true, words(R.string.plays_media_when_anc_is_triggered)) { rulesViewModel.setPlayMediaOnAnc(it) }
+    if (model.supportsAnc) switch(R.string.auto_play_on_anc, playMedia, true, words(R.string.plays_media_when_anc_is_triggered)) { rulesViewModel.setPlayMediaOnAnc(it) }
 
     open(R.string.equalizer, sound, words(R.string.eq_custom_1, R.string.eq_custom_2, R.string.eq_custom_3, R.string.eq_bass_boost, R.string.eq_treble_boost), go.equalizer)
     if (model.supportsBalance) open(R.string.left_right_sound_balance, sound, words(R.string.sound_balance_test, R.string.sound_options), go.balance)

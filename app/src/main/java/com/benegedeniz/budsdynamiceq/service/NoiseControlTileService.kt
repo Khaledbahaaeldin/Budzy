@@ -39,11 +39,12 @@ class NoiseControlTileService : TileService() {
         observeJob = scope.launch {
             combine(
                 budsController.isConnected,
-                budsController.activeNoiseControl
-            ) { connected, activeMode ->
-                Pair(connected, activeMode)
-            }.collect { (connected, activeMode) ->
-                updateTileState(connected, activeMode)
+                budsController.activeNoiseControl,
+                budsController.effectiveModel
+            ) { connected, activeMode, model ->
+                Triple(connected, activeMode, model.hasNoiseControl)
+            }.collect { (connected, activeMode, hasModes) ->
+                updateTileState(connected, activeMode, hasModes)
             }
         }
     }
@@ -53,21 +54,21 @@ class NoiseControlTileService : TileService() {
         observeJob?.cancel()
     }
 
-    private fun updateTileState(connected: Boolean, activeMode: NoiseControlMode?) {
+    private fun updateTileState(connected: Boolean, activeMode: NoiseControlMode?, hasModes: Boolean) {
         val tile = qsTile ?: return
         val words = LanguageUtils.setLocale(this)
-        val mode = activeMode ?: NoiseControlMode.OFF
+        val mode = activeMode?.takeIf { hasModes } ?: NoiseControlMode.OFF
         tile.label = words.getString(R.string.qs_tile_label)
-        tile.subtitle = words.getString(if (connected) mode.displayNameRes else R.string.out_disconnected)
+        tile.subtitle = words.getString(if (!connected) R.string.out_disconnected else if (hasModes) mode.displayNameRes else R.string.home_open_ear)
         tile.icon = Icon.createWithResource(this, modeDrawable(if (connected) mode else NoiseControlMode.OFF))
-        tile.state = if (!connected) Tile.STATE_UNAVAILABLE else if (mode == NoiseControlMode.OFF) Tile.STATE_INACTIVE else Tile.STATE_ACTIVE
+        tile.state = if (!connected || !hasModes) Tile.STATE_UNAVAILABLE else if (mode == NoiseControlMode.OFF) Tile.STATE_INACTIVE else Tile.STATE_ACTIVE
         tile.updateTile()
     }
 
     override fun onClick() {
         super.onClick()
         val connected = budsController.isConnected.value
-        if (!connected) return
+        if (!connected || !budsController.effectiveModel.value.hasNoiseControl) return
 
         val currentMode = budsController.activeNoiseControl.value
         val behavior = settingsRepository.getTileBehavior()

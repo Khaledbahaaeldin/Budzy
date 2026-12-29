@@ -64,8 +64,11 @@ data class BudsUiState(
     /** The colour to draw: picked, else reported, else the model's first. Null for an unknown model. */
     val finish: BudsFinish? get() = pickedFinish ?: ownFinish ?: BudsFinish.of(effectiveModel).firstOrNull()
 
+    /** Some pairs only come in one colour, which leaves nothing to pick. */
+    val hasFinishChoice: Boolean get() = BudsFinish.of(effectiveModel).size > 1
+
     /** True from the first connection until a colour is picked, and again if the model is changed. */
-    val needsFinish: Boolean get() = isConnected && effectiveModel != BudsModel.UNKNOWN && pickedFinish == null
+    val needsFinish: Boolean get() = isConnected && hasFinishChoice && pickedFinish == null
 
     private val pickedFinish get() = savedFinish?.takeIf { it.model == effectiveModel }
 }
