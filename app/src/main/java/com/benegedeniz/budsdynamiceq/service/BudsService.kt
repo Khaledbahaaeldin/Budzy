@@ -218,7 +218,7 @@ class BudsService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (intent?.action == "com.benegedeniz.budsdynamiceq.AUTO_CONNECT") {
+        if (intent?.action == ACTION_AUTO_CONNECT) {
             ServiceLocator.provideBudsController(this).startAutoConnect()
         }
         return START_STICKY

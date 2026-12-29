@@ -1,6 +1,6 @@
 <?xml version="1.0" ?>
 <resources>
-	<string name="app_name">Bud Buddy</string>
+	<string name="app_name">Budzy</string>
 	<string name="got_it">Anladım</string>
 	<string name="save_rule">Kuralı kaydet</string>
 	<string name="equalizer">Ekolayzer</string>
@@ -20,7 +20,6 @@
 	<string name="unknown_artist">Bilinmeyen sanatçı</string>
 	<string name="add">Ekle</string>
 	<string name="global_defaults">Genel Varsayılanlar</string>
-	<string name="bud_buddy">Bud Buddy</string>
 	<string name="you_re_all_set">Her şey hazır</string>
 	<string name="settings">Ayarlar</string>
 	<string name="back">Geri</string>

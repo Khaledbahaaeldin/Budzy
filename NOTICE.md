@@ -4,8 +4,9 @@ Budzy is a modified version of [BudBuddy](https://github.com/BenEgeDeniz/BudBudd
 contributors, used under the GNU General Public License v3.0. Budzy is distributed under the same licence; see
 [LICENSE](LICENSE).
 
-Changes since December 2026: a new Home screen, navigation bar, theme and typography, earbud artwork, updated
-build dependencies, and tests for Home. The git history lists every change.
+Changes since December 2026: every screen, dialog, widget and notification redesigned, a new name and app ID, earbud
+artwork in every colour, support for older models, updated build dependencies, and tests. The git history lists every
+change.
 
 Also included:
 

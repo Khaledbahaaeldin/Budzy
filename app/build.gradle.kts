@@ -9,7 +9,7 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.benegedeniz.budsdynamiceq"
+        applicationId = "io.github.khaledbahaaeldin.budzy"
         minSdk = 29
         targetSdk = 37
         versionCode = 14
@@ -47,14 +47,13 @@ android {
                 "proguard-rules.pro"
             )
         }
-        // An optimised build to try on a phone. Its own ID lets it sit next to an installed BudBuddy.
+        // An optimised build to try on a phone. Its own ID lets it sit next to a released Budzy.
         create("preview") {
             initWith(getByName("release"))
             applicationIdSuffix = ".preview"
             versionNameSuffix = "-preview"
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += "release"
-            manifestPlaceholders["appLabel"] = "Budzy"
         }
     }
     compileOptions {

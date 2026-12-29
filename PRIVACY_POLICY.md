@@ -1,12 +1,12 @@
-# Privacy Policy for Bud Buddy
+# Privacy Policy for Budzy
 
 **Effective Date:** August 5, 2026
 
-This privacy policy applies to the **Bud Buddy** app (hereby referred to as "Application") for mobile devices that was created as an open-source project. This service is provided "AS IS".
+This privacy policy applies to the **Budzy** app (hereby referred to as "Application") for mobile devices that was created as an open-source project. This service is provided "AS IS".
 
 ## Information Collection and Use
 
-Bud Buddy is designed to be privacy-conscious. The Application does not collect, store, or transmit your personal data to our servers. All processing is done locally on your device or via direct requests to designated third-party APIs.
+Budzy is designed to be privacy-conscious. The Application does not collect, store, or transmit your personal data to our servers. All processing is done locally on your device or via direct requests to designated third-party APIs.
 
 ### Permissions Requested
 

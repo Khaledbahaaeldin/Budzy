@@ -238,7 +238,7 @@ private fun HomeHeader(ui: HomeUi, actions: HomeActions) {
     val buds = ui.buds
     var menuOpen by remember { mutableStateOf(false) }
     val title = if (buds.effectiveModel == BudsModel.UNKNOWN) {
-        stringResource(R.string.bud_buddy)
+        stringResource(R.string.app_name)
     } else {
         stringResource(buds.effectiveModel.displayNameRes).removePrefix("Galaxy ")
     }

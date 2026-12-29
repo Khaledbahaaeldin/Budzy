@@ -1,13 +1,13 @@
-# Bud Buddy
+# Budzy
 
-[![Latest Release](https://img.shields.io/github/v/release/BenEgeDeniz/BudBuddy?style=flat-square)](https://github.com/BenEgeDeniz/BudBuddy/releases)
+[![Latest Release](https://img.shields.io/github/v/release/Khaledbahaaeldin/Budzy?style=flat-square)](https://github.com/Khaledbahaaeldin/Budzy/releases)
 
-<img src="budbuddy.png" alt="Bud Buddy Icon" width="100"/>
+<img src="icon.png" alt="Budzy icon" width="100"/>
 
 *Artwork by [@black_cat_why](https://www.instagram.com/black_cat_why/)*
 
 
-Bud Buddy is an improved, open-source alternative to the Samsung Galaxy Buds Manager. It brings advanced features to your earbuds to give you full control over your listening experience. Built with Jetpack Compose and modern Android architecture.
+Budzy is a Material 3 Expressive redesign of [BudBuddy](https://github.com/BenEgeDeniz/BudBuddy) by Ben Ege Deniz: an open-source alternative to the Samsung Galaxy Buds Manager. It brings advanced features to your earbuds to give you full control over your listening experience. Built with Jetpack Compose and modern Android architecture.
 
 ## Features
 
@@ -50,16 +50,7 @@ This project uses standard Android build tools. To build it locally:
 
 ## Download & Installation
 
-### Google Play
-Bud Buddy is now live on Google Play!
-
-<a href="https://play.google.com/store/apps/details?id=com.benegedeniz.budsdynamiceq"><img alt="Get it on Google Play" src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" height="100"/></a>
-
-### 📦 GitHub Releases & Builds
-You can also download standalone APKs directly:
-- **Stable Releases:** Download from our [GitHub Releases](https://github.com/BenEgeDeniz/BudBuddy/releases) page.
-- **Staging Builds (Unreleased candidate features):** Download from [Staging Actions Builds](https://github.com/BenEgeDeniz/BudBuddy/actions?query=branch%3Astaging).
-- **Bleeding-edge Development Builds:** Download from [Dev Actions Builds](https://github.com/BenEgeDeniz/BudBuddy/actions?query=branch%3Adev). *(Note: dev builds may be unstable).*
+Download the APK from [GitHub Releases](https://github.com/Khaledbahaaeldin/Budzy/releases). Budzy has its own app ID, so it installs next to BudBuddy.
 
 ## Contributing
 
@@ -72,6 +63,8 @@ If you'd like to contribute, please read our [Contributing Guidelines](CONTRIBUT
 - **Community:** We expect all participants to adhere to our [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Acknowledgments
+
+Budzy is built on [BudBuddy](https://github.com/BenEgeDeniz/BudBuddy) by Ben Ege Deniz and contributors. See [NOTICE.md](NOTICE.md) for what changed.
 
 The approach to controlling the earbuds via Bluetooth bytes was learned from the fantastic work done in the [GalaxyBudsClient](https://github.com/timschneeb/GalaxyBudsClient) project. Huge thanks to the maintainers for their work on the protocol!
 

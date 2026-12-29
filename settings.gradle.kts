@@ -20,6 +20,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Buds Dynamic EQ"
+rootProject.name = "Budzy"
 include(":app")
  

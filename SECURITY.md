@@ -1,7 +1,7 @@
 # Security Policy
 
 ## Supported Versions
-We currently support the latest version of Bud Buddy.
+We currently support the latest version of Budzy.
 
 ## Reporting a Vulnerability
 

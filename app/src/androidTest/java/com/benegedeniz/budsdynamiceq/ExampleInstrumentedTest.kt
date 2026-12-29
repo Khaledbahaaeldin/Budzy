@@ -19,6 +19,6 @@ class ExampleInstrumentedTest {
     fun useAppContext() {
         // Context of the app under test.
         val appContext = InstrumentationRegistry.getInstrumentation().targetContext
-        assertEquals("com.benegedeniz.budsdynamiceq", appContext.packageName)
+        assertTrue(appContext.packageName.startsWith("io.github.khaledbahaaeldin.budzy"))
     }
 }

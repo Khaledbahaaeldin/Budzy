@@ -1,6 +1,6 @@
-# Contributing to Bud Buddy
+# Contributing to Budzy
 
-Thank you for your interest in contributing to Bud Buddy! To ensure a smooth and organized development process, we follow a strict branching strategy.
+Thank you for your interest in contributing to Budzy! To ensure a smooth and organized development process, we follow a strict branching strategy.
 
 ## Branching Strategy
 

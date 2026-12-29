@@ -18,7 +18,7 @@ class BluetoothConnectReceiver : BroadcastReceiver() {
             if (autoConnect && savedMacAddress != null && device != null && device.address == savedMacAddress) {
                 if (PermissionManager.hasRequiredPermissions(context)) {
                     val serviceIntent = Intent(context, BudsService::class.java).apply {
-                        action = "com.benegedeniz.budsdynamiceq.AUTO_CONNECT"
+                        action = ACTION_AUTO_CONNECT
                     }
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                         context.startForegroundService(serviceIntent)

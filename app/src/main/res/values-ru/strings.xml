@@ -1,6 +1,6 @@
 <?xml version="1.0" ?>
 <resources>
-	<string name="app_name">Bud Buddy</string>
+	<string name="app_name">Budzy</string>
 	<string name="got_it">Понятно</string>
 	<string name="save_rule">Сохранить правило</string>
 	<string name="equalizer">Эквалайзер</string>
@@ -20,7 +20,6 @@
 	<string name="unknown_artist">Неизвестный исполнитель</string>
 	<string name="add">Добавить</string>
 	<string name="global_defaults">Глобальные значения по умолчанию</string>
-	<string name="bud_buddy">Bud Buddy</string>
 	<string name="you_re_all_set">Всё готово</string>
 	<string name="settings">Настройки</string>
 	<string name="back">Назад</string>

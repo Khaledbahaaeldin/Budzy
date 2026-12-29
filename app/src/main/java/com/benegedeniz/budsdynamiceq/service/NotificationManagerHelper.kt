@@ -20,7 +20,8 @@ import com.benegedeniz.budsdynamiceq.ui.widget.batteryText
 import com.benegedeniz.budsdynamiceq.ui.widget.wavePicture
 import com.benegedeniz.budsdynamiceq.util.LanguageUtils
 
-const val ACTION_SET_MODE = "com.benegedeniz.budsdynamiceq.SET_NC"
+const val ACTION_AUTO_CONNECT = "io.github.khaledbahaaeldin.budzy.AUTO_CONNECT"
+const val ACTION_SET_MODE = "io.github.khaledbahaaeldin.budzy.SET_MODE"
 const val EXTRA_MODE = "mode"
 
 private const val CHANNEL = "buds_service_channel"
