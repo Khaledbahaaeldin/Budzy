@@ -144,6 +144,11 @@ class RulesViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    /** Puts a deleted rule back where it was. */
+    fun restoreRule(rule: EqRule) {
+        viewModelScope.launch { repository.addRule(rule) }
+    }
+
     fun updateRule(rule: EqRule) {
         viewModelScope.launch {
             repository.updateRule(rule)

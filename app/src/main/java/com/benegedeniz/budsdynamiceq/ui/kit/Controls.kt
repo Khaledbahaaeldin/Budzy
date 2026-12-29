@@ -204,6 +204,12 @@ fun Rows(modifier: Modifier = Modifier, build: RowsScope.() -> Unit) {
     }
 }
 
+/** One row of a long lazy list, with the corners of its place in it. */
+@Composable
+fun PlacedRow(index: Int, last: Int, build: RowsScope.() -> Unit) {
+    RowsScope().apply(build).rows.forEach { it(groupShape(index, last)) }
+}
+
 private fun Modifier.springPress(enabled: Boolean, onClick: () -> Unit) = this.then(Modifier.springClickable(0.dp, 0.dp, .985f, enabled, onClick = onClick))
 
 @Composable

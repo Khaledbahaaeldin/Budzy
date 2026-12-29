@@ -54,7 +54,7 @@ class HomeRenderModelsTest {
             rule.mainClock.advanceTimeBy(1000)
             // The first Buds have nothing to list there while ambient sound is on, so its heading goes too.
             rule.onAllNodesWithText("More Settings").assertCountEquals(if (model == BudsModel.BUDS) 0 else 1)
-            rule.onAllNodesWithText("Sound Balance").assertCountEquals(if (model == BudsModel.BUDS) 0 else 1)
+            rule.onAllNodesWithText("Sound balance").assertCountEquals(if (model == BudsModel.BUDS) 0 else 1)
             stage.shoot("model-${model.name.lowercase()}-settings")
         }
     }

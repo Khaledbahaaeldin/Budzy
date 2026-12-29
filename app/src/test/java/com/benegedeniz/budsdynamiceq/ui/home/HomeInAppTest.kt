@@ -6,6 +6,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.benegedeniz.budsdynamiceq.ui.main.MainScreen
@@ -40,7 +43,7 @@ class HomeInAppTest {
         open(dark = false)
         rule.onNodeWithText("Connect").assertIsDisplayed()
         stage.shoot("app-home")
-        rule.onNodeWithText("Rules", useUnmergedTree = true).performClick()
+        rule.onNode(hasText("Rules") and hasAnyAncestor(hasTestTag("nav_bar")), useUnmergedTree = true).performClick()
         rule.mainClock.advanceTimeBy(1500)
         rule.onNodeWithContentDescription("Add").assertIsDisplayed()
         stage.shoot("app-rules")

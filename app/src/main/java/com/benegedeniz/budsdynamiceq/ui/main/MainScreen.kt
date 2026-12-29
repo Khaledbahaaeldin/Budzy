@@ -27,8 +27,7 @@ import com.benegedeniz.budsdynamiceq.ui.headshake.HeadShakeViewModel
 import com.benegedeniz.budsdynamiceq.ui.rules.RulesScreen
 import com.benegedeniz.budsdynamiceq.ui.rules.RulesViewModel
 import com.benegedeniz.budsdynamiceq.ui.buds.BudsViewModel
-import com.benegedeniz.budsdynamiceq.ui.kit.LocalNotices
-import com.benegedeniz.budsdynamiceq.ui.kit.Notices
+import com.benegedeniz.budsdynamiceq.ui.kit.NoticeHost
 import com.benegedeniz.budsdynamiceq.ui.search.SearchOverlay
 import com.benegedeniz.budsdynamiceq.ui.search.SearchPlaces
 import com.benegedeniz.budsdynamiceq.ui.search.searchItems
@@ -132,10 +131,7 @@ fun MainScreen(startByConnecting: Boolean = false) {
         }
     }
 
-    val snackbars = remember { SnackbarHostState() }
-    val notices = remember { Notices(snackbars, coroutineScope) }
-
-    CompositionLocalProvider(LocalNotices provides notices) {
+    NoticeHost(if (activeSubScreen == SubScreen.NONE) 96.dp else 16.dp) {
     Box(modifier = Modifier.fillMaxSize()) {
         Box(modifier = Modifier.fillMaxSize()) {
             HorizontalPager(
@@ -251,6 +247,8 @@ fun MainScreen(startByConnecting: Boolean = false) {
                         )
                         SubScreen.WEAR_STATE -> WearStateScreen(
                             viewModel = wearStateViewModel,
+                            model = effectiveModel,
+                            finish = budsUiState.finish,
                             onBack = { activeSubScreen = SubScreen.NONE },
                             modifier = Modifier.fillMaxSize()
                         )
@@ -323,12 +321,6 @@ fun MainScreen(startByConnecting: Boolean = false) {
             },
             onClose = { isAppSearchVisible = false },
         )
-
-        SnackbarHost(
-            snackbars,
-            Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.navigationBars).imePadding()
-                .padding(bottom = if (activeSubScreen == SubScreen.NONE) 96.dp else 16.dp),
-        ) { Snackbar(it, shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp)) }
 
         // ── Dialogs ────────────────────────────────────────────────────────
         if (showGesturesDisabledDialog) {

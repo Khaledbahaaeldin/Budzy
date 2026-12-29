@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
@@ -44,6 +45,8 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetState
+import androidx.compose.material3.Snackbar
+import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
@@ -112,6 +115,20 @@ class Notices(val host: SnackbarHostState, private val scope: CoroutineScope) {
 }
 
 val LocalNotices = compositionLocalOf<Notices?> { null }
+
+/** Gives everything inside a place to show [Notices], [lift] above the bottom of the screen. */
+@Composable
+fun NoticeHost(lift: Dp, content: @Composable () -> Unit) {
+    val host = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val notices = remember { Notices(host, scope) }
+    CompositionLocalProvider(LocalNotices provides notices) {
+        Box(Modifier.fillMaxSize()) {
+            content()
+            SnackbarHost(host, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().imePadding().padding(bottom = lift)) { Snackbar(it, shape = RoundedCornerShape(20.dp)) }
+        }
+    }
+}
 
 @Composable
 fun BarButton(icon: ImageVector, label: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, tint: Color = LocalContentColor.current) {
@@ -374,6 +391,6 @@ fun FullScreen(onClose: () -> Unit, content: @Composable () -> Unit) {
                 alpha = (arrival.value * 1.6f).coerceIn(0f, 1f)
                 translationY = (1f - arrival.value) * 48.dp.toPx()
             },
-        ) { content() }
+        ) { NoticeHost(96.dp, content) }
     }
 }
