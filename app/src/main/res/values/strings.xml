@@ -561,6 +561,9 @@
     <string name="upd_later">Later</string>
     <string name="upd_get">Get it on GitHub</string>
     <string name="upd_no_notes">The release page lists what changed.</string>
+    <string name="upd_channel">Updates</string>
+    <string name="upd_tell">Tell me about updates</string>
+    <string name="upd_tell_text">Budzy asks GitHub once a day and shows one silent notification per version</string>
     <string name="ign_text">Rules do nothing while these apps are playing.</string>
     <string name="ign_search">Search players</string>
     <string name="ign_nothing">No player with that name.</string>

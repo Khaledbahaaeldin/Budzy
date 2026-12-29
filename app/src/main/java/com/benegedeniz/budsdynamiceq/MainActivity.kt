@@ -28,9 +28,18 @@ import com.benegedeniz.budsdynamiceq.util.PermissionManager
 import com.benegedeniz.budsdynamiceq.util.UpdateChecker
 import kotlinx.coroutines.launch
 
+/** Opens the settings with what is new. */
+const val ACTION_SHOW_UPDATE = "io.github.khaledbahaaeldin.budzy.SHOW_UPDATE"
+
 val LocalGlobalNavBarBottom = compositionLocalOf { 0.dp }
 
 class MainActivity : ComponentActivity() {
+    private var showUpdate by mutableStateOf(false)
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (intent.action == ACTION_SHOW_UPDATE) showUpdate = true
+    }
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(com.benegedeniz.budsdynamiceq.util.LanguageUtils.setLocale(newBase))
@@ -44,6 +53,10 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         CrashLog.install(this)
+        // Not when Android brings the app back later with the same intent.
+        val isOld = savedInstanceState != null || intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+        if (intent.action == ACTION_SHOW_UPDATE && !isOld) showUpdate = true
+        UpdateChecker.keepWatch(this)
         enableEdgeToEdge()
         
         // Start Foreground Service only if we have a saved device
@@ -123,7 +136,7 @@ class MainActivity : ComponentActivity() {
                         color = MaterialTheme.colorScheme.background
                     ) {
                         when {
-                            permissionsGranted && isSetUp -> MainScreen(startByConnecting)
+                            permissionsGranted && isSetUp -> MainScreen(startByConnecting, showUpdate) { showUpdate = false }
                             !isSetUp && !hasSeenWelcome -> IntroScreen {
                                 prefs.edit().putBoolean("has_seen_welcome", true).apply()
                                 hasSeenWelcome = true

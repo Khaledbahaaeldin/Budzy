@@ -56,6 +56,7 @@ data class SettingsView(
     val startsOnConnect: Boolean = true,
     val tile: Int = 0,
     val icon: LauncherIcon = LauncherIcon.EARBUDS,
+    val tellsUpdates: Boolean = true,
 )
 
 private fun read(context: Context) = context.getSharedPreferences("BudsPrefs", Context.MODE_PRIVATE).run {
@@ -63,13 +64,15 @@ private fun read(context: Context) = context.getSharedPreferences("BudsPrefs", C
         getInt("theme_preference", 0), getString("AppLanguage", "system") ?: "system", getBoolean("enable_haptics", true), getBoolean("rule_toast_enabled", true),
         getStringSet("ignored_media_players", null).orEmpty().toSet(), getBoolean("enable_itunes_genre_fetching", true),
         getBoolean("start_on_boot", false), getBoolean("auto_connect", true), getInt("qs_tile_behavior", 0), LauncherIcon.saved(context),
+        getBoolean("update_notices", true),
     )
 }
 
 private fun write(context: Context, view: SettingsView) = context.getSharedPreferences("BudsPrefs", Context.MODE_PRIVATE).edit()
     .putInt("theme_preference", view.theme).putString("AppLanguage", view.language).putBoolean("enable_haptics", view.vibrates).putBoolean("rule_toast_enabled", view.tellsRules)
     .putStringSet("ignored_media_players", view.ignored).putBoolean("enable_itunes_genre_fetching", view.looksUpGenres)
-    .putBoolean("start_on_boot", view.startsOnBoot).putBoolean("auto_connect", view.startsOnConnect).putInt("qs_tile_behavior", view.tile).putString("launcher_icon", view.icon.name).apply()
+    .putBoolean("start_on_boot", view.startsOnBoot).putBoolean("auto_connect", view.startsOnConnect).putInt("qs_tile_behavior", view.tile).putString("launcher_icon", view.icon.name)
+    .putBoolean("update_notices", view.tellsUpdates).apply()
 
 /** Everything the settings draw. */
 data class SettingsUi(
@@ -135,8 +138,10 @@ fun SettingsScreen(
     val iconLater = stringResource(R.string.icon_later)
     val failed = stringResource(R.string.set_no_check)
     val change = { new: SettingsView ->
+        val isNewWatch = new.tellsUpdates != view.tellsUpdates
         view = new
         write(context, new)
+        if (isNewWatch) UpdateChecker.keepWatch(context)
     }
 
     // Answers only a check the user asked for; the one at start stays silent.

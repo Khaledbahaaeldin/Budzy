@@ -1,5 +1,6 @@
 package com.benegedeniz.budsdynamiceq.util
 
+import android.content.Context
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -22,6 +23,9 @@ object UpdateChecker {
 
     private val _isUpdateAvailable = MutableStateFlow(false)
     val isUpdateAvailable: StateFlow<Boolean> = _isUpdateAvailable.asStateFlow()
+
+    /** The store tells about updates. */
+    fun keepWatch(context: Context) = Unit
 
     fun checkForUpdates(currentVersion: String, scope: CoroutineScope) {
         // No-op for Play Store flavor. It's always up to date from the app's perspective.

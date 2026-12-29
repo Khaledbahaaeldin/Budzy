@@ -561,6 +561,9 @@
     <string name="upd_later">Позже</string>
     <string name="upd_get">Скачать с GitHub</string>
     <string name="upd_no_notes">Список изменений на странице выпуска.</string>
+    <string name="upd_channel">Обновления</string>
+    <string name="upd_tell">Сообщать об обновлениях</string>
+    <string name="upd_tell_text">Budzy раз в день спрашивает GitHub и показывает одно беззвучное уведомление о каждой версии</string>
     <string name="ign_text">Правила не действуют, пока играют эти приложения.</string>
     <string name="ign_search">Поиск плееров</string>
     <string name="ign_nothing">Нет плеера с таким именем.</string>

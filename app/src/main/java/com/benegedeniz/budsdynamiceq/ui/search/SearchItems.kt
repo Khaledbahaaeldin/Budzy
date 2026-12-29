@@ -11,6 +11,7 @@ import com.benegedeniz.budsdynamiceq.ui.home.bothWorn
 import com.benegedeniz.budsdynamiceq.ui.rules.RulesViewModel
 import com.benegedeniz.budsdynamiceq.ui.settings.SettingsPage
 import com.benegedeniz.budsdynamiceq.ui.settings.SettingsSheet
+import com.benegedeniz.budsdynamiceq.util.UpdateChecker
 
 /** Where search can take you. */
 class SearchPlaces(
@@ -91,6 +92,7 @@ fun searchItems(budsViewModel: BudsViewModel, rulesViewModel: RulesViewModel, ge
     open(R.string.set_theme, settings, words(R.string.theme_light, R.string.theme_dark)) { go.settings(SettingsPage.LOOK, null) }
     open(R.string.language, settings, "Language Dil Язык") { go.settings(SettingsPage.LOOK, SettingsSheet.LANGUAGE) }
     open(R.string.start_on_boot, settings) { go.settings(SettingsPage.PHONE, null) }
+    if (UpdateChecker.CAN_CHECK) open(R.string.upd_tell, settings, words(R.string.check_for_updates)) { go.settings(SettingsPage.ABOUT, null) }
     open(R.string.search_tile, settings) { go.settings(SettingsPage.PHONE, null) }
 
     rules.rules.forEach { rule ->

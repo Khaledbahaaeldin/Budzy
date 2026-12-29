@@ -561,6 +561,9 @@
     <string name="upd_later">Sonra</string>
     <string name="upd_get">GitHub\'dan al</string>
     <string name="upd_no_notes">Değişiklikler sürüm sayfasında.</string>
+    <string name="upd_channel">Güncellemeler</string>
+    <string name="upd_tell">Güncellemeleri bana bildir</string>
+    <string name="upd_tell_text">Budzy günde bir kez GitHub\'a sorar ve her sürüm için bir kez sessiz bildirim gösterir</string>
     <string name="ign_text">Bu uygulamalar çalarken kurallar uygulanmaz.</string>
     <string name="ign_search">Oynatıcı ara</string>
     <string name="ign_nothing">Bu adda oynatıcı yok.</string>
