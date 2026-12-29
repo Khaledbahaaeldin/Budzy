@@ -2,148 +2,65 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:padding="12dp">
+    android:orientation="vertical">
 
-    <!-- Title and Subtitle -->
-    <TextView
-        android:id="@+id/notification_title"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="BudsService"
-        android:textColor="@color/notification_primary_text"
-        android:textSize="16sp"
-        android:textStyle="bold" />
-
-    <TextView
-        android:id="@+id/notification_rule_state"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:textColor="@color/notification_primary_text"
-        android:text="Settings: None"
-        android:textSize="14sp" />
-
-    <!-- Hardware Real-time State -->
-    <TextView
-        android:id="@+id/notification_hardware_state"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:text="Active NC: Transparent"
-        android:textColor="@color/notification_primary_text"
-        android:textStyle="italic"
-        android:textSize="14sp" />
-
-    <!-- Earbuds Status Container -->
     <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:id="@+id/note_picture"
+            android:layout_width="58dp"
+            android:layout_height="40dp"
+            android:layout_marginEnd="10dp"
+            android:importantForAccessibility="no"
+            android:scaleType="fitCenter" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/note_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:fontFamily="sans-serif-medium"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="@color/note_text"
+                android:textSize="16sp" />
+
+            <TextView
+                android:id="@+id/note_text"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:ellipsize="end"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="@color/note_soft"
+                android:textSize="13sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/note_batteries"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:baselineAligned="false"
-        android:orientation="horizontal">
+        android:orientation="horizontal" />
 
-        <!-- Left Bud -->
-        <LinearLayout
-            android:id="@+id/notification_l_container"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="4dp"
-            android:layout_weight="1"
-            android:background="@drawable/shape_notification_pill"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:padding="8dp">
-
-            <ImageView
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:src="@drawable/ic_headset"
-                android:importantForAccessibility="no" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                android:text="L"
-                android:textColor="@color/notification_primary_text"
-                android:textSize="16sp"
-                android:textStyle="bold" />
-
-            <FrameLayout android:layout_width="0dp" android:layout_height="0dp" android:layout_weight="1" />
-
-            <ImageView
-                android:layout_width="16dp"
-                android:layout_height="16dp"
-                android:src="@drawable/ic_battery"
-                android:layout_marginEnd="4dp"
-                android:importantForAccessibility="no" />
-
-            <TextView
-                android:id="@+id/notification_l_status"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="100%"
-                android:textColor="@color/notification_primary_text"
-                android:textSize="14sp" />
-        </LinearLayout>
-
-        <!-- Right Bud -->
-        <LinearLayout
-            android:id="@+id/notification_r_container"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
-            android:layout_weight="1"
-            android:background="@drawable/shape_notification_pill"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:padding="8dp">
-
-            <ImageView
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:src="@drawable/ic_headset"
-                android:importantForAccessibility="no" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                android:text="R"
-                android:textColor="@color/notification_primary_text"
-                android:textSize="16sp"
-                android:textStyle="bold" />
-
-            <FrameLayout android:layout_width="0dp" android:layout_height="0dp" android:layout_weight="1" />
-
-            <ImageView
-                android:layout_width="16dp"
-                android:layout_height="16dp"
-                android:src="@drawable/ic_battery"
-                android:layout_marginEnd="4dp"
-                android:importantForAccessibility="no" />
-
-            <TextView
-                android:id="@+id/notification_r_status"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="100%"
-                android:textColor="@color/notification_primary_text"
-                android:textSize="14sp" />
-        </LinearLayout>
-
-    </LinearLayout>
-
-    <!-- Action Button -->
-    <Button
-        android:id="@+id/notification_toggle_button"
+    <LinearLayout
+        android:id="@+id/note_modes"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:text="Toggle ANC / Ambient"
-        android:background="@android:color/transparent"
-        android:textColor="@color/notification_primary_text"
-        android:textStyle="bold" />
-
+        android:layout_height="48dp"
+        android:layout_marginTop="10dp"
+        android:baselineAligned="false"
+        android:orientation="horizontal" />
 </LinearLayout>

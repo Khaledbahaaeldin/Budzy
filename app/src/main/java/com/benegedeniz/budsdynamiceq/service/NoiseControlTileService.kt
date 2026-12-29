@@ -1,6 +1,7 @@
 package com.benegedeniz.budsdynamiceq.service
 
 import android.os.Build
+import android.graphics.drawable.Icon
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import androidx.annotation.RequiresApi
@@ -9,6 +10,8 @@ import com.benegedeniz.budsdynamiceq.bluetooth.BudsController
 import com.benegedeniz.budsdynamiceq.data.model.NoiseControlMode
 import com.benegedeniz.budsdynamiceq.data.repository.SettingsRepository
 import com.benegedeniz.budsdynamiceq.di.ServiceLocator
+import com.benegedeniz.budsdynamiceq.ui.widget.modeDrawable
+import com.benegedeniz.budsdynamiceq.util.LanguageUtils
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -52,29 +55,12 @@ class NoiseControlTileService : TileService() {
 
     private fun updateTileState(connected: Boolean, activeMode: NoiseControlMode?) {
         val tile = qsTile ?: return
-
-        if (!connected) {
-            tile.state = Tile.STATE_UNAVAILABLE
-            tile.label = getString(R.string.qs_tile_label)
-            tile.updateTile()
-            return
-        }
-
-        // Active state if ANC or Transparency is on
-        tile.state = if (activeMode == NoiseControlMode.NOISE_CANCELLATION || activeMode == NoiseControlMode.TRANSPARENT) {
-            Tile.STATE_ACTIVE
-        } else {
-            Tile.STATE_INACTIVE
-        }
-
-        tile.label = when (activeMode) {
-            NoiseControlMode.NOISE_CANCELLATION -> getString(R.string.nc_anc)
-            NoiseControlMode.TRANSPARENT -> getString(R.string.nc_transparent)
-            NoiseControlMode.OFF -> getString(R.string.nc_off)
-            NoiseControlMode.ADAPTIVE -> getString(R.string.nc_adaptive)
-            else -> getString(R.string.qs_tile_label)
-        }
-
+        val words = LanguageUtils.setLocale(this)
+        val mode = activeMode ?: NoiseControlMode.OFF
+        tile.label = words.getString(R.string.qs_tile_label)
+        tile.subtitle = words.getString(if (connected) mode.displayNameRes else R.string.out_disconnected)
+        tile.icon = Icon.createWithResource(this, modeDrawable(if (connected) mode else NoiseControlMode.OFF))
+        tile.state = if (!connected) Tile.STATE_UNAVAILABLE else if (mode == NoiseControlMode.OFF) Tile.STATE_INACTIVE else Tile.STATE_ACTIVE
         tile.updateTile()
     }
 

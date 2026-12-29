@@ -22,7 +22,7 @@ import androidx.compose.ui.platform.LocalContext
 val LocalReduceMotion = staticCompositionLocalOf { false }
 
 // "Lagoon": the fallback palette for devices without wallpaper colours (before Android 12).
-private val LagoonLight = lightColorScheme(
+internal val LagoonLight = lightColorScheme(
     primary = Color(0xFF006972), onPrimary = Color(0xFFFFFFFF),
     primaryContainer = Color(0xFF8FF2FF), onPrimaryContainer = Color(0xFF004F56),
     secondary = Color(0xFF3D6473), onSecondary = Color(0xFFFFFFFF),
@@ -39,7 +39,7 @@ private val LagoonLight = lightColorScheme(
     errorContainer = Color(0xFFFFDAD6), onErrorContainer = Color(0xFF93000A),
 )
 
-private val LagoonDark = darkColorScheme(
+internal val LagoonDark = darkColorScheme(
     primary = Color(0xFF7CD3DF), onPrimary = Color(0xFF00363C),
     primaryContainer = Color(0xFF004F56), onPrimaryContainer = Color(0xFF8FF2FF),
     secondary = Color(0xFFA5CCDE), onSecondary = Color(0xFF073543),

@@ -64,7 +64,7 @@
         <service
             android:name=".service.NoiseControlTileService"
             android:label="@string/qs_tile_label"
-            android:icon="@drawable/ic_noise_cancellation"
+            android:icon="@drawable/ic_mode_anc"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
             android:exported="true">
             <intent-filter>
@@ -74,7 +74,7 @@
             
         <receiver
             android:name=".ui.widget.NoiseControlWidgetReceiver"
-            android:label="Noise Control"
+            android:label="@string/qs_tile_label"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -82,6 +82,18 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/noise_control_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".ui.widget.BatteryWidgetReceiver"
+            android:label="@string/out_battery_title"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/battery_widget_info" />
         </receiver>
 
         <receiver

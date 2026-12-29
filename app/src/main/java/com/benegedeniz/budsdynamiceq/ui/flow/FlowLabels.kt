@@ -1,5 +1,6 @@
 package com.benegedeniz.budsdynamiceq.ui.flow
 
+import android.content.Context
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeDown
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
@@ -24,7 +25,7 @@ import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalContext
 import com.benegedeniz.budsdynamiceq.R
 import com.benegedeniz.budsdynamiceq.bluetooth.BudsModel
 import com.benegedeniz.budsdynamiceq.data.model.FlowAction
@@ -80,13 +81,15 @@ fun GestureAction.toStep(): FlowAction = when (this) {
 
 /** A step in a few words, for the chips on cards. */
 @Composable
-fun FlowAction.shortText(model: BudsModel): String = when (this) {
-    is FlowAction.SystemAction -> stringResource(action.label(model))
-    is FlowAction.DelayAction -> stringResource(R.string.action_delay_ms, ms)
-    is FlowAction.AppAction -> if (packageName.isEmpty()) stringResource(R.string.action_launch_app) else stringResource(R.string.action_open_app, appName)
-    is FlowAction.VolumeAction -> stringResource(R.string.action_set_volume_pct, percentage)
-    is FlowAction.ModifyVolumeAction -> stringResource(if (increase) R.string.action_increase_volume_pct else R.string.action_decrease_volume_pct, percentage)
-    is FlowAction.TtsAction -> if (text.isBlank()) stringResource(R.string.action_speak_text) else stringResource(R.string.action_say_text, text)
+fun FlowAction.shortText(model: BudsModel): String = shortText(LocalContext.current, model)
+
+fun FlowAction.shortText(context: Context, model: BudsModel): String = when (this) {
+    is FlowAction.SystemAction -> context.getString(action.label(model))
+    is FlowAction.DelayAction -> context.getString(R.string.action_delay_ms, ms)
+    is FlowAction.AppAction -> if (packageName.isEmpty()) context.getString(R.string.action_launch_app) else context.getString(R.string.action_open_app, appName)
+    is FlowAction.VolumeAction -> context.getString(R.string.action_set_volume_pct, percentage)
+    is FlowAction.ModifyVolumeAction -> context.getString(if (increase) R.string.action_increase_volume_pct else R.string.action_decrease_volume_pct, percentage)
+    is FlowAction.TtsAction -> if (text.isBlank()) context.getString(R.string.action_speak_text) else context.getString(R.string.action_say_text, text)
 }
 
 @Composable

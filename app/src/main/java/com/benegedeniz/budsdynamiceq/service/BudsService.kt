@@ -12,7 +12,9 @@ import androidx.core.content.ContextCompat
 import com.benegedeniz.budsdynamiceq.R
 import com.benegedeniz.budsdynamiceq.data.model.EqPreset
 import com.benegedeniz.budsdynamiceq.data.model.NoiseControlMode
+import com.benegedeniz.budsdynamiceq.data.model.FlowAction
 import com.benegedeniz.budsdynamiceq.di.ServiceLocator
+import com.benegedeniz.budsdynamiceq.ui.flow.shortText
 import com.benegedeniz.budsdynamiceq.gesture.GestureActionExecutor
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -34,70 +36,34 @@ class BudsService : Service() {
     }
 
     private val scope = CoroutineScope(Dispatchers.IO + kotlinx.coroutines.SupervisorJob())
-    private val transientNotificationFlow = MutableStateFlow<Pair<String, String>?>(null)
     
     private lateinit var notificationManagerHelper: NotificationManagerHelper
     private var notificationCoordinator: NotificationCoordinator? = null
 
 
 
-    private val toggleReceiver = object : BroadcastReceiver() {
+    private val modeReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
-            Log.d(TAG, "toggleReceiver onReceive action=\${intent?.action}")
-            if (intent?.action == "com.benegedeniz.budsdynamiceq.TOGGLE_NC") {
-                val budsController = ServiceLocator.provideBudsController(this@BudsService)
-                val currentNc = budsController.activeNoiseControl.value
-                val pL = budsController.placementL.value
-                val pR = budsController.placementR.value
-                val oneEarbudEnabled = budsController.oneEarbudNoiseControlEnabled.value
-                
-                val wearingOne = (pL == com.benegedeniz.budsdynamiceq.data.model.PlacementState.WEARING && pR != com.benegedeniz.budsdynamiceq.data.model.PlacementState.WEARING) || 
-                                 (pR == com.benegedeniz.budsdynamiceq.data.model.PlacementState.WEARING && pL != com.benegedeniz.budsdynamiceq.data.model.PlacementState.WEARING)
-                                 
-                val effectiveModel = budsController.effectiveModel.value
-                val nextMode = effectiveModel.ambientToggle(currentNc) ?: if (wearingOne && !oneEarbudEnabled) {
-                    if (currentNc == NoiseControlMode.TRANSPARENT) NoiseControlMode.OFF else if (effectiveModel.supportsTransparencyNC) NoiseControlMode.TRANSPARENT else NoiseControlMode.OFF
-                } else {
-                    if (currentNc == NoiseControlMode.NOISE_CANCELLATION) {
-                        if (effectiveModel.supportsTransparencyNC) NoiseControlMode.TRANSPARENT else NoiseControlMode.OFF
-                    } else if (currentNc == NoiseControlMode.TRANSPARENT) {
-                        NoiseControlMode.NOISE_CANCELLATION
-                    } else {
-                        NoiseControlMode.NOISE_CANCELLATION
-                    }
-                }
-                
-                Log.d(TAG, "Toggle nextMode: \$nextMode, wearingOne: \$wearingOne, oneEarbudEnabled: \$oneEarbudEnabled")
-                budsController.sendNoiseControl(nextMode)
-            }
+            val mode = NoiseControlMode.entries.find { it.name == intent?.getStringExtra(EXTRA_MODE) } ?: return
+            ServiceLocator.provideBudsController(this@BudsService).sendNoiseControl(mode)
         }
     }
 
     override fun onCreate() {
         super.onCreate()
         
-        val filter = IntentFilter("com.benegedeniz.budsdynamiceq.TOGGLE_NC")
+        val filter = IntentFilter(ACTION_SET_MODE)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            registerReceiver(toggleReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
+            registerReceiver(modeReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
         } else {
             @Suppress("UnspecifiedRegisterReceiverFlag")
-            registerReceiver(toggleReceiver, filter)
+            registerReceiver(modeReceiver, filter)
         }
 
         notificationManagerHelper = NotificationManagerHelper(this)
         notificationManagerHelper.createNotificationChannel()
-        startForeground(1, notificationManagerHelper.buildNotification(
-            titleText = getString(R.string.connecting_97), 
-            ruleNcText = getString(R.string.waiting_for_connection), 
-            hardwareNcText = "", 
-            lBatteryText = "", 
-            rBatteryText = "", 
-            isLWorn = false,
-            isRWorn = false,
-            isConnected = false,
-            toggleButtonText = ""
-        ))
-        
+        startForeground(STATUS_NOTE, notificationManagerHelper.connecting())
+
         val budsController = ServiceLocator.provideBudsController(this)
         val rulesRepository = ServiceLocator.provideRulesRepository(this)
         val mediaObserver = ServiceLocator.provideMediaObserver(this)
@@ -191,8 +157,7 @@ class BudsService : Service() {
             context = this,
             scope = scope,
             budsController = budsController,
-            transientNotificationFlow = transientNotificationFlow,
-            notificationManagerHelper = notificationManagerHelper
+            notes = notificationManagerHelper
         )
         notificationCoordinator!!.start()
 
@@ -206,17 +171,16 @@ class BudsService : Service() {
         // Handle gesture detection feedback
         scope.launch {
             gestureDetector.detectedGesture.collect { gesture ->
+                if (gestureDetector.isTrainingMode) return@collect
                 try {
-                    if (gestureDetector.isTrainingMode) return@collect
-                    val localizedContext = com.benegedeniz.budsdynamiceq.util.LanguageUtils.setLocale(this@BudsService)
-                    transientNotificationFlow.value = localizedContext.getString(R.string.service_gesture_detected) to localizedContext.getString(R.string.service_flow_sequence, gesture.name)
+                    val words = com.benegedeniz.budsdynamiceq.util.LanguageUtils.setLocale(this@BudsService)
+                    val steps = gesture.actions.filter { it !is FlowAction.DelayAction }.joinToString(", ") { it.shortText(words, budsController.effectiveModel.value) }
+                    if (steps.isNotEmpty()) notificationManagerHelper.showEvent(gesture.name, words.getString(R.string.out_ran, steps))
                     actionExecutor.execute(gesture.actions, gesture.playChime)
-                    transientNotificationFlow.value = localizedContext.getString(R.string.service_gesture_detected) to localizedContext.getString(R.string.service_flow_complete, gesture.name)
-                    delay(1000)
-                    transientNotificationFlow.value = null
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
                 } catch (e: Exception) {
-                    e.printStackTrace()
-                    transientNotificationFlow.value = null
+                    Log.e(TAG, "Failed to run a gesture", e)
                 }
             }
         }
@@ -224,15 +188,9 @@ class BudsService : Service() {
         // Handle noise detection feedback
         scope.launch {
             noiseDetector.noiseDetected.collect { noiseProfile ->
-                try {
-                    if (gestureDetector.isTrainingMode) return@collect
-                    transientNotificationFlow.value = getString(R.string.service_movement_cancelled) to getString(R.string.service_filtering_noise, noiseProfile.name)
-                    delay(1000)
-                    transientNotificationFlow.value = null
-                } catch (e: Exception) {
-                    e.printStackTrace()
-                    transientNotificationFlow.value = null
-                }
+                if (gestureDetector.isTrainingMode) return@collect
+                val words = com.benegedeniz.budsdynamiceq.util.LanguageUtils.setLocale(this@BudsService)
+                notificationManagerHelper.showEvent(words.getString(R.string.out_paused), words.getString(R.string.out_paused_text, noiseProfile.name))
             }
         }
 
@@ -277,7 +235,7 @@ class BudsService : Service() {
     override fun onDestroy() {
         super.onDestroy()
         notificationCoordinator?.stop()
-        try { unregisterReceiver(toggleReceiver) } catch (_: IllegalArgumentException) {}
+        try { unregisterReceiver(modeReceiver) } catch (_: IllegalArgumentException) {}
         scope.cancel()
         
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
@@ -287,8 +245,7 @@ class BudsService : Service() {
             stopForeground(true)
         }
         
-        val manager = getSystemService(android.app.NotificationManager::class.java)
-        manager.cancel(1)
+        notificationManagerHelper.clear()
         
         val mediaObserver = ServiceLocator.provideMediaObserver(this)
         val budsController = ServiceLocator.provideBudsController(this)

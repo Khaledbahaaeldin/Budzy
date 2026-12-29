@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -87,7 +88,7 @@ fun MainScreen(startByConnecting: Boolean = false) {
         }
     }
 
-    var activeSubScreen by remember { mutableStateOf(SubScreen.NONE) }
+    var activeSubScreen by rememberSaveable { mutableStateOf(SubScreen.NONE) }
     // Tracks the last real sub-screen so exit animation has content to slide out
     var lastVisibleSubScreen by remember { mutableStateOf(SubScreen.NONE) }
     

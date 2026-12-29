@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="notification_primary_text">#FFFFFF</color>
+    <color name="note_primary">#7CD3DF</color>
+    <color name="note_on_primary">#00363C</color>
+    <color name="note_quiet">#2A3739</color>
+    <color name="note_text">#D7E5E7</color>
+    <color name="note_soft">#B8CACC</color>
+    <color name="note_track">#394A4C</color>
 </resources>
