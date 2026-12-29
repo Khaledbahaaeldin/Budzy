@@ -68,6 +68,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.benegedeniz.budsdynamiceq.R
+import com.benegedeniz.budsdynamiceq.bluetooth.BudsBrand
 import com.benegedeniz.budsdynamiceq.bluetooth.BudsModel
 import com.benegedeniz.budsdynamiceq.data.model.BudsFinish
 import com.benegedeniz.budsdynamiceq.data.model.NoiseControlMode
@@ -248,8 +249,8 @@ private fun BudsPage(ui: SettingsUi, actions: SettingsActions) {
     val link = stringResource(if (buds.isConnected) R.string.disconnect else R.string.connect)
     val forget = stringResource(R.string.forget_these)
     Rows {
-        if (buds.isConnected) link(model, modelName, Icons.Rounded.DevicesOther, onClick = actions.onModel)
-        else link(link, icon = Icons.Rounded.BluetoothConnected, end = null, onClick = actions.onConnect)
+        if (buds.isConnected && buds.effectiveModel.brand == BudsBrand.SAMSUNG) link(model, modelName, Icons.Rounded.DevicesOther, onClick = actions.onModel)
+        if (!buds.isConnected) link(link, icon = Icons.Rounded.BluetoothConnected, end = null, onClick = actions.onConnect)
         link(other, icon = Icons.Rounded.Earbuds, onClick = actions.onOther)
         if (buds.isConnected) link(link, icon = Icons.Rounded.BluetoothDisabled, end = null, onClick = actions.onDisconnect)
         if (buds.savedDeviceMac != null) link(forget, icon = Icons.Rounded.Delete, end = null, onClick = actions.onForget)

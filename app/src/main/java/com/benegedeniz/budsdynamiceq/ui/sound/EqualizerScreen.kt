@@ -26,6 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -56,6 +57,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.benegedeniz.budsdynamiceq.R
+import com.benegedeniz.budsdynamiceq.bluetooth.BudsBrand
+import com.benegedeniz.budsdynamiceq.bluetooth.BudsModel
 import com.benegedeniz.budsdynamiceq.data.model.CustomEqualizer
 import com.benegedeniz.budsdynamiceq.data.model.EqPreset
 import com.benegedeniz.budsdynamiceq.ui.kit.Choice
@@ -89,6 +92,8 @@ fun EqualizerScreen(viewModel: RulesViewModel, onBack: () -> Unit, modifier: Mod
         onBands = viewModel::setCustomEqBands,
         onBack = onBack,
         modifier = modifier,
+        model = state.effectiveModel,
+        isHearIdOn = state.isHearIdOn,
     )
 }
 
@@ -96,9 +101,11 @@ fun EqualizerScreen(viewModel: RulesViewModel, onBack: () -> Unit, modifier: Mod
 fun EqualizerContent(
     preset: EqPreset, custom: List<List<Int>>, canShape: Boolean, isConnected: Boolean, isByRule: Boolean,
     onPreset: (EqPreset) -> Unit, onBands: (EqPreset, List<Int>) -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier,
+    model: BudsModel = BudsModel.UNKNOWN, isHearIdOn: Boolean = false,
 ) {
+    val isSoundcore = model.brand == BudsBrand.SOUNDCORE
     val slot = CUSTOM.indexOf(preset)
-    val saved = if (slot >= 0) CustomEqualizer.clamp(custom[slot]) else CustomEqualizer.previewBands(preset, CustomEqualizer.FLAT)
+    val saved = if (slot >= 0) CustomEqualizer.clamp(custom[slot]) else CustomEqualizer.previewBands(preset, CustomEqualizer.FLAT, model)
     val editable = slot >= 0 && canShape && isConnected
     // What the finger has drawn but the earbuds have not stored yet.
     var draft by remember(preset) { mutableStateOf<List<Int>?>(null) }
@@ -108,7 +115,11 @@ fun EqualizerContent(
         delay(250)
         onBands(preset, drawn)
     }
-    val presets = CustomEqualizer.WEARABLE_PRESETS + if (canShape) CUSTOM else emptyList()
+    val presets = remember(model, canShape) {
+        if (isSoundcore) EqPreset.entries.filter { it.isFor(model) && it != EqPreset.DEFAULT && it != EqPreset.IGNORE }
+        else CustomEqualizer.WEARABLE_PRESETS + if (canShape) CUSTOM else emptyList()
+    }
+    val labels = CustomEqualizer.labels(model)
     val scheme = MaterialTheme.colorScheme
 
     Page(stringResource(R.string.equalizer), modifier, onBack = onBack) {
@@ -117,10 +128,16 @@ fun EqualizerContent(
                 .alpha(if (isConnected) 1f else .5f),
         ) {
             Text(stringResource(preset.displayNameRes), style = display(38), color = scheme.onTertiaryContainer, modifier = Modifier.padding(horizontal = 24.dp))
-            Curve(bands, editable, scheme.onTertiaryContainer, scheme.tertiaryContainer) { band, gain ->
-                draft = bands.toMutableList().also { it[band] = gain }
+            key(labels) {
+                Curve(bands, labels, editable, scheme.onTertiaryContainer, scheme.tertiaryContainer) { band, gain ->
+                    draft = bands.toMutableList().also { it[band] = gain }
+                }
             }
         }
+        if (isHearIdOn) Text(
+            stringResource(R.string.eq_hear_id), style = SMALL, color = scheme.onSecondaryContainer,
+            modifier = Modifier.padding(top = 12.dp).fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(scheme.secondaryContainer).padding(horizontal = 18.dp, vertical = 14.dp),
+        )
         ChoiceGrid(
             presets.map { Choice(stringResource(it.displayNameRes)) }, presets.indexOf(preset), { onPreset(presets[it]) },
             Modifier.padding(top = 16.dp), enabled = isConnected && !isByRule,
@@ -131,6 +148,7 @@ fun EqualizerContent(
                     isByRule -> R.string.eq_rule_hint
                     editable -> R.string.eq_drag_hint
                     canShape -> R.string.eq_pick_custom_hint
+                    isSoundcore -> R.string.eq_stored_hint
                     else -> R.string.eq_preset_hint
                 }
             ),
@@ -139,14 +157,14 @@ fun EqualizerContent(
     }
 }
 
-/** Nine springs, one per band, so a new preset ripples across the curve from bass to treble. */
+/** One spring per band, so a new preset ripples across the curve from bass to treble. */
 @Composable
-private fun Curve(bands: List<Int>, editable: Boolean, ink: Color, paper: Color, onBand: (Int, Int) -> Unit) {
+private fun Curve(bands: List<Int>, labels: List<String>, editable: Boolean, ink: Color, paper: Color, onBand: (Int, Int) -> Unit) {
     val still = LocalReduceMotion.current
     val haptics = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
     val spec = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
-    val gains = remember { List(CustomEqualizer.BAND_COUNT) { Animatable(bands[it].toFloat()) } }
+    val gains = remember { List(labels.size) { Animatable(bands[it].toFloat()) } }
     var held by remember { mutableIntStateOf(-1) }
     val current by rememberUpdatedState(bands)
     val change by rememberUpdatedState(onBand)
@@ -170,7 +188,7 @@ private fun Curve(bands: List<Int>, editable: Boolean, ink: Color, paper: Color,
             if (!editable) Modifier else Modifier.pointerInput(Unit) {
                 awaitEachGesture {
                     val down = awaitFirstDown()
-                    val band = (down.position.x / size.width * CustomEqualizer.BAND_COUNT).toInt().coerceIn(0, CustomEqualizer.BAND_COUNT - 1)
+                    val band = (down.position.x / size.width * gains.size).toInt().coerceIn(0, gains.lastIndex)
                     fun follow(y: Float) {
                         val exact = ((.5f - y / size.height) / REACH * CustomEqualizer.GAIN_MAX).coerceIn(-10f, 10f)
                         scope.launch { gains[band].snapTo(exact) }
@@ -219,7 +237,7 @@ private fun Curve(bands: List<Int>, editable: Boolean, ink: Color, paper: Color,
         // The canvas cannot be read aloud, so each band is also a slider for screen readers.
         if (editable) Row(Modifier.fillMaxSize()) {
             bands.forEachIndexed { i, gain ->
-                val name = stringResource(R.string.eq_band, CustomEqualizer.BAND_LABELS[i])
+                val name = stringResource(R.string.eq_band, labels[i])
                 Box(
                     Modifier.weight(1f).fillMaxHeight().semantics {
                         contentDescription = name
@@ -232,7 +250,7 @@ private fun Curve(bands: List<Int>, editable: Boolean, ink: Color, paper: Color,
         }
     }
     Row(Modifier.fillMaxWidth().clearAndSetSemantics {}) {
-        CustomEqualizer.BAND_LABELS.forEachIndexed { i, label ->
+        labels.forEachIndexed { i, label ->
             Text(
                 if (i == held) CustomEqualizer.formatGain(bands[i]) else label, Modifier.weight(1f), color = ink, textAlign = TextAlign.Center, maxLines = 1, softWrap = false,
                 style = MaterialTheme.typography.labelMedium.copy(letterSpacing = 0.sp), fontWeight = if (i == held) FontWeight.Black else FontWeight.Medium,

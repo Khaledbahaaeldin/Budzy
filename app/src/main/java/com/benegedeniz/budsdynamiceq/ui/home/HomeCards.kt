@@ -41,6 +41,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -141,21 +142,22 @@ internal fun NowPlaying(
 
 @Composable
 internal fun HomeTiles(ui: HomeUi, actions: HomeActions, modifier: Modifier = Modifier) {
-    val buds = ui.buds
+    val model = ui.buds.effectiveModel
     val scheme = MaterialTheme.colorScheme
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        // Pairs with nothing to put beside the equalizer give it the whole row.
+        if (model.hasEqualizer) Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             EqualizerTile(ui, actions.onEqualizer, Modifier.weight(1.15f).fillMaxHeight())
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                ActionTile(R.string.find_my_earbuds, Icons.Rounded.NotificationsActive, scheme.secondaryContainer, scheme.onSecondaryContainer, actions.onFindEarbuds, Modifier.weight(1f))
-                if (buds.effectiveModel.supportsFitTest) {
+            if (model.supportsFind || model.supportsFitTest) Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (model.supportsFind) ActionTile(R.string.find_my_earbuds, Icons.Rounded.NotificationsActive, scheme.secondaryContainer, scheme.onSecondaryContainer, actions.onFindEarbuds, Modifier.weight(1f))
+                if (model.supportsFitTest) {
                     ActionTile(R.string.earbud_fit_test, Icons.Rounded.Hearing, scheme.surface, scheme.onSurface, actions.onFitTest, Modifier.weight(1f))
                 }
             }
         }
-        Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            ActionTile(R.string.wear_state_actions, Icons.Rounded.AccessibilityNew, scheme.surface, scheme.onSurface, actions.onWearActions, Modifier.weight(1f).fillMaxHeight())
-            if (buds.effectiveModel.supportsBalance) ActionTile(R.string.left_right_sound_balance, Icons.Rounded.Balance, scheme.surface, scheme.onSurface, actions.onBalance, Modifier.weight(1.15f).fillMaxHeight())
+        if (model.reportsWearing || model.supportsBalance) Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (model.reportsWearing) ActionTile(R.string.wear_state_actions, Icons.Rounded.AccessibilityNew, scheme.surface, scheme.onSurface, actions.onWearActions, Modifier.weight(1f).fillMaxHeight())
+            if (model.supportsBalance) ActionTile(R.string.left_right_sound_balance, Icons.Rounded.Balance, scheme.surface, scheme.onSurface, actions.onBalance, Modifier.weight(1.15f).fillMaxHeight())
         }
     }
 }
@@ -207,7 +209,8 @@ private fun EqualizerTile(ui: HomeUi, onClick: () -> Unit, modifier: Modifier) {
             }
         }
         Spacer(Modifier.weight(1f))
-        EqCurve(CustomEqualizer.previewBands(preset, ui.customBands), scheme.onTertiaryContainer, Modifier.fillMaxWidth().height(88.dp))
+        val bands = CustomEqualizer.previewBands(preset, ui.customBands, buds.effectiveModel)
+        key(bands.size) { EqCurve(bands, scheme.onTertiaryContainer, Modifier.fillMaxWidth().height(88.dp)) }
     }
 }
 

@@ -70,11 +70,11 @@ fun searchItems(budsViewModel: BudsViewModel, rulesViewModel: RulesViewModel, ge
     if (model.supportsTransparencyNC) switch(R.string.auto_pause_media, pauseMedia, true, words(R.string.pauses_media_when_ambient_mode_is_trigge)) { rulesViewModel.setPauseMediaOnConversation(it) }
     if (model.supportsAnc) switch(R.string.auto_play_on_anc, playMedia, true, words(R.string.plays_media_when_anc_is_triggered)) { rulesViewModel.setPlayMediaOnAnc(it) }
 
-    open(R.string.equalizer, sound, words(R.string.eq_custom_1, R.string.eq_custom_2, R.string.eq_custom_3, R.string.eq_bass_boost, R.string.eq_treble_boost), go.equalizer)
+    if (model.hasEqualizer) open(R.string.equalizer, sound, words(R.string.eq_custom_1, R.string.eq_custom_2, R.string.eq_custom_3, R.string.eq_bass_boost, R.string.eq_treble_boost), go.equalizer)
     if (model.supportsBalance) open(R.string.left_right_sound_balance, sound, words(R.string.sound_balance_test, R.string.sound_options), go.balance)
     if (model.supportsFitTest) open(R.string.earbud_fit_test, sound, to = go.fitTest)
-    open(R.string.find_my_earbuds, sound, to = go.find)
-    open(R.string.wear_state_actions, home, to = go.wearActions)
+    if (model.supportsFind) open(R.string.find_my_earbuds, sound, to = go.find)
+    if (model.reportsWearing) open(R.string.wear_state_actions, home, to = go.wearActions)
 
     if (hasGestures) {
         open(R.string.head_gestures, gesturesPlace) { go.tab(2) }

@@ -10,6 +10,7 @@ import com.benegedeniz.budsdynamiceq.bluetooth.BudsController
 import com.benegedeniz.budsdynamiceq.data.model.NoiseControlMode
 import com.benegedeniz.budsdynamiceq.data.repository.SettingsRepository
 import com.benegedeniz.budsdynamiceq.di.ServiceLocator
+import com.benegedeniz.budsdynamiceq.ui.home.withoutModesRes
 import com.benegedeniz.budsdynamiceq.ui.widget.modeDrawable
 import com.benegedeniz.budsdynamiceq.util.LanguageUtils
 import kotlinx.coroutines.CoroutineScope
@@ -59,7 +60,7 @@ class NoiseControlTileService : TileService() {
         val words = LanguageUtils.setLocale(this)
         val mode = activeMode?.takeIf { hasModes } ?: NoiseControlMode.OFF
         tile.label = words.getString(R.string.qs_tile_label)
-        tile.subtitle = words.getString(if (!connected) R.string.out_disconnected else if (hasModes) mode.displayNameRes else R.string.home_open_ear)
+        tile.subtitle = words.getString(if (!connected) R.string.out_disconnected else if (hasModes) mode.displayNameRes else budsController.effectiveModel.value.withoutModesRes)
         tile.icon = Icon.createWithResource(this, modeDrawable(if (connected) mode else NoiseControlMode.OFF))
         tile.state = if (!connected || !hasModes) Tile.STATE_UNAVAILABLE else if (mode == NoiseControlMode.OFF) Tile.STATE_INACTIVE else Tile.STATE_ACTIVE
         tile.updateTile()

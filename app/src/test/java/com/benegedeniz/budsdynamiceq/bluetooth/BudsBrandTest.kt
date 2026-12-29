@@ -50,4 +50,11 @@ class BudsBrandTest {
         assertEquals(BudsModel.SOUNDCORE_LIBERTY_5, BudsModel.fromSoundcoreSerial("3957ABCDEFABCDEF"))
         for (serial in listOf("3936abcdefabcdef", "", "3949", "3949ABCDEF ABCDE")) assertEquals(serial, BudsModel.SOUNDCORE_OTHER, BudsModel.fromSoundcoreSerial(serial))
     }
+
+    @Test fun shortNamesLeaveTheBrandOut() {
+        assertEquals("Buds2 Pro", BudsBrand.shorten("Galaxy Buds2 Pro"))
+        assertEquals("P25i", BudsBrand.shorten("soundcore P25i"))
+        assertEquals("Liberty 4 NC", BudsBrand.shorten("Soundcore Liberty 4 NC"))
+        for (whole in listOf("Soundcore earbuds", "soundcore", "soundcore ", "My earbuds")) assertEquals(whole, BudsBrand.shorten(whole))
+    }
 }

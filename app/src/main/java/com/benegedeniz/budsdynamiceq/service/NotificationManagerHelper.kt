@@ -13,6 +13,7 @@ import android.widget.RemoteViews
 import androidx.core.app.NotificationCompat
 import com.benegedeniz.budsdynamiceq.MainActivity
 import com.benegedeniz.budsdynamiceq.R
+import com.benegedeniz.budsdynamiceq.bluetooth.BudsBrand
 import com.benegedeniz.budsdynamiceq.data.model.NoiseControlMode
 import com.benegedeniz.budsdynamiceq.ui.home.Battery
 import com.benegedeniz.budsdynamiceq.ui.home.BatteryRing
@@ -25,6 +26,7 @@ import com.benegedeniz.budsdynamiceq.ui.home.leftBattery
 import com.benegedeniz.budsdynamiceq.ui.home.rightBattery
 import com.benegedeniz.budsdynamiceq.ui.home.shapeFor
 import com.benegedeniz.budsdynamiceq.ui.home.soundLetIn
+import com.benegedeniz.budsdynamiceq.ui.home.withoutModesRes
 import com.benegedeniz.budsdynamiceq.ui.state.BudsUiState
 import com.benegedeniz.budsdynamiceq.ui.widget.batteryText
 import com.benegedeniz.budsdynamiceq.ui.widget.RingPart
@@ -74,7 +76,7 @@ class NotificationManagerHelper(private val context: Context) {
         when {
             buds.leftBattery.isCharging && buds.rightBattery.isCharging -> R.string.charging
             buds.effectiveModel.hasNoiseControl -> buds.currentMode.displayNameRes
-            else -> R.string.home_open_ear
+            else -> buds.effectiveModel.withoutModesRes
         },
     )
 
@@ -105,7 +107,7 @@ class NotificationManagerHelper(private val context: Context) {
     /** The home page in small. */
     fun expanded(words: Context, buds: BudsUiState, rule: String?, art: EarbudArt?) = RemoteViews(context.packageName, R.layout.notification_expanded).apply {
         hero(buds, art, 107, 104, 5.5f)
-        setTextViewText(R.id.note_title, words.getString(buds.effectiveModel.displayNameRes).removePrefix("Galaxy "))
+        setTextViewText(R.id.note_title, BudsBrand.shorten(words.getString(buds.effectiveModel.displayNameRes)))
         setTextViewText(R.id.note_mode_name, state(words, buds))
         removeAllViews(R.id.note_batteries)
         listOf(R.string.home_left to buds.leftBattery, R.string.home_right to buds.rightBattery, R.string.buds_case to buds.caseBattery).forEachIndexed { i, (label, battery) ->

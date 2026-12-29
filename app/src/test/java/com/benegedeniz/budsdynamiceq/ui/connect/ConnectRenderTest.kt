@@ -13,6 +13,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
+import com.benegedeniz.budsdynamiceq.bluetooth.BudsBrand
 import com.benegedeniz.budsdynamiceq.R
 import com.benegedeniz.budsdynamiceq.bluetooth.BudsModel
 import com.benegedeniz.budsdynamiceq.ui.home.wornBuds
@@ -177,5 +178,23 @@ class ConnectRenderTest {
     fun setupSmallTurkishDark() {
         rule.show(dark = true) { SetupContent(bluetooth = true, access = true, {}, {}, {}) }
         rule.shoot("setup-tr-small-dark")
+    }
+
+    @Test fun droppedCardNamesTheSoundcoreApp() {
+        var app by mutableStateOf<String?>(null)
+        val leaving = searching.copy(isConnecting = false, isDropping = true, effectiveModel = BudsModel.SOUNDCORE_P30I)
+        rule.show(millis = 4000) { ConnectingPage(leaving, "soundcore P30i", {}, {}, {}, {}, app, brand = BudsBrand.SOUNDCORE) }
+        rule.shoot("connecting-dropped-soundcore")
+        rule.onNodeWithText("If you have the Soundcore app, close it", substring = true).assertExists()
+        rule.onNodeWithText("Galaxy Wearable", substring = true).assertDoesNotExist()
+        app = "soundcore"
+        rule.pass(600)
+        rule.onNodeWithText("soundcore seems to take your earbuds back", substring = true).assertExists()
+    }
+
+    @Test fun soundcoreMenuHasNoModelPicker() {
+        rule.show { EarbudMenuItems(wornBuds.copy(connectedModel = BudsModel.SOUNDCORE_P30I, effectiveModel = BudsModel.SOUNDCORE_P30I), {}, {}, {}, {}, {}) }
+        rule.onNodeWithText("Change model").assertDoesNotExist()
+        rule.onNodeWithText("Disconnect").assertExists()
     }
 }

@@ -411,6 +411,9 @@ enum class BudsModel(
     /** False for open-ear pairs, which have no noise modes to switch between. */
     val hasNoiseControl: Boolean get() = supportsAnc || supportsTransparencyNC || supportsAdaptiveNC
 
+    /** False for a Soundcore pair nobody has described yet, which could be harmed by a guess. */
+    val hasEqualizer: Boolean get() = this != SOUNDCORE_OTHER
+
     /** The equalizer mode that plays the custom bands. */
     val customEqualizerMode: Byte get() = if (this == BUDS_ON) 6 else 7
 

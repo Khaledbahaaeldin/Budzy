@@ -25,7 +25,6 @@
 	<string name="back">Geri</string>
 	<string name="search">Axtar</string>
 	<string name="clear_search">Axtarışı təmizlə</string>
-	<string name="choose_your_galaxy_buds">Galaxy Buds\'ınızı seçin</string>
 	<string name="connected">Qoşuldu</string>
 	<string name="connecting">Qoşulur</string>
 	<string name="done">Tamamdır</string>
@@ -647,4 +646,9 @@
     <string name="eq_small_speakers">Kiçik dinamik</string>
     <string name="eq_spoken_word">Nitq</string>
     <string name="eq_treble_reducer">Az tiz səs</string>
+    <string name="home_no_modes_detail">Bu modeldə səs-küy rejimləri yoxdur</string>
+    <string name="eq_stored_hint">Qulaqlıqlar bu rejimi başqa cihazlarda da saxlayır.</string>
+    <string name="eq_hear_id">HearID açıqdır. Hazır rejim seçsəniz, sönəcək. Onu Soundcore tətbiqində yenidən yandıra bilərsiniz.</string>
+    <string name="connect_dropped_soundcore">Qulaqlıqlar cavab verdi, sonra ayrıldı. Onları başqa tətbiq və ya cihaz istifadə edə bilər. Soundcore tətbiqi varsa, onu bağlayın və ya söndürün və yenidən cəhd edin.</string>
+    <string name="choose_your_earbuds">Qulaqlığınızı seçin</string>
 </resources>

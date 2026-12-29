@@ -21,7 +21,7 @@
         <intent>
             <action android:name="android.intent.action.MEDIA_BUTTON" />
         </intent>
-        <!-- Samsung's earbud apps, to say which one takes the connection. -->
+        <!-- The earbuds' own apps, to say which one takes the connection. -->
         <package android:name="com.samsung.accessory.fridaymgr" />
         <package android:name="com.samsung.accessory.popcornmgr" />
         <package android:name="com.samsung.accessory.neobeanmgr" />
@@ -32,6 +32,7 @@
         <package android:name="com.samsung.accessory.paranmgr" />
         <package android:name="com.samsung.accessory.jellymgr" />
         <package android:name="com.samsung.android.app.watchmanager" />
+        <package android:name="com.oceanwing.soundcore" />
     </queries>
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />

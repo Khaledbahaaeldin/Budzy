@@ -15,6 +15,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
+import com.benegedeniz.budsdynamiceq.bluetooth.BudsModel
 import com.benegedeniz.budsdynamiceq.data.model.CustomEqualizer
 import com.benegedeniz.budsdynamiceq.data.model.EqPreset
 import com.benegedeniz.budsdynamiceq.data.model.FitTestResult
@@ -186,5 +187,38 @@ class SoundRenderTest {
         rule.onNodeWithContentDescription("Search settings").performTextInput("xq")
         rule.pass(400)
         rule.shoot("search-3")
+    }
+
+    private fun soundcore(hearId: Boolean, dark: Boolean = false) = rule.show(dark = dark) {
+        EqualizerContent(preset, flat, false, true, false, { preset = it }, { _, _ -> }, {}, model = BudsModel.SOUNDCORE_LIBERTY_4_NC, isHearIdOn = hearId)
+    }
+
+    @Test fun hearIdNoteOnlyWhenOn() {
+        preset = EqPreset.ROCK
+        soundcore(hearId = true)
+        rule.shoot("eq-soundcore")
+        rule.onNodeWithText("HearID is on.", substring = true).assertExists()
+    }
+
+    @Test fun soundcoreHasItsOwnPresets() {
+        preset = EqPreset.ROCK
+        soundcore(hearId = false, dark = true)
+        rule.shoot("eq-soundcore-dark")
+        rule.onNodeWithText("HearID", substring = true).assertDoesNotExist()
+        rule.onNodeWithText("Buds3 or newer", substring = true).assertDoesNotExist()
+        rule.onNodeWithText("Dynamic").assertDoesNotExist()
+        rule.onNodeWithText("Your default").assertDoesNotExist()
+        rule.onNodeWithText("Jazz").performClick()
+        assertEquals(EqPreset.JAZZ, preset)
+        assertEquals(8, CustomEqualizer.previewBands(EqPreset.ROCK, CustomEqualizer.FLAT, BudsModel.SOUNDCORE_P20I).size)
+        assertTrue(CustomEqualizer.previewBands(EqPreset.ROCK, CustomEqualizer.FLAT, BudsModel.SOUNDCORE_P20I).any { it != 0 })
+        assertEquals(9, CustomEqualizer.previewBands(EqPreset.BASS_BOOST, CustomEqualizer.FLAT, BudsModel.BUDS_2_PRO).size)
+    }
+
+    @Test @Config(qualifiers = "ru-w360dp-h640dp-xhdpi", fontScale = 1.3f)
+    fun soundcoreSmallRussian() {
+        preset = EqPreset.SMALL_SPEAKERS
+        soundcore(hearId = true)
+        rule.shoot("eq-soundcore-ru")
     }
 }

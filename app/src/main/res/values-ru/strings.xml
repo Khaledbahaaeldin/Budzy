@@ -25,7 +25,6 @@
 	<string name="back">Назад</string>
 	<string name="search">Поиск</string>
 	<string name="clear_search">Очистить поиск</string>
-	<string name="choose_your_galaxy_buds">Выберите Galaxy Buds</string>
 	<string name="connected">Подключено</string>
 	<string name="connecting">Подключение</string>
 	<string name="done">Готово</string>
@@ -647,4 +646,9 @@
     <string name="eq_small_speakers">Малые колонки</string>
     <string name="eq_spoken_word">Речь</string>
     <string name="eq_treble_reducer">Меньше верхов</string>
+    <string name="home_no_modes_detail">У этой модели нет режимов шума</string>
+    <string name="eq_stored_hint">Наушники запоминают эту настройку и для других устройств.</string>
+    <string name="eq_hear_id">HearID включён. Если выбрать пресет, он отключится. Включить его снова можно в приложении Soundcore.</string>
+    <string name="connect_dropped_soundcore">Наушники ответили, но связь прервалась. Возможно, их занимает другое приложение или устройство. Если у вас есть приложение Soundcore, закройте или отключите его и попробуйте ещё раз.</string>
+    <string name="choose_your_earbuds">Выберите свои наушники</string>
 </resources>

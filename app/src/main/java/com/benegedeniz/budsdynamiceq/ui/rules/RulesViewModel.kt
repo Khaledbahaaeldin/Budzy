@@ -1,22 +1,15 @@
 package com.benegedeniz.budsdynamiceq.ui.rules
 
 import android.app.Application
-import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.benegedeniz.budsdynamiceq.bluetooth.BudsController
-import com.benegedeniz.budsdynamiceq.data.RulesRepository
 import com.benegedeniz.budsdynamiceq.data.model.EqPreset
 import com.benegedeniz.budsdynamiceq.data.model.EqRule
 import com.benegedeniz.budsdynamiceq.data.model.NoiseControlMode
-import com.benegedeniz.budsdynamiceq.data.model.PlacementState
 import com.benegedeniz.budsdynamiceq.di.ServiceLocator
-import com.benegedeniz.budsdynamiceq.media.MediaObserver
-import com.benegedeniz.budsdynamiceq.rules.RulesEngine
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import com.benegedeniz.budsdynamiceq.data.model.FitTestResult
 import com.benegedeniz.budsdynamiceq.ui.state.RulesUiState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -51,9 +44,10 @@ class RulesViewModel(application: Application) : AndroidViewModel(application) {
             ServiceLocator.provideMediaObserver(application).recentHistory,
             budsController.manualPreset,
             budsController.manualNoiseControl,
-            budsController.lastMatchedRule
-        ) { hist, mPre, mNc, lMatch ->
-            RulesGroup2(hist, mPre, mNc, lMatch)
+            budsController.lastMatchedRule,
+            budsController.soundcoreStatus
+        ) { hist, mPre, mNc, lMatch, soundcore ->
+            RulesGroup2(hist, mPre, mNc, lMatch, soundcore?.isHearIdOn == true)
         }
     ) { group1, group2 ->
         RulesUiState(
@@ -64,7 +58,8 @@ class RulesViewModel(application: Application) : AndroidViewModel(application) {
             recentHistory = group2.hist,
             manualPreset = group2.mPre,
             manualNoiseControl = group2.mNc,
-            lastMatchedRule = group2.lMatch
+            lastMatchedRule = group2.lMatch,
+            isHearIdOn = group2.hearId
         )
     }.stateIn(
         scope = viewModelScope,
@@ -300,5 +295,6 @@ private data class RulesGroup2(
     val hist: List<com.benegedeniz.budsdynamiceq.media.SongMetadata>,
     val mPre: com.benegedeniz.budsdynamiceq.data.model.EqPreset?,
     val mNc: com.benegedeniz.budsdynamiceq.data.model.NoiseControlMode?,
-    val lMatch: EqRule?
+    val lMatch: EqRule?,
+    val hearId: Boolean
 )

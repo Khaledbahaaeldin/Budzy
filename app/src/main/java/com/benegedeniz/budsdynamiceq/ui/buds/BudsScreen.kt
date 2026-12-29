@@ -28,7 +28,7 @@ import com.benegedeniz.budsdynamiceq.ui.home.shownPreset
 import com.benegedeniz.budsdynamiceq.ui.kit.FullScreen
 import com.benegedeniz.budsdynamiceq.ui.rules.RulesViewModel
 import com.benegedeniz.budsdynamiceq.util.PermissionManager
-import com.benegedeniz.budsdynamiceq.util.SamsungBudsApp
+import com.benegedeniz.budsdynamiceq.util.OfficialApp
 import com.benegedeniz.budsdynamiceq.util.UpdateChecker
 import kotlinx.coroutines.delay
 
@@ -232,7 +232,8 @@ fun BudsScreen(
             showConnecting = false
         }
         // Looked up again when the state changes and on return from its settings.
-        val samsungApp = remember(uiState.isConnecting, isActive) { SamsungBudsApp.find(context) }
+        val brand = uiState.effectiveModel.brand
+        val officialApp = remember(uiState.isConnecting, isActive, brand) { OfficialApp.find(context, brand) }
         FullScreen(onClose = { if (isConnected) showConnecting = false else cancel() }) {
             ConnectingPage(
                 buds = uiState,
@@ -245,8 +246,9 @@ fun BudsScreen(
                 onCancel = cancel,
                 onRetry = ::connectSaved,
                 onDone = { showConnecting = false },
-                samsungApp = samsungApp?.label,
-                onSamsungApp = { samsungApp?.openSettings(context) },
+                officialApp = officialApp?.label,
+                onOfficialApp = { officialApp?.openSettings(context) },
+                brand = brand,
             )
         }
     }

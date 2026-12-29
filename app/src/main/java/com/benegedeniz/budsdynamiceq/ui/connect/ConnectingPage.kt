@@ -52,6 +52,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.benegedeniz.budsdynamiceq.R
+import com.benegedeniz.budsdynamiceq.bluetooth.BudsBrand
 import com.benegedeniz.budsdynamiceq.data.model.BudsFinish
 import com.benegedeniz.budsdynamiceq.ui.home.RadialShape
 import com.benegedeniz.budsdynamiceq.ui.home.drawBud
@@ -76,7 +77,7 @@ private const val GAP = 46f
 
 /** The whole wait for the earbuds, from the first search to their batteries. */
 @Composable
-fun ConnectingPage(buds: BudsUiState, name: String, onOther: () -> Unit, onCancel: () -> Unit, onRetry: () -> Unit, onDone: () -> Unit, samsungApp: String? = null, onSamsungApp: () -> Unit = {}) {
+fun ConnectingPage(buds: BudsUiState, name: String, onOther: () -> Unit, onCancel: () -> Unit, onRetry: () -> Unit, onDone: () -> Unit, officialApp: String? = null, brand: BudsBrand = BudsBrand.SAMSUNG, onOfficialApp: () -> Unit = {}) {
     val isConnected = buds.isConnected
     // The search takes a moment to start, so silence only counts as a failure after a while.
     var gaveUp by remember { mutableStateOf(false) }
@@ -124,15 +125,15 @@ fun ConnectingPage(buds: BudsUiState, name: String, onOther: () -> Unit, onCance
                     Text(
                         when {
                             !gaveUp -> stringResource(if (buds.isDropping) R.string.connecting_again else R.string.connecting_hint)
-                            buds.isDropping && samsungApp != null -> stringResource(R.string.connect_dropped_app, samsungApp)
-                            buds.isDropping -> stringResource(R.string.connect_dropped_text)
-                            samsungApp != null -> stringResource(R.string.connect_failed_text) + " " + stringResource(R.string.connect_failed_app, samsungApp)
+                            buds.isDropping && officialApp != null -> stringResource(R.string.connect_dropped_app, officialApp)
+                            buds.isDropping -> stringResource(if (brand == BudsBrand.SOUNDCORE) R.string.connect_dropped_soundcore else R.string.connect_dropped_text)
+                            officialApp != null -> stringResource(R.string.connect_failed_text) + " " + stringResource(R.string.connect_failed_app, officialApp)
                             else -> stringResource(R.string.connect_failed_text)
                         },
                         style = MaterialTheme.typography.bodyLarge.copy(letterSpacing = 0.sp), color = scheme.onSurfaceVariant, textAlign = TextAlign.Center,
                         modifier = Modifier.padding(top = 8.dp, bottom = 12.dp).widthIn(max = 340.dp),
                     )
-                    if (gaveUp && samsungApp != null) Btn(stringResource(R.string.app_settings), onSamsungApp, kind = ButtonKind.TONAL)
+                    if (gaveUp && officialApp != null) Btn(stringResource(R.string.app_settings), onOfficialApp, kind = ButtonKind.TONAL)
                 }
             }
             Row(Modifier.widthIn(max = 592.dp).fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

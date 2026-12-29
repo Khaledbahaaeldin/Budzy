@@ -78,6 +78,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.benegedeniz.budsdynamiceq.R
+import com.benegedeniz.budsdynamiceq.bluetooth.BudsBrand
 import com.benegedeniz.budsdynamiceq.bluetooth.BudsModel
 import com.benegedeniz.budsdynamiceq.ui.home.RadialShape
 import com.benegedeniz.budsdynamiceq.ui.kit.BarButton
@@ -97,9 +98,8 @@ import com.benegedeniz.budsdynamiceq.ui.state.BudsUiState
 import com.benegedeniz.budsdynamiceq.ui.home.springClickable
 import kotlinx.coroutines.launch
 
-/** "Galaxy Buds2 Pro" is too long for buttons and chips. */
 @Composable
-fun BudsModel.shortName(): String = stringResource(displayNameRes).removePrefix("Galaxy ")
+fun BudsModel.shortName(): String = BudsBrand.shorten(stringResource(displayNameRes))
 
 @Composable
 fun ModelPicture(model: BudsModel, width: Int, height: Int) {
@@ -321,7 +321,8 @@ internal fun EarbudMenuItems(buds: BudsUiState, onColor: () -> Unit, onModel: ()
         MenuGroup(
             listOfNotNull(
                 if (buds.hasFinishChoice) MenuItem(R.string.change_color, Icons.Rounded.Palette, onColor) else null,
-                MenuItem(R.string.change_model, Icons.Rounded.DevicesOther, onModel),
+                // A Soundcore pair says itself what it is.
+                if (buds.effectiveModel.brand == BudsBrand.SAMSUNG) MenuItem(R.string.change_model, Icons.Rounded.DevicesOther, onModel) else null,
             )
         )
         MenuGroup(listOf(MenuItem(R.string.other_earbuds, Icons.Rounded.Earbuds, onOther), MenuItem(R.string.disconnect, Icons.Rounded.BluetoothDisabled, onDisconnect)))

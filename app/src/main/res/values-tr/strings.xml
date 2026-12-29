@@ -25,7 +25,6 @@
 	<string name="back">Geri</string>
 	<string name="search">Ara</string>
 	<string name="clear_search">Aramayı temizle</string>
-	<string name="choose_your_galaxy_buds">Galaxy Buds\'ınızı seçin</string>
 	<string name="connected">Bağlı</string>
 	<string name="connecting">Bağlanıyor</string>
 	<string name="done">Bitti</string>
@@ -647,4 +646,9 @@
     <string name="eq_small_speakers">Küçük hoparlör</string>
     <string name="eq_spoken_word">Konuşma</string>
     <string name="eq_treble_reducer">Az tiz</string>
+    <string name="home_no_modes_detail">Bu modelde gürültü modu yok</string>
+    <string name="eq_stored_hint">Kulaklıklar bu ayarı başka cihazlarda da hatırlar.</string>
+    <string name="eq_hear_id">HearID açık. Hazır ayar seçerseniz kapanır. Soundcore uygulamasından yeniden açabilirsiniz.</string>
+    <string name="connect_dropped_soundcore">Kulaklıklar yanıt verdi, sonra ayrıldı. Başka bir uygulama veya cihaz kullanıyor olabilir. Soundcore uygulaması varsa kapatın veya devre dışı bırakıp tekrar deneyin.</string>
+    <string name="choose_your_earbuds">Kulaklığınızı seçin</string>
 </resources>

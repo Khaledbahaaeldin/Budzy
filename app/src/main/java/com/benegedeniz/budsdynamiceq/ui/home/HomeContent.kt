@@ -81,6 +81,7 @@ import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.benegedeniz.budsdynamiceq.R
+import com.benegedeniz.budsdynamiceq.bluetooth.BudsBrand
 import com.benegedeniz.budsdynamiceq.bluetooth.BudsModel
 import com.benegedeniz.budsdynamiceq.data.model.CustomEqualizer
 import com.benegedeniz.budsdynamiceq.data.model.NoiseControlMode
@@ -232,7 +233,7 @@ private fun Modifier.homeWidth(side: Dp = 16.dp) = padding(horizontal = side).wi
 @Composable
 private fun HomeHeader(ui: HomeUi, actions: HomeActions) {
     Row(Modifier.homeWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.weight(1f)) { EarbudBadge(ui.buds, actions) }
+        Box(Modifier.weight(1f)) { EarbudBadge(ui.buds, ui.deviceName, actions) }
         IconButton(actions.onSearch) { Icon(Icons.Rounded.Search, stringResource(R.string.search)) }
         IconButton(actions.onSettings) {
             BadgedBox(badge = { if (ui.isUpdateAvailable) Badge() }) {
@@ -244,12 +245,17 @@ private fun HomeHeader(ui: HomeUi, actions: HomeActions) {
 
 /** Which earbuds these are and whether they are here. Opens what can be done with them, or the list to pick from. */
 @Composable
-private fun EarbudBadge(buds: BudsUiState, actions: HomeActions) {
+private fun EarbudBadge(buds: BudsUiState, deviceName: String?, actions: HomeActions) {
     val scheme = MaterialTheme.colorScheme
     var menuOpen by remember { mutableStateOf(false) }
     val art by rememberEarbudArt(buds.finish)
     val options = stringResource(R.string.device_options)
-    val name = if (buds.effectiveModel == BudsModel.UNKNOWN) stringResource(R.string.app_name) else buds.effectiveModel.shortName()
+    val name = when {
+        buds.effectiveModel == BudsModel.UNKNOWN -> stringResource(R.string.app_name)
+        // Several Soundcore pairs share one model code, so their own name says it better.
+        buds.effectiveModel.brand == BudsBrand.SOUNDCORE && deviceName.orEmpty().startsWith("soundcore", ignoreCase = true) -> BudsBrand.shorten(deviceName.orEmpty())
+        else -> buds.effectiveModel.shortName()
+    }
     val status = stringResource(if (buds.isConnected) R.string.connected else if (buds.isConnecting) R.string.connecting else R.string.buds_disconnected)
     Box {
         Row(
@@ -295,14 +301,15 @@ private fun HeroText(ui: HomeUi) {
         MaterialTheme.motionScheme.defaultSpatialSpec(), label = "nameWidth",
     )
     val name = when {
-        buds.isConnected -> stringResource(if (buds.effectiveModel.hasNoiseControl) mode.displayNameRes else R.string.home_open_ear)
+        buds.isConnected -> stringResource(if (buds.effectiveModel.hasNoiseControl) mode.displayNameRes else buds.effectiveModel.withoutModesRes)
         buds.isConnecting -> stringResource(R.string.connecting)
         else -> stringResource(R.string.buds_disconnected)
     }
     val detail = when {
         !buds.isConnected && buds.isDropping -> stringResource(if (buds.isConnecting) R.string.connecting_again else R.string.home_dropped)
-        !buds.isConnected -> ui.deviceName ?: stringResource(R.string.choose_your_galaxy_buds)
-        !buds.effectiveModel.hasNoiseControl -> stringResource(R.string.home_open_ear_detail)
+        !buds.isConnected -> ui.deviceName ?: stringResource(R.string.choose_your_earbuds)
+        buds.effectiveModel == BudsModel.SOUNDCORE_OTHER -> ui.deviceName ?: buds.effectiveModel.shortName()
+        !buds.effectiveModel.hasNoiseControl -> stringResource(if (buds.effectiveModel.brand == BudsBrand.SOUNDCORE) R.string.home_no_modes_detail else R.string.home_open_ear_detail)
         !buds.anyWorn -> stringResource(R.string.home_wear_to_switch)
         !buds.bothWorn && !buds.oneEarbudNoiseControlEnabled -> stringResource(R.string.home_wear_both)
         else -> stringResource(

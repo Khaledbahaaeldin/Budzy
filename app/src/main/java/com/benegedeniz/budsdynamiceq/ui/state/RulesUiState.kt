@@ -14,5 +14,7 @@ data class RulesUiState(
     val recentHistory: List<SongMetadata> = emptyList(),
     val manualPreset: EqPreset? = null,
     val manualNoiseControl: NoiseControlMode? = null,
-    val lastMatchedRule: EqRule? = null
+    val lastMatchedRule: EqRule? = null,
+    /** The Soundcore hearing profile, which a preset would replace. */
+    val isHearIdOn: Boolean = false
 )
