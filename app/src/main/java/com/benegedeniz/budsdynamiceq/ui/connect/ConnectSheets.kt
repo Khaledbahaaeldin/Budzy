@@ -266,7 +266,8 @@ internal fun ColumnScope.ModelGrid(connected: BudsModel, choice: BudsModel?, isU
             Rows(Modifier.padding(bottom = 12.dp)) { radio(auto, choice == null, found) { onChoice(null) } }
         }
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            MODELS_IN_ORDER.chunked(2).forEach { pair ->
+            // Soundcore pairs always say what they are, so only Galaxy Buds can be picked by hand.
+            MODELS_IN_ORDER.filter { it.brand == BudsBrand.SAMSUNG }.chunked(2).forEach { pair ->
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     pair.forEach { ModelCell(it, it == choice, Modifier.weight(1f)) { onChoice(it) } }
                     if (pair.size == 1) Spacer(Modifier.weight(1f))

@@ -200,15 +200,19 @@ val BudsModel.picture: Int?
         BudsModel.BUDS_3_FE -> R.drawable.model_buds_3_fe_gray
         BudsModel.BUDS_4 -> R.drawable.model_buds_4_white
         BudsModel.BUDS_4_PRO -> R.drawable.model_buds_4_pro_black
-        BudsModel.SOUNDCORE_P20I, BudsModel.SOUNDCORE_P30I, BudsModel.SOUNDCORE_LIBERTY_4_NC, BudsModel.SOUNDCORE_LIBERTY_5,
+        BudsModel.SOUNDCORE_P20I -> R.drawable.model_soundcore_p20i_black
+        BudsModel.SOUNDCORE_P30I -> R.drawable.model_soundcore_p30i_white
+        BudsModel.SOUNDCORE_LIBERTY_4_NC -> R.drawable.model_soundcore_liberty_4_nc_white
+        BudsModel.SOUNDCORE_LIBERTY_5 -> R.drawable.model_soundcore_liberty_5_black
         BudsModel.SOUNDCORE_OTHER, BudsModel.UNKNOWN -> null
     }
 
-/** Oldest to newest, the order people know them in. */
+/** Oldest to newest, the order people know them in; Galaxy Buds first, then Soundcore. */
 val MODELS_IN_ORDER = listOf(
     BudsModel.BUDS, BudsModel.BUDS_PLUS, BudsModel.BUDS_LIVE, BudsModel.BUDS_PRO, BudsModel.BUDS_2, BudsModel.BUDS_2_PRO,
     BudsModel.BUDS_FE, BudsModel.BUDS_3, BudsModel.BUDS_3_PRO, BudsModel.BUDS_CORE, BudsModel.BUDS_3_FE, BudsModel.BUDS_4, BudsModel.BUDS_4_PRO,
     BudsModel.BUDS_ON,
+    BudsModel.SOUNDCORE_P20I, BudsModel.SOUNDCORE_LIBERTY_4_NC, BudsModel.SOUNDCORE_P30I, BudsModel.SOUNDCORE_LIBERTY_5,
 )
 
 internal const val TURN = (2 * PI).toFloat()

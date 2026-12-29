@@ -568,7 +568,7 @@
     <string name="ign_no_one">Снять все</string>
     <string name="ign_save">Исключить: %1$d</string>
     <string name="ign_save_none">Не исключать</string>
-    <string name="about_text">Бесплатное приложение с открытым кодом для Galaxy Buds. Не связано с Samsung.</string>
+    <string name="about_text">Бесплатное приложение с открытым кодом для наушников Galaxy Buds и Soundcore. Не связано с Samsung и Anker.</string>
     <string name="about_code">Исходный код</string>
     <string name="about_license">Лицензия</string>
     <string name="about_license_text">GNU GPL, версия 3</string>
@@ -654,4 +654,5 @@
     <string name="report_title">Budzy пока не знает эту модель Soundcore</string>
     <string name="report_text">Поделитесь отчётом, и мы сможем её добавить. Вашего адреса Bluetooth в нём нет.</string>
     <string name="report_share">Поделиться отчётом</string>
+    <string name="about_openscq30">Авторы Oppzippy и другие. Как общаться с Soundcore.</string>
 </resources>

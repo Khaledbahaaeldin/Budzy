@@ -568,7 +568,7 @@
     <string name="ign_no_one">Heç birini seçmə</string>
     <string name="ign_save">Nəzərə alma: %1$d</string>
     <string name="ign_save_none">Hamısına icazə ver</string>
-    <string name="about_text">Galaxy Buds üçün pulsuz, açıq mənbəli tətbiq. Samsung ilə əlaqəsi yoxdur.</string>
+    <string name="about_text">Galaxy Buds və Soundcore qulaqlıqları üçün pulsuz, açıq mənbəli tətbiq. Samsung və ya Anker ilə əlaqəsi yoxdur.</string>
     <string name="about_code">Mənbə kodu</string>
     <string name="about_license">Lisenziya</string>
     <string name="about_license_text">GNU GPL, versiya 3</string>
@@ -654,4 +654,5 @@
     <string name="report_title">Budzy bu Soundcore modelini hələ tanımır</string>
     <string name="report_text">Hesabat paylaşın, biz onu əlavə edə bilək. Bluetooth ünvanınız hesabata düşmür.</string>
     <string name="report_share">Hesabat paylaş</string>
+    <string name="about_openscq30">Oppzippy və başqaları tərəfindən. Soundcore ilə əlaqə qaydası.</string>
 </resources>

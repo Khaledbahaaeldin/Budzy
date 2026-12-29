@@ -17,7 +17,7 @@ Budzy is a Material 3 Expressive redesign of [BudBuddy](https://github.com/BenEg
 ## Requirements
 
 - **Android 10** or newer.
-- A compatible pair of Galaxy Buds (see below).
+- A compatible pair of Galaxy Buds or Soundcore earbuds (see below).
 
 ## Earbud Support
 
@@ -37,9 +37,17 @@ Budzy is a Material 3 Expressive redesign of [BudBuddy](https://github.com/BenEg
 | **Galaxy Buds Live** | 🧪 Untested | ❌ Not Supported |
 | **Galaxy Buds+** | 🧪 Untested | ❌ Not Supported |
 | **Galaxy Buds** | 🧪 Untested | ❌ Not Supported |
+| **soundcore P20i / P25i / R50i** | 🧪 Untested | ❌ Not Supported |
+| **soundcore P30i** | 🧪 Untested | ❌ Not Supported |
+| **soundcore Liberty 4 NC** | 🧪 Untested | ❌ Not Supported |
+| **soundcore Liberty 5** | 🧪 Untested | ❌ Not Supported |
 
 Untested pairs are built from [GalaxyBudsClient](https://github.com/timschneeb/GalaxyBudsClient)'s protocol notes and
 checked against messages captured from real earbuds, except the Buds Core, which are treated like the Buds FE, and the Buds On, for which only the notes exist. Nobody has tried any of them with this app yet. Reports are welcome.
+
+Soundcore support is built from [OpenSCQ30](https://github.com/Oppzippy/OpenSCQ30) and checked against replies recorded from real earbuds.
+Budzy shows only what each pair can do: the P20i has no noise modes. Other Soundcore pairs, the Liberty 5 Pro included, are not supported yet;
+Budzy connects to them and offers a report you can share, with your Bluetooth address left out.
 
 ## Building from Source
 
@@ -66,7 +74,7 @@ If you'd like to contribute, please read our [Contributing Guidelines](CONTRIBUT
 
 Budzy is built on [BudBuddy](https://github.com/BenEgeDeniz/BudBuddy) by Ben Ege Deniz and contributors. See [NOTICE.md](NOTICE.md) for what changed.
 
-The approach to controlling the earbuds via Bluetooth bytes was learned from the fantastic work done in the [GalaxyBudsClient](https://github.com/timschneeb/GalaxyBudsClient) project. Huge thanks to the maintainers for their work on the protocol!
+The approach to controlling the earbuds via Bluetooth bytes was learned from the fantastic work done in the [GalaxyBudsClient](https://github.com/timschneeb/GalaxyBudsClient) project. Huge thanks to the maintainers for their work on the protocol! Everything about Soundcore earbuds was learned from [OpenSCQ30](https://github.com/Oppzippy/OpenSCQ30) by Oppzippy and contributors.
 
 ## License
 

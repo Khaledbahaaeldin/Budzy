@@ -1,5 +1,5 @@
 /*
- * One procedural mesh per Galaxy Buds model, modelled by hand from how each pair looks.
+ * One procedural mesh per Galaxy Buds and Soundcore model, modelled by hand from how each pair looks.
  * Every mesh is a LEFT earbud: touch face towards +z, ear side towards -z, tip towards -x.
  * The right earbud is its mirror image.
  */
@@ -289,6 +289,47 @@ function blade4({ head, soft, blade, tipped }) {
   for (const k of [-.09, .09]) { const m = new THREE.Mesh(new THREE.SphereGeometry(.035, 16, 12), GOLD()); m.position.set(x0 + k, -1.05, .1); G.add(m); }
   return G;
 }
+/**
+ * The Soundcore pairs: a round head with a tip, behind a long paddle that is widest at the top and tapers down to the microphone.
+ * `ends` and `wide` are the paddle's top and bottom and its half widths there, `ball` sizes the head, `face` lies on the paddle, set in by `inset`.
+ */
+function paddle({ head, stem, tips, gloss = .14, satin = .3, ends: [top, end], wide: [r0, r1], depth = .15, ball = 1, face, inset = .05, shine = 0, faceGloss = .2, edge, foot, slot }) {
+  const G = new THREE.Group(), shell = plastic(head, gloss, .9), body = plastic(stem, satin, .5), x0 = .2;
+  const b = pebble({ radii: HEAD.map(v => (v * .72 + .13) * ball), front: .4, back: .52, seam: -.16, groove: .012, dome: .95 }, shell, shell); b.position.set(.04, .6, -.04); b.updateMatrixWorld(); G.add(b);
+  // Half the paddle's width at a height, and the same for an outline set in by `e`: two circles joined by straight sides.
+  const half = (y, e = 0) => { const a = top - r0, c = end + r1, R = r0 - e, S = r1 - e;
+    return y > a ? Math.sqrt(Math.max(0, R * R - (y - a) ** 2)) : y < c ? Math.sqrt(Math.max(0, S * S - (y - c) ** 2)) : S + (R - S) * (y - c) / (a - c); };
+  // The front bulges a little around the head and settles as it runs down.
+  const mid = y => .3 - .07 * (1 - THREE.MathUtils.smoothstep(y, -.5, .75)), round = y => { const c = Math.min(1, Math.max(0, Math.min(top - y, y - end) / .2)); return Math.max(.02, Math.sqrt(1 - (1 - c) ** 2)); };
+  const front = (x, y) => mid(y) + depth * round(y) * (1 - Math.min(1, Math.abs(x) / Math.max(.004, half(y))) ** 2.7) ** (1 / 2.7);
+  const sweep = t => top + (end - top) * (.5 - .5 * Math.cos(Math.PI * t));
+  const slab = loft(t => { const y = sweep(t), w = Math.max(.004, half(y)), d = round(y);
+    return Array.from({ length: 96 }, (_, j) => { const a = -j / 96 * 2 * Math.PI, c = Math.cos(a), z = Math.sin(a);
+      return [x0 + w * sgnPow(c, 2 / 2.7), y, mid(y) + (z > 0 ? depth : depth * 1.5) * d * sgnPow(z, 2 / 2.7)]; }); }, 200, false, body);
+  // Each row repeats its first point, so share the normal across that join.
+  const nr = slab.geometry.attributes.normal; for (let i = 0; i <= 200; i++) { const a = i * 97, c = a + 96, m = V(nr.getX(a) + nr.getX(c), nr.getY(a) + nr.getY(c), nr.getZ(a) + nr.getZ(c)).normalize(); nr.setXYZ(a, m.x, m.y, m.z); nr.setXYZ(c, m.x, m.y, m.z); }
+  G.add(slab);
+  /** A sheet over the paddle's front, set in by `e` and raised by `lift`, from height `hi` down to `lo`. */
+  const sheet = (e, lift, mat, width = y => half(y, e), hi = top - e, lo = end + e) => {
+    const rows = 160, cols = 48, pos = [], uv = [], idx = [];
+    for (let i = 0; i <= rows; i++) for (let j = 0; j <= cols; j++) {
+      const y = hi + (lo - hi) * (.5 - .5 * Math.cos(Math.PI * i / rows)), u = -Math.cos(Math.PI * j / cols), x = u * width(y);
+      const rim = Math.min(1, Math.min(hi - y, y - lo, (1 - Math.abs(u)) * width(y)) / .03);
+      pos.push(x0 + x, y, front(x, y) + lift * Math.sqrt(1 - (1 - rim) ** 2) - (rim <= 0 ? .012 : 0)); uv.push(x, y);
+    }
+    for (let i = 0; i < rows; i++) for (let j = 0; j < cols; j++) { const a = i * (cols + 1) + j, c = a + cols + 1; idx.push(a, c, a + 1, c, c + 1, a + 1); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+    G.add(new THREE.Mesh(g, mat)); };
+  if (edge) sheet(inset - .022, .01, metal(edge, .2, { envMapIntensity: 1.6 }));
+  if (face) sheet(inset, .018, shine ? metal(face, faceGloss, { envMapIntensity: 1.7 }) : plastic(face, faceGloss, .8));
+  const capsule = (r, hi, lo) => y => y > hi - r ? Math.sqrt(Math.max(0, r * r - (y - hi + r) ** 2)) : y < lo + r ? Math.sqrt(Math.max(0, r * r - (y - lo - r) ** 2)) : r;
+  if (foot) { const [r, hi, lo] = foot; sheet(0, .036, plastic('#08090a', .18, 1), capsule(r, hi, lo), hi, lo); }
+  if (slot) { const [r, hi, lo] = slot; sheet(0, .02, plastic('#0b0c0e', .5), capsule(r, hi, lo), hi, lo); }
+  G.add(tip([-.3, .5, -.24], [-.82, -.24, -.5], .9, shell, plastic(tips, .5, .15)));
+  G.add(patch(b, { x: .12, y: .86, w: .06, h: .028, roll: -.5, lift: .008, back: true }, plastic('#08090a', .4)));
+  for (const y of [end + .62, end + .3]) { const m = new THREE.Mesh(new THREE.SphereGeometry(.05, 20, 14), GOLD()); m.scale.z = .5; m.position.set(x0, y, mid(y) - depth * 1.5); G.add(m); }
+  return G;
+}
 /** Tipless pairs have an open speaker port facing the ear. */
 function openEar(G, b, soft) {
   G.add(patch(b, { x: -.4, y: .46, w: .24, h: .16, roll: .5, lift: .012, back: true }, plastic(soft, .5)));
@@ -299,6 +340,7 @@ function openEar(G, b, soft) {
 /** Resting pose [pitch, yaw, roll]: left shows its touch face, right turns to show what goes in the ear. */
 const PEBBLE_POSE = { L: [-.1, .5, .12], R: [.15, -2.7, .2] };
 const LIVE_POSE = { L: [-.08, .4, -.18], R: [.08, -.5, .2] };
+const PADDLE_POSE = { L: [-.05, .02, .14], R: [.06, -2.65, .12] };
 const CLIP_POSE = { L: [.1, -.5, .04], R: [.12, -.42, -.06] };
 const STEM_POSE = { L: [-.06, .3, .1], R: [.06, -2.65, .12] };
 /** Every colour each pair was sold in. The first one stands in until the colour is known. */
@@ -381,12 +423,36 @@ const FINISHES = {
     pink_gold: { head: '#f3ddd6', soft: '#efd8d0', blade: '#e6cabf', tipped: true },
   }],
 };
+const P20I = { ends: [1.12, -1.2], wide: [.33, .235], depth: .14, inset: .06, faceGloss: .3 };
+const P30I = { ends: [1.1, -.92], wide: [.37, .29], depth: .2, satin: .42, ball: 1.02, slot: [.035, -.72, -.82] };
+const LIBERTY_4 = { ends: [1.16, -1.34], wide: [.31, .2], depth: .13, inset: .035, shine: 1, faceGloss: .3, foot: [.085, -.92, -1.24] };
+const LIBERTY_5 = { ends: [1.14, -1.36], wide: [.3, .2], depth: .14, satin: .12, inset: .06, faceGloss: .08, slot: [.024, -1.0, -1.18] };
+/** Made by eye from product photos and without the maker's logo. Black first, since the earbuds do not say their colour. */
+Object.assign(FINISHES, {
+  soundcore_p20i: [paddle, {
+    black: { ...P20I, head: '#17181b', stem: '#1c1d20', face: '#222327', tips: '#18191b' },
+    white: { ...P20I, head: '#eef0f2', stem: '#eef0f2', face: '#f5f6f8', tips: '#e6e8eb' },
+  }],
+  soundcore_p30i: [paddle, {
+    black: { ...P30I, head: '#131417', stem: '#26272b', tips: '#1a1b1d' },
+    white: { ...P30I, head: '#131417', stem: '#f1f2f4', tips: '#1e1f22' },
+  }],
+  soundcore_liberty_4_nc: [paddle, {
+    black: { ...LIBERTY_4, head: '#0f1013', stem: '#121317', face: '#777a80', tips: '#2f2b29' },
+    white: { ...LIBERTY_4, head: '#f1f2f3', stem: '#eef0f1', face: '#d3d4d6', tips: '#e4e5e8' },
+  }],
+  soundcore_liberty_5: [paddle, {
+    black: { ...LIBERTY_5, head: '#121418', stem: '#14161b', face: '#1d2129', edge: '#7e8594', tips: '#33353a' },
+    white: { ...LIBERTY_5, head: '#f3f4f5', stem: '#f0f1f3', face: '#f6f7f8', edge: '#a9adb6', tips: '#e0e3e7' },
+  }],
+});
 const SHAPES = {
   buds: { pose: PEBBLE_POSE, size: .84 }, buds_plus: { pose: PEBBLE_POSE, size: .84 }, buds_live: { pose: LIVE_POSE, size: .98 },
   buds_pro: { pose: { L: [-.1, .3, .12], R: PEBBLE_POSE.R }, size: .84 }, buds_2: { pose: PEBBLE_POSE, size: .88 },
   buds_2_pro: { pose: PEBBLE_POSE, size: .9 }, buds_fe: { pose: PEBBLE_POSE, size: .9 }, buds_core: { pose: PEBBLE_POSE, size: .86 }, buds_3: { pose: STEM_POSE, size: .92 },
   buds_3_pro: { pose: STEM_POSE, size: .92 }, buds_3_fe: { pose: STEM_POSE, size: .92 }, buds_on: { pose: CLIP_POSE, size: 1 }, buds_4: { pose: STEM_POSE, size: .93 },
   buds_4_pro: { pose: STEM_POSE, size: .915 },
+  soundcore_p20i: { pose: PADDLE_POSE, size: 1 }, soundcore_p30i: { pose: PADDLE_POSE, size: 1.04 }, soundcore_liberty_4_nc: { pose: PADDLE_POSE, size: .95 }, soundcore_liberty_5: { pose: PADDLE_POSE, size: .95 },
 };
 /** One entry per model and finish, named like the files: buds_2_pro_graphite. */
 const MODELS = {};

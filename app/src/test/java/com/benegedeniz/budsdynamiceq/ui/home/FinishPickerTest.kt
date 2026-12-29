@@ -17,6 +17,9 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
+import com.benegedeniz.budsdynamiceq.R
+import com.benegedeniz.budsdynamiceq.bluetooth.BudsBrand
+import com.benegedeniz.budsdynamiceq.bluetooth.BudsModel
 import com.benegedeniz.budsdynamiceq.data.model.BudsFinish
 import com.benegedeniz.budsdynamiceq.data.repository.SettingsRepository
 import com.benegedeniz.budsdynamiceq.ui.theme.BudsDynamicEQTheme
@@ -68,7 +71,20 @@ class FinishPickerTest {
 
     @Test fun firstHalf() = draw(dark = false, BudsFinish.entries.take(23))
 
-    @Test fun secondHalf() = draw(dark = false, BudsFinish.entries.drop(23))
+    @Test fun secondHalf() = draw(dark = false, BudsFinish.entries.drop(23).filter { it.model.brand == BudsBrand.SAMSUNG })
+
+    @Test fun soundcore() = draw(dark = false, BudsFinish.entries.filter { it.model.brand == BudsBrand.SOUNDCORE })
+
+    @Test
+    fun everySoundcorePairHasTwoColours() {
+        val known = BudsModel.entries.filter { it.brand == BudsBrand.SOUNDCORE } - BudsModel.SOUNDCORE_OTHER
+        assertEquals(4, known.size)
+        for (model in known) {
+            assertEquals("$model", listOf(R.string.finish_black, R.string.finish_white), BudsFinish.of(model).map { it.nameRes })
+            assertEquals("the earbuds do not say", emptySet<Int>(), BudsFinish.of(model).flatMap { it.ids }.toSet())
+        }
+        assertEquals("nothing to pick for a pair we do not know", emptyList<BudsFinish>(), BudsFinish.of(BudsModel.SOUNDCORE_OTHER))
+    }
 
     @Test fun dark() = draw(dark = true, BudsFinish.entries.groupBy { it.model }.values.map { it.last() })
 

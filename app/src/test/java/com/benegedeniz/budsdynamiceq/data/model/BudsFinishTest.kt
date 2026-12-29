@@ -1,6 +1,5 @@
 package com.benegedeniz.budsdynamiceq.data.model
 
-import com.benegedeniz.budsdynamiceq.bluetooth.BudsBrand
 import com.benegedeniz.budsdynamiceq.bluetooth.BudsModel
 import com.benegedeniz.budsdynamiceq.bluetooth.SppFrames
 import com.benegedeniz.budsdynamiceq.ui.state.BudsUiState
@@ -21,7 +20,7 @@ class BudsFinishTest {
 
     @Test
     fun everyPairHasColoursAndEveryColourItsOwnArt() {
-        for (model in BudsModel.entries.filter { it.brand == BudsBrand.SAMSUNG } - BudsModel.UNKNOWN) assertTrue("$model", BudsFinish.of(model).size >= if (model == BudsModel.BUDS_ON) 1 else 2)
+        for (model in BudsModel.entries - BudsModel.UNKNOWN - BudsModel.SOUNDCORE_OTHER) assertTrue("$model", BudsFinish.of(model).size >= if (model == BudsModel.BUDS_ON) 1 else 2)
         assertTrue(BudsFinish.of(BudsModel.UNKNOWN).isEmpty())
         assertEquals(BudsFinish.entries.size * 2, BudsFinish.entries.flatMap { listOf(it.left, it.right) }.toSet().size)
         for (model in BudsModel.entries) BudsFinish.of(model).map { it.nameRes }.let { assertEquals("$model", it.size, it.toSet().size) }

@@ -45,6 +45,7 @@ import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.benegedeniz.budsdynamiceq.R
+import com.benegedeniz.budsdynamiceq.bluetooth.BudsBrand
 import com.benegedeniz.budsdynamiceq.ui.connect.shortName
 import com.benegedeniz.budsdynamiceq.ui.home.RadialShape
 import com.benegedeniz.budsdynamiceq.ui.home.SpringVisibility
@@ -124,7 +125,7 @@ fun SetupContent(bluetooth: Boolean, access: Boolean, onBluetooth: () -> Unit, o
         }
         SubHead(stringResource(R.string.setup_works_with))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            MODELS_IN_ORDER.forEach { Chip(it.shortName()) }
+            MODELS_IN_ORDER.forEach { Chip(if (it.brand == BudsBrand.SAMSUNG) it.shortName() else stringResource(it.displayNameRes)) }
         }
     }
 }

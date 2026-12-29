@@ -6,7 +6,7 @@ import com.benegedeniz.budsdynamiceq.R
 import com.benegedeniz.budsdynamiceq.bluetooth.BudsModel
 
 /**
- * Every colour each pair was sold in; the first one of a model stands in until the real one is known.
+ * The colours each pair was sold in; the first one of a model stands in until the real one is known.
  *
  * [left] shows the touch face, [right] the side that goes in the ear; both are rendered by tools/render-buds.
  * [colors] fill the swatch, side by side. [ids] are the codes the earbuds use for themselves (from GalaxyBudsClient).
@@ -216,6 +216,39 @@ enum class BudsFinish(
     BUDS_4_PRO_PINK_GOLD(
         BudsModel.BUDS_4_PRO, R.string.finish_pink_gold, R.drawable.bud_buds_4_pro_pink_gold_left, R.drawable.bud_buds_4_pro_pink_gold_right,
         colors = listOf(0xFFF0D3C9), ids = setOf(361),
+    ),
+    // Soundcore pairs do not tell us their colour. They come in more than these two.
+    SOUNDCORE_P20I_BLACK(
+        BudsModel.SOUNDCORE_P20I, R.string.finish_black, R.drawable.bud_soundcore_p20i_black_left, R.drawable.bud_soundcore_p20i_black_right,
+        colors = listOf(0xFF1C1D20), ids = emptySet(),
+    ),
+    SOUNDCORE_P20I_WHITE(
+        BudsModel.SOUNDCORE_P20I, R.string.finish_white, R.drawable.bud_soundcore_p20i_white_left, R.drawable.bud_soundcore_p20i_white_right,
+        colors = listOf(0xFFEEF0F2), ids = emptySet(),
+    ),
+    SOUNDCORE_P30I_BLACK(
+        BudsModel.SOUNDCORE_P30I, R.string.finish_black, R.drawable.bud_soundcore_p30i_black_left, R.drawable.bud_soundcore_p30i_black_right,
+        colors = listOf(0xFF26272B), ids = emptySet(),
+    ),
+    SOUNDCORE_P30I_WHITE(
+        BudsModel.SOUNDCORE_P30I, R.string.finish_white, R.drawable.bud_soundcore_p30i_white_left, R.drawable.bud_soundcore_p30i_white_right,
+        colors = listOf(0xFFF1F2F4), ids = emptySet(),
+    ),
+    SOUNDCORE_LIBERTY_4_NC_BLACK(
+        BudsModel.SOUNDCORE_LIBERTY_4_NC, R.string.finish_black, R.drawable.bud_soundcore_liberty_4_nc_black_left, R.drawable.bud_soundcore_liberty_4_nc_black_right,
+        colors = listOf(0xFF24262B), ids = emptySet(),
+    ),
+    SOUNDCORE_LIBERTY_4_NC_WHITE(
+        BudsModel.SOUNDCORE_LIBERTY_4_NC, R.string.finish_white, R.drawable.bud_soundcore_liberty_4_nc_white_left, R.drawable.bud_soundcore_liberty_4_nc_white_right,
+        colors = listOf(0xFFF1F2F3), ids = emptySet(),
+    ),
+    SOUNDCORE_LIBERTY_5_BLACK(
+        BudsModel.SOUNDCORE_LIBERTY_5, R.string.finish_black, R.drawable.bud_soundcore_liberty_5_black_left, R.drawable.bud_soundcore_liberty_5_black_right,
+        colors = listOf(0xFF14161B), ids = emptySet(),
+    ),
+    SOUNDCORE_LIBERTY_5_WHITE(
+        BudsModel.SOUNDCORE_LIBERTY_5, R.string.finish_white, R.drawable.bud_soundcore_liberty_5_white_left, R.drawable.bud_soundcore_liberty_5_white_right,
+        colors = listOf(0xFFF3F4F5), ids = emptySet(),
     ),
     ;
 

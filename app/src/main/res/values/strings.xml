@@ -568,7 +568,7 @@
     <string name="ign_no_one">Select none</string>
     <string name="ign_save">Ignore: %1$d</string>
     <string name="ign_save_none">Ignore none</string>
-    <string name="about_text">A free, open source home for Galaxy Buds. It is not made by or connected to Samsung.</string>
+    <string name="about_text">A free, open source home for Galaxy Buds and Soundcore earbuds. It is not made by or connected to Samsung or Anker.</string>
     <string name="about_code">Source code</string>
     <string name="about_license">License</string>
     <string name="about_license_text">GNU GPL, version 3</string>
@@ -654,4 +654,5 @@
     <string name="report_title">Budzy does not know this Soundcore model yet</string>
     <string name="report_text">Share a report and we can add it. Your Bluetooth address is left out.</string>
     <string name="report_share">Share a report</string>
+    <string name="about_openscq30">By Oppzippy and contributors. How to talk to Soundcore.</string>
 </resources>

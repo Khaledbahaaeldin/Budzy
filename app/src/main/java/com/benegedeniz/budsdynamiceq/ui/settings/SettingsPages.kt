@@ -358,8 +358,10 @@ private fun AboutPage(ui: SettingsUi, actions: SettingsActions) {
     SubHead(stringResource(R.string.about_built))
     val budBuddy = stringResource(R.string.about_budbuddy)
     val client = stringResource(R.string.about_client)
+    val scq = stringResource(R.string.about_openscq30)
     Rows {
         link("BudBuddy", budBuddy, end = out, onClick = open("https://github.com/BenEgeDeniz/BudBuddy"))
         link("GalaxyBudsClient", client, end = out, onClick = open("https://github.com/timschneeb/GalaxyBudsClient"))
+        link("OpenSCQ30", scq, end = out, onClick = open("https://github.com/Oppzippy/OpenSCQ30"))
     }
 }
