@@ -1,19 +1,19 @@
-Budzy, Samsung Galaxy Buds Manager için geliştirilmiş açık kaynaklı bir alternatiftir. Özel baş sallama jestleri, çevrenize ve o an çalan müziğin türüne göre (Apple Music API ile güçlendirilmiştir) otomatik olarak ayarlanan dinamik EQ kuralları, gürültü kontrol araçları (widget) ve kulaklık uyum testi gibi gelişmiş özellikleri kulaklığınıza getirir. Jetpack Compose ve modern Android mimarisiyle geliştirilen Budzy, dinleme deneyiminiz üzerinde tam kontrol sahibi olmanızı sağlar.
+Budzy, Galaxy Buds veya Soundcore kulaklıklarınızı Galaxy Wearable ya da Soundcore uygulaması olmadan yönetir. Hesap yok, reklam yok, takip yok.
 
-Desteklenen Kulaklıklar:
-- Galaxy Buds 4 Pro (Baş Jestleri dahil tam destek)
-- Galaxy Buds 4 (Baş Jestleri dahil tam destek)
-- Galaxy Buds 3 Pro (Destekleniyor, ancak Baş Jestleri deneysel)
-- Galaxy Buds 3 (Destekleniyor, ancak Baş Jestleri deneysel)
-- Galaxy Buds 3 FE (Destekleniyor, ancak Baş Jestleri mevcut değil)
-- Galaxy Buds 2 Pro (Destekleniyor, ancak Baş Jestleri deneysel)
-- Galaxy Buds 2 (Destekleniyor, ancak Baş Jestleri deneysel)
-- Galaxy Buds FE (Destekleniyor, ancak Baş Jestleri mevcut değil)
-- Galaxy Buds Core (Test edilmedi, Baş Jestleri mevcut değil)
-- Galaxy Buds On (Test edilmedi, bu kulaklıklarda gürültü kontrolü yok, Baş Jestleri mevcut değil)
+- Kendi kulaklığınızın 3D görüntüsü etrafında gürültü modları, ekolayzer ön ayarları ve pil
+- Müzik kuralları: ekolayzeri ve gürültü modunu parça adına, sanatçıya veya türe göre değiştirin
+- Destekleyen modellerde baş hareketleri ve takma eylemleri
+- Widget'lar, bildirim ve Hızlı Ayarlar kutucuğu
+- Açık ve koyu tema
 
-Teşekkürler:
-Kulaklıkların Bluetooth baytları üzerinden kontrol edilme yaklaşımı, GalaxyBudsClient projesinde (https://github.com/timschneeb/GalaxyBudsClient) yapılan harika çalışmalardan öğrenilmiştir.
+Gerçek kulaklıkta test edildi:
+- Galaxy Buds2 Pro
 
-Budzy, BenEgeDeniz tarafından geliştirilen BudBuddy uygulamasının açık kaynaklı yeniden tasarımıdır.
-Samsung Electronics Co., Ltd. ile bağlantısı yoktur.
+Destekleniyor, ancak Budzy ile gerçek kulaklıkta henüz doğrulanmadı:
+- Galaxy Buds4 Pro, Buds4, Buds3 Pro, Buds3, Buds3 FE, Buds2, Buds FE, Buds Core, Buds On, Buds Pro, Buds Live, Buds+ ve Buds
+- Soundcore P20i, P30i, Liberty 4 NC ve Liberty 5
+
+Her özellik her modelde yoktur. Budzy yalnızca kulaklığınızın yapabildiklerini gösterir.
+
+Budzy, BenEgeDeniz tarafından geliştirilen BudBuddy uygulamasının açık kaynaklı yeniden tasarımıdır. Bluetooth mesajları GalaxyBudsClient (https://github.com/timschneeb/GalaxyBudsClient) ve OpenSCQ30 (https://github.com/Oppzippy/OpenSCQ30) projelerinden öğrenilmiştir.
+Samsung veya Anker ile bağlantısı yoktur.

@@ -1,0 +1,6 @@
+Budzy-nin hamıya açıq ilk versiyası.
+
+- 14 Galaxy Buds modeli və 4 Soundcore modeli, hər biri öz rənglərində
+- Batareya halqası, səs-küy rejimləri, ekvalayzer və musiqi qaydaları
+- Dəstəkləyən modellərdə baş hərəkətləri və taxma əməliyyatları
+- Vidcetlər, bildiriş və Sürətli Ayarlar düyməsi

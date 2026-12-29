@@ -1,0 +1,55 @@
+name: App
+
+# Checks every change to the app. The release workflow runs the same checks before it signs anything.
+on:
+  push:
+    branches: [master]
+    paths-ignore: ["site/**", "docs/**", "design/**", "fastlane/**", "**.md"]
+  pull_request:
+    paths-ignore: ["site/**", "docs/**", "design/**", "fastlane/**", "**.md"]
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+      - name: Run the tests
+        run: ./gradlew testGithubDebugUnitTest --console=plain
+      - name: Keep the report of a failed run
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-report
+          path: app/build/reports/tests
+          retention-days: 7
+
+  build:
+    name: Build every edition
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+      # Unsigned: this job never sees the release key.
+      - name: Build the GitHub release, and compile the F-Droid and Google Play editions
+        run: ./gradlew assembleGithubRelease compileFdroidReleaseKotlin compilePlaystoreReleaseKotlin --console=plain

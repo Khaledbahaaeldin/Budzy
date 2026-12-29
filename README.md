@@ -10,27 +10,60 @@
 <p align="center">
   <a href="https://budzy.vercel.app"><img src="https://img.shields.io/badge/Website-budzy.vercel.app-006871?style=for-the-badge" alt="Website"></a>
   <img src="https://img.shields.io/badge/Android-10_and_newer-006871?style=for-the-badge&logo=android&logoColor=white" alt="Android 10 and newer">
-  <img src="https://img.shields.io/badge/Status-Preview-B3541E?style=for-the-badge" alt="Status: preview">
+  <a href="https://github.com/Khaledbahaaeldin/Budzy/releases/latest"><img src="https://img.shields.io/github/v/release/Khaledbahaaeldin/Budzy?style=for-the-badge&label=Release&color=006871" alt="Latest release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-006871?style=for-the-badge" alt="License: GPL 3.0"></a>
 </p>
 
 <p align="center">
+  <a href="#download">Download</a> &nbsp;|&nbsp;
   <a href="#what-it-does">What it does</a> &nbsp;|&nbsp;
   <a href="#supported-earbuds">Supported earbuds</a> &nbsp;|&nbsp;
   <a href="#what-has-really-been-tested">What is tested</a> &nbsp;|&nbsp;
   <a href="#known-limits">Known limits</a> &nbsp;|&nbsp;
-  <a href="#get-it">Get it</a> &nbsp;|&nbsp;
-  <a href="#help-test">Help test</a>
+  <a href="#questions">Questions</a> &nbsp;|&nbsp;
+  <a href="#build-it-yourself">Build it</a>
 </p>
 
 Budzy is a full redesign of [BudBuddy](https://github.com/BenEgeDeniz/BudBuddy) by Ben Ege Deniz, drawn from scratch in Material 3 Expressive with spring motion. It started because Samsung's own app does not work on every phone, such as those with custom ROMs. It talks to the earbuds directly over Bluetooth.
 
 > [!IMPORTANT]
-> Budzy is a preview. It knows 18 models, but only the **Galaxy Buds2 Pro** is in regular use with it so far. The tables below say exactly how sure we are about each of the others.
+> Budzy 1.0.0 is the first public version. It knows 18 models, but only the **Galaxy Buds2 Pro** is in regular use with it so far. The tables below say exactly how sure we are about each of the others.
 
 <p align="center">
   <img src="docs/images/screens.webp" alt="Four screens: home with the battery ring, music rules, head gestures and tiled settings" width="100%">
 </p>
+
+## Download
+
+You need Android 10 or newer.
+
+| From | Status | Updates |
+| :--- | :--- | :--- |
+| [**GitHub Releases**](https://github.com/Khaledbahaaeldin/Budzy/releases/latest) | The main source, signed by us | Budzy tells you when there is a new version |
+| [**Obtainium**](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/Khaledbahaaeldin/Budzy) | Takes the same file from GitHub | Obtainium finds and installs them |
+| **Orion Store** | Planned, not listed yet | |
+| **Google Play** | Planned, waiting for a developer account | |
+
+<p>
+  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/Khaledbahaaeldin/Budzy"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="54"></a>
+</p>
+
+**With GitHub:** open the latest release, download `Budzy-<version>.apk`, open it, and allow your browser to install apps if Android asks.
+
+**With Obtainium:** tap the badge on your phone, or add `https://github.com/Khaledbahaaeldin/Budzy` as an app. No filter is needed, because every release has one APK.
+
+**Check your download (optional):** each release lists the SHA-256 of the APK and of the certificate it was signed with. The certificate stays the same in every version from GitHub.
+
+### First start
+
+1. Pair the earbuds in Android's Bluetooth settings.
+2. Turn off Galaxy Wearable or the Soundcore app if you have it.
+3. Open Budzy, allow Bluetooth, and choose your earbuds and their color.
+4. Allow notification access if you want music rules. It is how Budzy sees which song is playing.
+
+**Android will not let you allow notification access?** Android 13 and newer block it for apps installed from a file. Open Android's settings for Budzy, tap the three dots, choose **Allow restricted settings**, and try again.
+
+**Coming from a preview?** Budzy installs next to it. Set it up once more, then uninstall the preview so the two do not compete for the earbuds.
 
 ## What it does
 
@@ -44,8 +77,22 @@ Budzy is a full redesign of [BudBuddy](https://github.com/BenEgeDeniz/BudBuddy) 
 **Automatic**
 
 - **Music rules.** Match a word in the title, artist or genre, and Budzy switches the equalizer and the noise mode. The first match wins.
-- **Head gestures.** Record a nod or a shake, then choose what it does: music, calls, noise modes, opening an app, reading notifications aloud and more. Movement filters mute gestures while you walk or ride.
+- **Head gestures.** Record a nod or a shake, then choose what it does. Movement filters mute gestures while you walk or ride.
 - **Wear actions.** Run a list of actions when you put both earbuds in or take one out.
+
+<details>
+<summary><b>Everything a gesture or wear action can do</b></summary>
+
+| Group | Actions |
+| :--- | :--- |
+| Music | Play, pause, next or previous track, volume up, down or to a set level, say what is playing |
+| Noise control | ANC, Adaptive, Transparent or off, or switch between two of them |
+| Phone and calls | Answer or decline a call, voice assistant, read notifications aloud |
+| Other | Open an app, say something, start the fit test, wait before the next action |
+
+Only the actions your earbuds support are offered.
+
+</details>
 
 **Tools**
 
@@ -133,24 +180,42 @@ Automated tests cover the message formats, the rules, the equalizer and the scre
 - **No firmware updates.** You need the maker's own app for those.
 - **HearID stays safe.** On Soundcore, music rules never replace a HearID profile. Only a preset you tap does.
 
-## Get it
+## Questions
 
-There is no public release yet. Previews go to testers first, and the first download will appear under [Releases](https://github.com/Khaledbahaaeldin/Budzy/releases). Until then you can build it yourself:
+<details>
+<summary><b>It does not connect, or the connection drops</b></summary>
 
-```sh
-git clone https://github.com/Khaledbahaaeldin/Budzy.git
-cd Budzy
-./gradlew assembleGithubDebug
-```
+Another app is probably holding the earbuds. Turn off Galaxy Wearable and its Galaxy Buds add-on, or the Soundcore app, then open Budzy again. If your phone saves battery aggressively, also allow Budzy to run in the background.
 
-You need JDK 21 and the Android SDK. The APK lands in `app/build/outputs/apk/github/debug`. Budzy has its own app ID, so it installs next to BudBuddy.
+</details>
 
-**First start**
+<details>
+<summary><b>Music rules never match</b></summary>
 
-1. Pair the earbuds in Android's Bluetooth settings.
-2. Turn off Galaxy Wearable or the Soundcore app if you have it.
-3. Open Budzy, allow Bluetooth, and choose your earbuds and their color.
-4. Allow notification access if you want music rules. It is how Budzy sees which song is playing.
+Check that notification access is allowed, that the rule is on, and that the player is not on the ignored list in Settings. Rules are read from top to bottom and the first match wins, so drag the important ones up.
+
+</details>
+
+<details>
+<summary><b>Head gestures do nothing</b></summary>
+
+Turn 360 Audio off, because it uses the same motion sensor. Movement filters may also be muting gestures while you walk. Not every model has them: see the table above.
+
+</details>
+
+<details>
+<summary><b>A button from Samsung's or Anker's app is missing</b></summary>
+
+Budzy only shows what it knows your model can do. If your pair can do more, [open an issue](https://github.com/Khaledbahaaeldin/Budzy/issues/new/choose) with the model and the feature.
+
+</details>
+
+<details>
+<summary><b>Will my other brand work?</b></summary>
+
+Not now. Budzy speaks the languages of Galaxy Buds and of the Soundcore models listed here.
+
+</details>
 
 ## Help test
 
@@ -164,9 +229,43 @@ Have a pair marked 🔵 or 🟡? Ten minutes with it is the most useful thing yo
 
 "Everything works" is a valuable report too: it moves your pair to 🟢.
 
-## Privacy
+## Privacy and permissions
 
-Budzy has no account, no ads and no server of its own. Your settings stay on the phone. When a song has no genre, Budzy can look it up with Apple's iTunes search, which sends the song's details. You can turn that off in Settings. More in the [privacy policy](PRIVACY_POLICY.md).
+Budzy has no account, no ads, no tracking and no server of its own. Your settings stay on the phone. It goes online for two things only:
+
+- **Genre search.** When a song has no genre, its title and artist go to Apple's iTunes search. You can turn this off in Settings.
+- **Update check.** The version from GitHub asks GitHub for the newest release when it opens.
+
+| Permission | What it is for |
+| :--- | :--- |
+| Bluetooth | Finding and controlling your earbuds. Never used for location |
+| Notifications | The notification with batteries and noise modes |
+| Notification access | Seeing which song is playing, and reading notifications aloud if you choose that action. Optional |
+| Answer calls | The answer and decline actions. Optional |
+| Run in the background and start with the phone | Keeping the connection, the rules and the widgets working |
+| Internet | The two things above |
+
+More in the [privacy policy](PRIVACY_POLICY.md).
+
+## Build it yourself
+
+You need JDK 21 and the Android SDK.
+
+```sh
+git clone https://github.com/Khaledbahaaeldin/Budzy.git
+cd Budzy
+./gradlew assembleGithubDebug
+```
+
+The APK lands in `app/build/outputs/apk/github/debug`. It is signed with your own debug key, so uninstall Budzy before you switch between your build and ours.
+
+| Edition | For | Difference |
+| :--- | :--- | :--- |
+| `github` | GitHub and Obtainium | Checks GitHub for updates |
+| `playstore` | Google Play | Leaves updates to the store |
+| `fdroid` | F-Droid | Leaves updates to the store |
+
+**How a version is made:** GitHub Actions runs the tests and builds every edition on each change. A version tag makes it build again from that exact code, sign the APK, and prepare the release with its checksums. [RELEASING.md](RELEASING.md) has every step.
 
 ## Contributing
 
@@ -183,6 +282,7 @@ Ideas, bug reports and code are welcome. For anything bigger than a small fix, p
 | `tools/render-buds` | The hand made 3D earbud models and the page that renders them |
 | `tools/readme` | The script that draws the pictures on this page |
 | `site` | The website |
+| `.github/workflows` | The automatic checks, the signed release and the website check |
 
 Run the tests with `./gradlew testGithubDebugUnitTest`.
 

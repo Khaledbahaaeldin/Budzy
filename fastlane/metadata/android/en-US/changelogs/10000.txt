@@ -1,0 +1,6 @@
+The first public version of Budzy.
+
+- 14 Galaxy Buds models and 4 Soundcore pairs, each in its own colors
+- Battery ring, noise modes, equalizer and music rules
+- Head gestures and wear actions on the pairs that have them
+- Widgets, notification and Quick Settings tile

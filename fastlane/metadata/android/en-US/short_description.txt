@@ -1,1 +1,1 @@
-Open-source manager for Samsung Galaxy Buds with dynamic EQ and gestures.
+Control Galaxy Buds and Soundcore earbuds, without the makers' own apps.

@@ -1,10 +1,15 @@
 # Security Policy
 
-## Supported Versions
-We currently support the latest version of Budzy.
+## Supported versions
 
-## Reporting a Vulnerability
+Only the newest version of Budzy gets fixes. Please update before you report a problem.
 
-If you discover a security vulnerability within this project, please **do not** open a public issue.
+## Reporting a problem
 
-Instead, please send an email to the repository owner or reach out privately. We take all security vulnerabilities seriously and will work to resolve the issue promptly.
+Please **do not** put the details of a security problem in a public issue.
+
+[Open an issue](https://github.com/Khaledbahaaeldin/Budzy/issues/new) that only says you found a security problem, without explaining it. We will agree on a private way to share the rest, and credit you in the release notes if you like.
+
+## Checking a download
+
+Every release lists the SHA-256 of the APK and of its signing certificate. If either is different, do not install the file, and please tell us.
