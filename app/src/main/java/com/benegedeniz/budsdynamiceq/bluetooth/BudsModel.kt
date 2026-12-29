@@ -169,6 +169,24 @@ enum class BudsModel(
         supportsAncLevel = true,
         maxAncLevel = 1
     ),
+    /**
+     * The open-ear clip-on pair: no noise control of any kind. Its commands follow GalaxyBudsClient's notes on SM-U600;
+     * not tried on a real pair yet. Samsung's head gestures run inside the earbuds, and nothing says whether they share their motion data.
+     */
+    BUDS_ON(
+        displayNameRes = com.benegedeniz.budsdynamiceq.R.string.model_buds_on,
+        supportsAdaptiveNC = false,
+        supportsTransparencyNC = false,
+        supportsConversationDetection = false,
+        supportsFitTest = false,
+        supportsHeadGestures = false,
+        isExperimentalGestures = false,
+        supportsFmgRingWhileWearing = true,
+        supportsDoubleTapEdge = false,
+        supportsCustomEqualizer = true,
+        supportsAnc = false,
+        supportsOneEarbudNoiseControl = false
+    ),
     BUDS_PRO(
         displayNameRes = com.benegedeniz.budsdynamiceq.R.string.model_buds_pro,
         supportsAdaptiveNC = false,
@@ -277,6 +295,12 @@ enum class BudsModel(
     /** Buds, Buds+, Buds Live and Buds Pro; see [OlderBuds]. */
     val isOlder: Boolean get() = wire != BudsWire.MODERN
 
+    /** False for open-ear pairs, which have no noise modes to switch between. */
+    val hasNoiseControl: Boolean get() = supportsAnc || supportsTransparencyNC || supportsAdaptiveNC
+
+    /** The equalizer mode that plays the custom bands. */
+    val customEqualizerMode: Byte get() = if (this == BUDS_ON) 6 else 7
+
     /** Pairs that can let sound in while only one earbud is worn. */
     val allowsAmbientWithOneEarbud: Boolean
         get() = this == BUDS_3_PRO || this == BUDS_4_PRO || this == BUDS_PLUS || this == BUDS
@@ -290,6 +314,7 @@ enum class BudsModel(
 
     /** What a noise button should do on pairs without noise cancelling; null leaves it to the usual cycle. */
     fun ambientToggle(current: NoiseControlMode?): NoiseControlMode? = when {
+        !hasNoiseControl -> NoiseControlMode.OFF
         supportsAnc -> null
         current == NoiseControlMode.TRANSPARENT -> NoiseControlMode.OFF
         else -> NoiseControlMode.TRANSPARENT
@@ -309,6 +334,7 @@ enum class BudsModel(
                 has("Buds2") -> BUDS_2
                 has("Buds FE") -> BUDS_FE
                 has("Buds Core") -> BUDS_CORE
+                has("Buds On") -> BUDS_ON
                 has("Buds Pro") -> BUDS_PRO
                 has("Buds Live") -> BUDS_LIVE
                 has("Buds+") -> BUDS_PLUS

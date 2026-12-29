@@ -192,6 +192,11 @@ enum class BudsFinish(
         BudsModel.BUDS_3_FE, R.string.finish_gray, R.drawable.bud_buds_3_fe_gray_left, R.drawable.bud_buds_3_fe_gray_right,
         colors = listOf(0xFFD2D3D2), ids = setOf(348),
     ),
+    // White (364) and beige (365) exist in Samsung's software, but only black is on sale.
+    BUDS_ON_BLACK(
+        BudsModel.BUDS_ON, R.string.finish_black, R.drawable.bud_buds_on_black_left, R.drawable.bud_buds_on_black_right,
+        colors = listOf(0xFF17181A), ids = setOf(363),
+    ),
     BUDS_4_WHITE(
         BudsModel.BUDS_4, R.string.finish_white, R.drawable.bud_buds_4_white_left, R.drawable.bud_buds_4_white_right,
         colors = listOf(0xFFECEEF0), ids = setOf(356),

@@ -485,7 +485,7 @@ class BudsController(
         // Follow up with EQ packet to commit the DSP table updates
         val eqPacket = packet(
             SppPacketEncoder.MSG_ID_EQUALIZER,
-            byteArrayOf(preset.payloadByte)
+            byteArrayOf(effectiveModel.value.customEqualizerMode)
         )
         packetQueue.trySend(eqPacket)
         Log.i(TAG, "Queued DSP commit packet for custom EQ slot ${preset.name}")
@@ -501,6 +501,7 @@ class BudsController(
     fun sendNoiseControl(mode: NoiseControlMode?) {
         if (mode == null || mode == NoiseControlMode.IGNORE) return
         val model = effectiveModel.value
+        if (!model.hasNoiseControl) return
         // An older pair would misread a mode it does not have, so a rule or gesture asking for one is ignored.
         val command = if (model.isOlder) OlderBuds.noiseCommand(model, mode) ?: return else null
 

@@ -15,7 +15,7 @@ val BudsUiState.anyWorn: Boolean
     get() = isConnected && (placementL == PlacementState.WEARING || placementR == PlacementState.WEARING)
 
 val BudsUiState.currentMode: NoiseControlMode
-    get() = activeNoiseControl ?: NoiseControlMode.OFF
+    get() = activeNoiseControl?.takeIf { effectiveModel.hasNoiseControl } ?: NoiseControlMode.OFF
 
 /** Ordered from closed off to open, so neighbours in the row are neighbours in sound. */
 fun availableModes(model: BudsModel): List<NoiseControlMode> = buildList {

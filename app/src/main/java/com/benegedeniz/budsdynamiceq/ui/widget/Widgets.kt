@@ -145,13 +145,16 @@ private fun Surface(padding: Dp, action: Action?, content: @Composable () -> Uni
 fun NoiseControlContent(buds: BudsUiState, art: EarbudArt?) {
     val size = LocalSize.current
     val open = actionStartActivity<MainActivity>()
+    // Without noise modes the batteries are the most useful thing to show.
+    val hasModes = buds.effectiveModel.hasNoiseControl
     when {
+        !hasModes && size.width < 200.dp -> BatteryContent(buds)
         size.width < 200.dp -> CycleContent(buds)
-        size.height < 104.dp && buds.isConnected -> Surface(8.dp, null) { Modes(buds, size.width - 16.dp, (size.height - 16.dp).coerceIn(40.dp, 64.dp)) }
+        hasModes && size.height < 104.dp && buds.isConnected -> Surface(8.dp, null) { Modes(buds, size.width - 16.dp, (size.height - 16.dp).coerceIn(40.dp, 64.dp)) }
         else -> Surface(if (size.height < 104.dp) 8.dp else 14.dp, open) {
             Column(GlanceModifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
                 Header(buds, art, open)
-                if (buds.isConnected) {
+                if (hasModes && buds.isConnected) {
                     Spacer(GlanceModifier.height(12.dp))
                     Modes(buds, size.width - 28.dp, 60.dp)
                 }

@@ -110,26 +110,28 @@ class BudsPacketParser(
                     deviceState.chargingCase.value = (lInCase || rInCase || deviceState.batteryCase.value > 0) && ((chargingStatus and 1) == 1 || (chargingStatus and 2) == 2)
                 }
             }
-            if (payloadSize > 12) {
+            // Open-ear pairs keep other settings in the bytes that hold the noise settings of everyone else.
+            val hasNoiseControl = model.hasNoiseControl
+            if (hasNoiseControl && payloadSize > 12) {
                 val ncModeVal = payload[12].toInt() and 0xFF
                 val ncMode = NoiseControlMode.entries.find { it.payloadByte.toInt() == ncModeVal }
                 if (ncMode != null) {
                     controller.confirmNcMode(ncMode)
                 }
             }
-            if (payloadSize > 23) {
+            if (hasNoiseControl && payloadSize > 23) {
                 deviceState.ambientSoundVolume.value = payload[23].toInt() and 0xFF
             }
-            if (payloadSize > 24) {
+            if (hasNoiseControl && payloadSize > 24) {
                 deviceState.ancLevel.value = payload[24].toInt() and 0xFF
             }
-            if (payloadSize > 26) {
+            if (hasNoiseControl && payloadSize > 26) {
                 deviceState.conversationDetectionEnabled.value = payload[26].toInt() == 1
             }
-            if (payloadSize > 28) {
+            if (hasNoiseControl && payloadSize > 28) {
                 deviceState.oneEarbudNoiseControlEnabled.value = payload[28].toInt() == 1
             }
-            if (payloadSize > 33) {
+            if (hasNoiseControl && payloadSize > 33) {
                 deviceState.useAmbientSoundDuringCalls.value = payload[33].toInt() == 1
             }
             if (payloadSize > 34) {
@@ -159,7 +161,8 @@ class BudsPacketParser(
         } else if (msgId == 0x26.toByte()) { // DEBUG_GET_ALL_DATA
             var swLength = 3
             if (payloadSize >= 22) {
-                val isNewGen = payload[2] == 0x52.toByte() && (payload[3] == 0x36.toByte() || payload[3] == 0x35.toByte() || payload[3] == 0x34.toByte()) // "R6x", "R5x", or "R4x"
+                val isNewGen = payload[2] == 0x52.toByte() && (payload[3] == 0x36.toByte() || payload[3] == 0x35.toByte() || payload[3] == 0x34.toByte()) || // "R6x", "R5x", or "R4x"
+                    payload[2] == 0x55.toByte() && payload[3] == 0x36.toByte() // "U6x"
                 if (isNewGen) {
                     swLength = 20
                 }
@@ -169,6 +172,7 @@ class BudsPacketParser(
                 val ch4 = payload[4].toInt().toChar()
                 val prefix = "$ch2$ch3$ch4"
                 val detected = when {
+                    prefix.startsWith("U60") -> BudsModel.BUDS_ON
                     prefix.startsWith("R64") -> BudsModel.BUDS_4_PRO
                     prefix.startsWith("R63") -> BudsModel.BUDS_3_PRO
                     prefix.startsWith("R54") -> BudsModel.BUDS_4

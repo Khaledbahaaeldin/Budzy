@@ -57,7 +57,7 @@ class NotificationManagerHelper(private val context: Context) {
     fun expanded(words: Context, buds: BudsUiState, name: String, rule: String?, picture: Bitmap?) = RemoteViews(context.packageName, R.layout.notification_expanded).apply {
         setImageViewBitmap(R.id.note_picture, picture)
         setTextViewText(R.id.note_title, name)
-        setTextViewText(R.id.note_text, rule ?: words.getString(buds.currentMode.displayNameRes))
+        setTextViewText(R.id.note_text, rule ?: words.getString(if (buds.effectiveModel.hasNoiseControl) buds.currentMode.displayNameRes else R.string.home_open_ear))
         removeAllViews(R.id.note_batteries)
         val density = context.resources.displayMetrics.density
         listOf(R.string.home_left to buds.batteryL, R.string.home_right to buds.batteryR, R.string.buds_case to buds.batteryCase).forEach { (label, value) ->
@@ -75,7 +75,7 @@ class NotificationManagerHelper(private val context: Context) {
             )
         }
         removeAllViews(R.id.note_modes)
-        availableModes(buds.effectiveModel).forEach { mode ->
+        if (buds.effectiveModel.hasNoiseControl) availableModes(buds.effectiveModel).forEach { mode ->
             addView(
                 R.id.note_modes,
                 RemoteViews(context.packageName, if (mode == buds.currentMode) R.layout.note_mode_on else R.layout.note_mode_off).apply {

@@ -219,6 +219,40 @@ function budsCore({ gloss, face, soft }) {
   const fin = pebble({ radii: [.9, .95, 1.02, 1.13, 1.3, 1.0, .85, .8, .78, .8, .84, .87, .88, .87, .85, .86], front: .13, back: .2, groove: 0 }, inner, inner); fin.position.z = -.15; G.add(fin);
   G.add(tip([-.3, -.26, -.34], [-.7, -.4, -.6], .92, inner, plastic(soft, .6))); contacts(G, b, .32, .02); return G;
 }
+/**
+ * Buds On: a clip instead of a plug. A speaker ball and a battery ball sit side by side, and a flexible band arches from one to the other.
+ * The battery ball is cut off flat on its far side; that is the touch face.
+ */
+function budsOn({ ball, ring, band, sensor }) {
+  const G = new THREE.Group(), shell = plastic(ball, .44, .12), matte = plastic(ring, .55, .05), strap = plastic(band, .5, .1), dark = plastic('#060708', .6);
+  const speaker = pebble({ radii: superellipse(.48, .49, 2), front: .47, back: .47, groove: 0 }, shell, shell); speaker.position.set(-.47, -.34, 0); G.add(speaker);
+  // The battery ball, turned around the axis that runs to the touch face. Rows are [along the axis, radius, squareness].
+  const tilt = -.24, at = V(.49, -.31, 0), turned = (rows, mat) => {
+    const curve = new THREE.CatmullRomCurve3(rows.map(r => V(...r)), false, 'centripetal'), n = 96;
+    const mesh = loft(t => { const { x: along, y: r, z: e } = curve.getPoint(t); return Array.from({ length: n }, (_, j) => {
+      const a = -j / n * 2 * Math.PI, u = r * sgnPow(Math.cos(a), 2 / e), v = r * sgnPow(Math.sin(a), 2 / e);
+      return [at.x + along * Math.cos(tilt) - u * Math.sin(tilt), at.y + along * Math.sin(tilt) + u * Math.cos(tilt), v]; }); }, 72, false, mat);
+    // Each row repeats its first point, so share the normal across that join.
+    const nr = mesh.geometry.attributes.normal; for (let i = 0; i <= 72; i++) { const a = i * (n + 1), b = a + n, m = V(nr.getX(a) + nr.getX(b), nr.getY(a) + nr.getY(b), nr.getZ(a) + nr.getZ(b)).normalize(); nr.setXYZ(a, m.x, m.y, m.z); nr.setXYZ(b, m.x, m.y, m.z); }
+    G.add(mesh); return mesh; };
+  const R = .47, round = Array.from({ length: 10 }, (_, i) => { const a = i / 9 * 1.62; return [-R * Math.cos(a), Math.max(.002, R * Math.sin(a)), 2]; });
+  const battery = turned(round, shell), belt = turned([[.02, .468, 2], [.08, .47, 2.04], [.15, .468, 2.1], [.2, .462, 2.16]], matte);
+  turned([[.198, .455, 2.16], [.215, .468, 2.2], [.28, .45, 2.3], [.325, .428, 2.36], [.35, .395, 2.4], [.362, .33, 2.4], [.366, .2, 2.3], [.367, .002, 2.2]], shell);
+  // The band: a wide flat strap over the speaker ball that narrows into a stalk on the battery ball.
+  const path = new THREE.CatmullRomCurve3([[-.9, -.74], [-.955, -.45], [-.93, -.1], [-.77, .27], [-.41, .59], [.08, .74], [.5, .64], [.71, .4], [.7, .1], [.62, -.1]].map(([x, y]) => V(x, y, 0)));
+  const rows = 160, strip = loft(t => {
+    const c = path.getPointAt(t), d = path.getTangentAt(t), s = THREE.MathUtils.smoothstep(t, .12, .8), foot = THREE.MathUtils.smoothstep(t, .86, 1), near = Math.min(1, t * path.getLength() / .13);
+    const wide = (.23 - .1 * s + .07 * foot) * Math.max(.02, (1 - (1 - near) ** 2.6) ** (1 / 2.6)), thick = (.055 + .06 * s + .06 * foot) * Math.max(.1, Math.sqrt(1 - (1 - Math.min(1, near * 2.2)) ** 2));
+    return Array.from({ length: 48 }, (_, j) => { const a = -j / 48 * 2 * Math.PI, u = thick * sgnPow(Math.sin(a), .75), w = wide * sgnPow(Math.cos(a), .75); return [c.x - d.y * u, c.y + d.x * u, w]; });
+  }, rows, false, strap); G.add(strip);
+  // The round vent at the free end of the band.
+  const end = path.getPointAt(.115), out = path.getTangentAt(.115), away = V(-out.y, out.x, 0);
+  for (const [r, lift, mat] of [[.165, .058, dark], [.145, .062, grille('#6a6d73', '#08090a', 5)]]) { const m = new THREE.Mesh(new THREE.CircleGeometry(r, 48), mat); m.quaternion.setFromUnitVectors(V(0, 0, 1), away); m.position.copy(end).addScaledVector(away, lift); G.add(m); }
+  // Vents on the speaker ball, a microphone in the belt, and the metal wear sensor.
+  for (const [x, y, roll] of [[-.53, .02, -.05], [-.33, -.01, .3], [-.68, -.68, .4], [-.61, -.715, .3]]) G.add(patch(speaker, { x, y, w: .017, h: .05, roll, lift: .003 }, dark));
+  G.add(patch(belt, { x: .585, y: -.34, w: .05, h: .062, lift: .012 }, dark)); G.add(patch(battery, { x: .31, y: -.56, w: .062, h: .07, roll: .3, lift: .01 }, metal(sensor, .35)));
+  for (const y of [-.42, -.2]) G.add(patch(battery, { x: .3, y, w: .035, lift: .01, back: true }, GOLD())); return G;
+}
 /** The head shared by the stemmed pairs: an egg leaning towards the ear. */
 const HEAD = [.6, .62, .66, .68, .68, .69, .73, .79, .84, .86, .82, .74, .66, .6, .57, .58];
 const HEAD_OPEN = [.6, .62, .66, .68, .68, .69, .73, .8, .87, .92, .9, .8, .68, .6, .57, .58];
@@ -267,6 +301,7 @@ function openEar(G, b, soft) {
 /** Resting pose [pitch, yaw, roll]: left shows its touch face, right turns to show what goes in the ear. */
 const PEBBLE_POSE = { L: [-.1, .5, .12], R: [.15, -2.7, .2] };
 const LIVE_POSE = { L: [-.08, .4, -.18], R: [.08, -.5, .2] };
+const CLIP_POSE = { L: [.1, -.5, .04], R: [.12, -.42, -.06] };
 const STEM_POSE = { L: [-.06, .3, .1], R: [.06, -2.65, .12] };
 /** Every colour each pair was sold in. The first one stands in until the colour is known. */
 const FINISHES = {
@@ -335,6 +370,9 @@ const FINISHES = {
     black: { head: '#3f434b', stem: '#444850', soft: '#2f3238', tipped: true, roughness: .42 },
     gray: { head: '#d2d3d2', stem: '#cfd0cf', soft: '#3a3c42', tipped: true, roughness: .42 },
   }],
+  buds_on: [budsOn, {
+    black: { ball: '#17181a', ring: '#101113', band: '#1b1c1e', sensor: '#9a9da2' },
+  }],
   buds_4: [blade4, {
     white: { head: '#eceef0', soft: '#e0e2e5', blade: '#c3c5ca', tipped: false },
     black: { head: '#2b2f33', soft: '#26292d', blade: '#8d9097', tipped: false },
@@ -349,7 +387,7 @@ const SHAPES = {
   buds: { pose: PEBBLE_POSE, size: .84 }, buds_plus: { pose: PEBBLE_POSE, size: .84 }, buds_live: { pose: LIVE_POSE, size: .98 },
   buds_pro: { pose: { L: [-.1, .3, .12], R: PEBBLE_POSE.R }, size: .84 }, buds_2: { pose: PEBBLE_POSE, size: .88 },
   buds_2_pro: { pose: PEBBLE_POSE, size: .9 }, buds_fe: { pose: PEBBLE_POSE, size: .9 }, buds_core: { pose: PEBBLE_POSE, size: .86 }, buds_3: { pose: STEM_POSE, size: .92 },
-  buds_3_pro: { pose: STEM_POSE, size: .92 }, buds_3_fe: { pose: STEM_POSE, size: .92 }, buds_4: { pose: STEM_POSE, size: .93 },
+  buds_3_pro: { pose: STEM_POSE, size: .92 }, buds_3_fe: { pose: STEM_POSE, size: .92 }, buds_on: { pose: CLIP_POSE, size: 1 }, buds_4: { pose: STEM_POSE, size: .93 },
   buds_4_pro: { pose: STEM_POSE, size: .915 },
 };
 /** One entry per model and finish, named like the files: buds_2_pro_graphite. */

@@ -79,6 +79,18 @@ class OutsideRenderTest {
         draw(name, runBlocking { widget.compose(context, size = DpSize(width.dp, height.dp)) }, width, height)
     }
 
+    private val open get() = buds.copy(effectiveModel = BudsModel.BUDS_ON, savedFinish = null)
+    private fun openArt() = runBlocking { loadEarbuds(context.resources, BudsFinish.BUDS_ON_BLACK) }
+
+    @Test fun openWide() = widget("widget-open-wide", 380, 170) { NoiseControlContent(open, openArt()) }
+    @Test fun openStrip() = widget("widget-open-strip", 380, 72) { NoiseControlContent(open, openArt()) }
+    @Test fun openSmall() = widget("widget-open-small", 170, 170) { NoiseControlContent(open, openArt()) }
+    @Test fun openNotification() {
+        val views = NotificationManagerHelper(context).expanded(context, open, "Buds On", null, pairPicture(openArt(), 96))
+        val texts = texts(draw("note-open", views, 340, null, 0xFFF6FBFC.toInt()))
+        assertTrue("$texts", "Open ear" in texts && "ANC" !in texts)
+    }
+
     private fun art() = runBlocking { loadEarbuds(context.resources, BudsFinish.BUDS_2_PRO_VIOLET) }
 
     private fun texts(view: View): List<String> = when (view) {

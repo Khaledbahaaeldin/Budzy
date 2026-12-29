@@ -320,7 +320,7 @@ internal fun EarbudMenuItems(buds: BudsUiState, onColor: () -> Unit, onModel: ()
     Column(Modifier.width(270.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         MenuGroup(
             listOfNotNull(
-                if (buds.finish != null) MenuItem(R.string.change_color, Icons.Rounded.Palette, onColor) else null,
+                if (buds.hasFinishChoice) MenuItem(R.string.change_color, Icons.Rounded.Palette, onColor) else null,
                 MenuItem(R.string.change_model, Icons.Rounded.DevicesOther, onModel),
             )
         )

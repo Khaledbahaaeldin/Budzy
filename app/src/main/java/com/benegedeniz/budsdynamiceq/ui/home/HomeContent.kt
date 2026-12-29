@@ -184,7 +184,7 @@ fun HomeContent(ui: HomeUi, actions: HomeActions, modifier: Modifier = Modifier)
             }
 
             if (buds.isConnected) {
-                item("modes") {
+                if (model.hasNoiseControl) item("modes") {
                     Column(Modifier.homeWidth().padding(top = 18.dp)) {
                         ModeGroup(modes, buds.currentMode, buds::canUse, actions.onMode)
                         SpringVisibility(buds.currentMode == NoiseControlMode.TRANSPARENT && model.supportsTransparentVolume) {
@@ -220,7 +220,7 @@ fun HomeContent(ui: HomeUi, actions: HomeActions, modifier: Modifier = Modifier)
             }
 
             item("tiles") { HomeTiles(ui, actions, Modifier.homeWidth().padding(top = 26.dp)) }
-            item("automatic") { AutomaticSettings(ui, actions, Modifier.homeWidth().padding(top = 28.dp)) }
+            if (model.hasNoiseControl) item("automatic") { AutomaticSettings(ui, actions, Modifier.homeWidth().padding(top = 28.dp)) }
             item("more") { MoreSettings(buds, actions, Modifier.homeWidth().padding(top = 28.dp)) }
         }
 
@@ -283,12 +283,13 @@ private fun HeroText(ui: HomeUi) {
         MaterialTheme.motionScheme.defaultSpatialSpec(), label = "nameWidth",
     )
     val name = when {
-        buds.isConnected -> stringResource(mode.displayNameRes)
+        buds.isConnected -> stringResource(if (buds.effectiveModel.hasNoiseControl) mode.displayNameRes else R.string.home_open_ear)
         buds.isConnecting -> stringResource(R.string.connecting)
         else -> stringResource(R.string.buds_disconnected)
     }
     val detail = when {
         !buds.isConnected -> ui.deviceName ?: stringResource(R.string.choose_your_galaxy_buds)
+        !buds.effectiveModel.hasNoiseControl -> stringResource(R.string.home_open_ear_detail)
         !buds.anyWorn -> stringResource(R.string.home_wear_to_switch)
         !buds.bothWorn && !buds.oneEarbudNoiseControlEnabled -> stringResource(R.string.home_wear_both)
         else -> stringResource(

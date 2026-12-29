@@ -54,6 +54,18 @@ class HomeRenderModelsTest {
     }
 
     @Test
+    fun budsOnShowNoNoiseControl() {
+        stage.show()
+        use(BudsModel.BUDS_ON)
+        stage.shoot("model-buds_on")
+        rule.onAllNodesWithText("Open ear").assertCountEquals(1)
+        rule.onAllNodesWithText("ANC").assertCountEquals(0)
+        rule.onNodeWithTag("home_list").performScrollToIndex(4)
+        rule.mainClock.advanceTimeBy(1000)
+        stage.shoot("model-buds_on-settings")
+    }
+
+    @Test
     fun olderPairsOnlyShowWhatTheyHave() {
         stage.show()
         for (model in listOf(BudsModel.BUDS, BudsModel.BUDS_LIVE)) {

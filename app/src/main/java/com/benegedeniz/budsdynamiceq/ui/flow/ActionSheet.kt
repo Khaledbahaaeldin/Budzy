@@ -46,7 +46,7 @@ import kotlinx.coroutines.withContext
 /** Every action this model can do, in the groups the sheet shows. */
 internal fun actionGroups(model: BudsModel, forbidden: List<GestureAction> = emptyList()): List<Pair<Int, List<GestureAction>>> = listOf(
     R.string.action_group_media to listOf(PLAY_PAUSE, PLAY, PAUSE, NEXT_TRACK, PREVIOUS_TRACK, MODIFY_VOLUME_INCREASE, MODIFY_VOLUME_DECREASE, SET_VOLUME, ANNOUNCE_TRACK),
-    R.string.action_group_noise_controls to listOfNotNull(
+    R.string.action_group_noise_controls to if (!model.hasNoiseControl) emptyList() else listOfNotNull(
         NC_TOGGLE, NC_ACTIVE, NC_TRANSPARENT.takeIf { model.supportsTransparencyNC }, NC_ADAPTIVE.takeIf { model.supportsAdaptiveNC }, NC_OFF,
     ),
     R.string.action_group_system to listOf(ACCEPT_CALL, REJECT_CALL, VOICE_ASSISTANT, READ_NOTIFICATIONS, LAUNCH_APP, SPEAK_TEXT),
