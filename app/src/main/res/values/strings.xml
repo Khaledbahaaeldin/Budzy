@@ -242,7 +242,7 @@
     <string name="intro_gestures_title">Nod, shake, look away</string>
     <string name="intro_gestures_text">Play, skip, answer a call or switch noise control with your head.</string>
     <string name="intro_wearable_title">Turn off Galaxy Wearable</string>
-    <string name="intro_wearable_text">Both apps talk to the same sensor. Turn it off or uninstall it so they do not clash.</string>
+    <string name="intro_wearable_text">Samsung\'s app takes the earbuds back, and the connection drops. Turn off or uninstall Galaxy Wearable and its Galaxy Buds add-on.</string>
     <string name="intro_ready_text">Next, Budzy needs two permissions to find your earbuds.</string>
     <string name="skip">Skip</string>
     <string name="setup_title">Two permissions, then your earbuds</string>
@@ -272,6 +272,13 @@
     <string name="connecting_hint">Keep the case open and close to your phone.</string>
     <string name="connect_failed">No answer</string>
     <string name="connect_failed_text">Open the case next to your phone, then try again.</string>
+    <string name="connect_dropped">Connection dropped</string>
+    <string name="connect_dropped_app">%1$s seems to take your earbuds back. Turn it off in its settings, then try again.</string>
+    <string name="connect_dropped_text">Your earbuds answered, then left. Another app or device may be using them. If you have Galaxy Wearable, turn it off, then try again.</string>
+    <string name="connect_failed_app">If that does not help, turn off %1$s.</string>
+    <string name="connecting_again">The connection dropped. Connecting again.</string>
+    <string name="app_settings">Open app settings</string>
+    <string name="home_dropped">The connection keeps dropping. Tap Connect to see why.</string>
     <string name="try_again">Try again</string>
     <string name="other_earbuds">Other earbuds</string>
     <string name="model_title">Which model?</string>

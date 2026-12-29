@@ -242,7 +242,7 @@
     <string name="intro_gestures_title">Baş əyin, silkələyin, çevirin</string>
     <string name="intro_gestures_text">Başınızla oxudun, keçin, zəngə cavab verin və ya səs-küy nəzarətini dəyişin.</string>
     <string name="intro_wearable_title">Galaxy Wearable-ı söndürün</string>
-    <string name="intro_wearable_text">Hər iki tətbiq eyni sensorla işləyir. Toqquşmasınlar deyə onu söndürün və ya silin.</string>
+    <string name="intro_wearable_text">Samsung tətbiqi qulaqlıqları geri götürür və bağlantı kəsilir. Galaxy Wearable-ı və onun Galaxy Buds əlavəsini söndürün və ya silin.</string>
     <string name="intro_ready_text">İndi Budzy-yə qulaqlıqlarınızı tapmaq üçün iki icazə lazımdır.</string>
     <string name="skip">Keç</string>
     <string name="setup_title">İki icazə, sonra qulaqlıqlarınız</string>
@@ -272,6 +272,13 @@
     <string name="connecting_hint">Qutunu açıq və telefona yaxın saxlayın.</string>
     <string name="connect_failed">Cavab yoxdur</string>
     <string name="connect_failed_text">Qutunu telefonun yanında açın və yenidən cəhd edin.</string>
+    <string name="connect_dropped">Bağlantı kəsildi</string>
+    <string name="connect_dropped_app">Görünür, %1$s qulaqlıqları geri götürür. Onu ayarlarından söndürün və yenidən cəhd edin.</string>
+    <string name="connect_dropped_text">Qulaqlıqlar cavab verdi, sonra ayrıldı. Onları başqa tətbiq və ya cihaz istifadə edə bilər. Galaxy Wearable varsa, söndürün və yenidən cəhd edin.</string>
+    <string name="connect_failed_app">Kömək etməsə, %1$s tətbiqini söndürün.</string>
+    <string name="connecting_again">Bağlantı kəsildi. Yenidən qoşulur.</string>
+    <string name="app_settings">Tətbiq ayarlarını aç</string>
+    <string name="home_dropped">Bağlantı tez-tez kəsilir. Səbəbini görmək üçün Qoşul düyməsinə toxunun.</string>
     <string name="try_again">Yenidən cəhd et</string>
     <string name="other_earbuds">Başqa qulaqlıq</string>
     <string name="model_title">Hansı model?</string>

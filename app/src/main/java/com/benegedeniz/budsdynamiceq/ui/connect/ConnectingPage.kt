@@ -76,7 +76,7 @@ private const val GAP = 46f
 
 /** The whole wait for the earbuds, from the first search to their batteries. */
 @Composable
-fun ConnectingPage(buds: BudsUiState, name: String, onOther: () -> Unit, onCancel: () -> Unit, onRetry: () -> Unit, onDone: () -> Unit) {
+fun ConnectingPage(buds: BudsUiState, name: String, onOther: () -> Unit, onCancel: () -> Unit, onRetry: () -> Unit, onDone: () -> Unit, samsungApp: String? = null, onSamsungApp: () -> Unit = {}) {
     val isConnected = buds.isConnected
     // The search takes a moment to start, so silence only counts as a failure after a while.
     var gaveUp by remember { mutableStateOf(false) }
@@ -111,7 +111,7 @@ fun ConnectingPage(buds: BudsUiState, name: String, onOther: () -> Unit, onCance
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Statement(
-                    stringResource(if (isConnected) R.string.connected else if (gaveUp) R.string.connect_failed else R.string.connecting), name,
+                    stringResource(if (isConnected) R.string.connected else if (!gaveUp) R.string.connecting else if (buds.isDropping) R.string.connect_dropped else R.string.connect_failed), name,
                     Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }, size = 38,
                 )
                 if (isConnected) {
@@ -122,10 +122,17 @@ fun ConnectingPage(buds: BudsUiState, name: String, onOther: () -> Unit, onCance
                     }
                 } else {
                     Text(
-                        stringResource(if (gaveUp) R.string.connect_failed_text else R.string.connecting_hint),
+                        when {
+                            !gaveUp -> stringResource(if (buds.isDropping) R.string.connecting_again else R.string.connecting_hint)
+                            buds.isDropping && samsungApp != null -> stringResource(R.string.connect_dropped_app, samsungApp)
+                            buds.isDropping -> stringResource(R.string.connect_dropped_text)
+                            samsungApp != null -> stringResource(R.string.connect_failed_text) + " " + stringResource(R.string.connect_failed_app, samsungApp)
+                            else -> stringResource(R.string.connect_failed_text)
+                        },
                         style = MaterialTheme.typography.bodyLarge.copy(letterSpacing = 0.sp), color = scheme.onSurfaceVariant, textAlign = TextAlign.Center,
                         modifier = Modifier.padding(top = 8.dp, bottom = 12.dp).widthIn(max = 340.dp),
                     )
+                    if (gaveUp && samsungApp != null) Btn(stringResource(R.string.app_settings), onSamsungApp, kind = ButtonKind.TONAL)
                 }
             }
             Row(Modifier.widthIn(max = 592.dp).fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

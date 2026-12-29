@@ -20,6 +20,13 @@ object SppPacketEncoder {
     const val MSG_ID_AMBIENT_VOLUME: Byte = 132.toByte() // 0x84; Ambient sound volume
     const val MSG_ID_NOISE_REDUCTION_LEVEL: Byte = 131.toByte() // 0x83; ANC / Noise reduction level
 
+    const val MSG_ID_MANAGER_INFO: Byte = 136.toByte() // 0x88; who is connected
+
+    /** Introduces the app after the first full status, the way Samsung's app and GalaxyBudsClient do. */
+    fun managerInfo(androidSdk: Int): ByteArray = byteArrayOf(1, DEVICE_TYPE_SAMSUNG, androidSdk.toByte())
+
+    private const val DEVICE_TYPE_SAMSUNG: Byte = 1
+
     /**
      * Builds a Samsung SPP packet.
      * Packet structure for modern Buds (e.g., Buds 2, Buds Pro, Buds FE):

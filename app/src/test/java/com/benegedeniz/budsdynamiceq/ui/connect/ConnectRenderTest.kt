@@ -72,6 +72,25 @@ class ConnectRenderTest {
         assertTrue(retried)
     }
 
+    @Test fun aDroppingConnectionNamesTheAppBehindIt() {
+        var opened = false
+        rule.show(millis = 4000) {
+            ConnectingPage(searching.copy(isConnecting = false, isDropping = true, effectiveModel = BudsModel.BUDS_LIVE), "Galaxy Buds Live", {}, {}, {}, {}, "Galaxy Buds Live Manager") { opened = true }
+        }
+        rule.shoot("connecting-dropped")
+        rule.onNodeWithText("Connection dropped").assertExists()
+        rule.onNodeWithText("Open app settings").performClick()
+        assertTrue(opened)
+    }
+
+    @Test @Config(qualifiers = "ru-w360dp-h640dp-xhdpi", fontScale = 1.3f)
+    fun droppingSmallRussian() {
+        rule.show(dark = true, millis = 4000) {
+            ConnectingPage(searching.copy(isConnecting = false, isDropping = true), "Galaxy Buds Live", {}, {}, {}, {}, "Galaxy Buds Live Manager")
+        }
+        rule.shoot("connecting-dropped-ru-small-dark")
+    }
+
     @Test @Config(qualifiers = "ru-w360dp-h640dp-xhdpi", fontScale = 1.3f)
     fun connectedSmallRussian() {
         rule.show { ConnectingPage(wornBuds, "Galaxy Buds2 Pro", {}, {}, {}, {}) }

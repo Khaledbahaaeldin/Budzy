@@ -4,8 +4,10 @@ import android.annotation.SuppressLint
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothManager
-import android.bluetooth.BluetoothSocket
+import android.bluetooth.BluetoothProfile
 import android.content.Context
+import android.os.Build
+import android.os.SystemClock
 import android.util.Log
 import com.benegedeniz.budsdynamiceq.data.model.BudsFinish
 import com.benegedeniz.budsdynamiceq.data.model.EqPreset
@@ -13,12 +15,16 @@ import com.benegedeniz.budsdynamiceq.data.model.CustomEqualizer
 import com.benegedeniz.budsdynamiceq.data.model.EqRule
 import com.benegedeniz.budsdynamiceq.data.model.NoiseControlMode
 import com.benegedeniz.budsdynamiceq.data.model.FitTestResult
+import com.benegedeniz.budsdynamiceq.data.model.PlacementState
 import com.benegedeniz.budsdynamiceq.data.repository.DeviceStateRepository
 import com.benegedeniz.budsdynamiceq.data.repository.SettingsRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
@@ -26,15 +32,19 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import java.io.IOException
+import java.util.UUID
 
 class BudsController(
     private val context: Context,
     val deviceState: DeviceStateRepository,
-    val settingsRepo: SettingsRepository
+    val settingsRepo: SettingsRepository,
+    private val openLink: (BluetoothDevice, UUID) -> BudsLink = SocketLink::open,
+    private val retryDelayMs: Long = 2000,
 ) {
     companion object {
         private const val TAG = "BudsController"
@@ -43,7 +53,7 @@ class BudsController(
     private val bluetoothManager: BluetoothManager? = context.getSystemService(BluetoothManager::class.java)
     private val bluetoothAdapter: BluetoothAdapter? = bluetoothManager?.adapter
 
-    private var socket: BluetoothSocket? = null
+    @Volatile private var socket: BudsLink? = null
     @Volatile private var wire = BudsWire.MODERN
     private var connectionJob: Job? = null
     private val scope = CoroutineScope(Dispatchers.IO)
@@ -51,6 +61,7 @@ class BudsController(
 
     val isConnected = deviceState.isConnected.asStateFlow()
     val isConnecting = deviceState.isConnecting.asStateFlow()
+    val isDropping = deviceState.isDropping.asStateFlow()
     val savedDeviceMac = deviceState.savedDeviceMac.asStateFlow()
     val isSpatialActive = deviceState.isSpatialActive.asStateFlow()
     val isHomePageVisible = deviceState.isHomePageVisible
@@ -147,7 +158,7 @@ class BudsController(
                     continue
                 }
                 try {
-                    socket?.outputStream?.write(packet.data)
+                    socket?.output?.write(packet.data)
                     delay(250) // Hardware processing buffer time
                     if (packet.isNc) {
                         writeCustomEqFollowup()
@@ -257,6 +268,7 @@ class BudsController(
         }
     }
 
+    @Synchronized
     @SuppressLint("MissingPermission")
     fun startAutoConnect() {
         if (bluetoothAdapter == null || !bluetoothAdapter.isEnabled) {
@@ -283,6 +295,7 @@ class BudsController(
         }
     }
 
+    @Synchronized
     @SuppressLint("MissingPermission")
     fun connect(device: BluetoothDevice) {
         settingsRepo.saveMacAddress(device.address)
@@ -312,76 +325,143 @@ class BudsController(
         if (savedModel == BudsModel.UNKNOWN && wire == BudsWire.ORIGINAL) savedModel = BudsModel.BUDS
         deviceState.connectedModel.value = savedModel
 
-        connectionJob?.cancel()
+        val previous = connectionJob
+        previous?.cancel()
+        closeSocket()
+        deviceState.isConnecting.value = true
+        deviceState.isConnected.value = false
+        deviceState.isDropping.value = false
         connectionJob = scope.launch {
-            deviceState.isConnecting.value = true
-            deviceState.isConnected.value = false
-            
-            var connected = false
-            var attempts = 0
-            while (!connected && attempts < 5 && isActive) {
+            // An attempt that is still ending must not touch the new one.
+            withTimeoutOrNull(3000) { previous?.join() }
+            keepConnected(device)
+        }
+    }
+
+    /** Connects and listens, and connects again when the link drops, for as long as [ReconnectPolicy] allows. */
+    private suspend fun keepConnected(device: BluetoothDevice) {
+        val policy = ReconnectPolicy()
+        while (true) {
+            val link = tryLink(device)
+            val again = if (link == null) {
+                policy.retryAfterFailure()
+            } else {
+                val since = SystemClock.elapsedRealtime()
                 try {
-                    Log.d(TAG, "Attempting connection to ${device.address} (Attempt ${attempts + 1})")
-                    socket = device.createRfcommSocketToServiceRecord(wire.serviceUuid)
-                    socket?.connect()
-                    connected = true
+                    listen(link)
                 } catch (e: IOException) {
-                    attempts++
-                    Log.e(TAG, "Connection error: ${e.message}")
-                    closeSocket()
-                    if (attempts < 5) {
-                        kotlinx.coroutines.delay(2000)
-                    }
+                    Log.e(TAG, "Connection read error: ${e.message}")
+                } finally {
+                    release(link)
+                }
+                currentCoroutineContext().ensureActive()
+                val lasted = SystemClock.elapsedRealtime() - since
+                val inCase = listOf(deviceState.placementL.value, deviceState.placementR.value)
+                    .all { it == PlacementState.CASE || it == PlacementState.CLOSED_CASE }
+                policy.retryAfterDrop(lasted, isAudioConnected(), inCase).also {
+                    Log.w(TAG, "Link dropped after $lasted ms, trying again: $it")
                 }
             }
-            
-            if (!connected) {
-                deviceState.isConnected.value = false
-                deviceState.isConnecting.value = false
-                deviceState.isSpatialActive.value = false
-                deviceState.reset()
-                return@launch
+            val context = currentCoroutineContext()
+            synchronized(this) {
+                context.ensureActive()
+                deviceState.isDropping.value = policy.isDropping
+                // Connecting goes first: the service stops as soon as neither is true.
+                deviceState.isConnecting.value = again
+                onLinkGone()
+            }
+            if (!again) return
+            delay(retryDelayMs)
+        }
+    }
+
+    /** Opens a link, or returns null when the earbuds do not answer. */
+    private suspend fun tryLink(device: BluetoothDevice): BudsLink? {
+        var link: BudsLink? = null
+        try {
+            link = openLink(device, wire.serviceUuid)
+            socket = link
+            // Whoever replaces this attempt cancels it first and then closes the socket, so one of the two always ends it.
+            currentCoroutineContext().ensureActive()
+            link.connect()
+            currentCoroutineContext().ensureActive()
+            return link
+        } catch (e: IOException) {
+            Log.e(TAG, "Connection error: ${e.message}")
+            link?.let(::release)
+            return null
+        } catch (e: CancellationException) {
+            link?.let(::release)
+            throw e
+        }
+    }
+
+    private suspend fun listen(link: BudsLink) {
+        val context = currentCoroutineContext()
+        synchronized(this) {
+            context.ensureActive()
+            lastConnectedTime = System.currentTimeMillis()
+            deviceState.isConnected.value = true
+            deviceState.isConnecting.value = false
+        }
+        Log.i(TAG, "Connected to Galaxy Buds.")
+
+        packetQueue.trySend(packet(0x26.toByte(), byteArrayOf()))
+        if (wire == BudsWire.MODERN) disableHardwareAutoPause()
+
+        var greeted = false
+        val buffer = ByteArray(4096)
+        var index = 0
+        while (currentCoroutineContext().isActive) {
+            val bytes = link.input.read(buffer, index, buffer.size - index)
+            if (bytes == -1) break
+            index += bytes
+
+            val processed = SppFrames.read(buffer, index, wire) { msgId, payload ->
+                packetParser.parsePacket(msgId, payload, payload.size)
+                if (msgId == 0x61.toByte() && !greeted) {
+                    greeted = true
+                    sendSppPacket(SppPacketEncoder.MSG_ID_MANAGER_INFO, SppPacketEncoder.managerInfo(Build.VERSION.SDK_INT))
+                }
             }
 
-            try {
-                deviceState.isConnected.value = true
-                deviceState.isConnecting.value = false
-                lastConnectedTime = System.currentTimeMillis()
-                Log.i(TAG, "Connected to Galaxy Buds.")
-
-                packetQueue.trySend(packet(0x26.toByte(), byteArrayOf()))
-                if (wire == BudsWire.MODERN) disableHardwareAutoPause()
-
-                val buffer = ByteArray(4096)
-                var index = 0
-                while (isActive) {
-                    val bytes = socket?.inputStream?.read(buffer, index, buffer.size - index) ?: -1
-                    if (bytes == -1) break
-                    index += bytes
-
-                    val processed = SppFrames.read(buffer, index, wire) { msgId, payload ->
-                        packetParser.parsePacket(msgId, payload, payload.size)
-                    }
-
-                    if (processed > 0) {
-                        val remaining = index - processed
-                        System.arraycopy(buffer, processed, buffer, 0, remaining)
-                        index = remaining
-                    }
-                }
-            } catch (e: IOException) {
-                Log.e(TAG, "Connection read error: ${e.message}")
-            } finally {
-                closeSocket()
-                deviceState.isConnected.value = false
-                deviceState.isConnecting.value = false
-                deviceState.isSpatialActive.value = false
-                deviceState.reset()
-                keepAliveJob?.cancel()
+            if (processed > 0) {
+                val remaining = index - processed
+                System.arraycopy(buffer, processed, buffer, 0, remaining)
+                index = remaining
             }
         }
     }
 
+    /** Clears what only holds for one connection. */
+    private fun onLinkGone() {
+        deviceState.isConnected.value = false
+        deviceState.isSpatialActive.value = false
+        deviceState.reset()
+        keepAliveJob?.cancel()
+        ncRetryJob?.cancel()
+        lastSentEq = null
+        lastSentNcMode = null
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun isAudioConnected(): Boolean = try {
+        listOf(BluetoothProfile.A2DP, BluetoothProfile.HEADSET)
+            .any { bluetoothAdapter?.getProfileConnectionState(it) == BluetoothProfile.STATE_CONNECTED }
+    } catch (_: SecurityException) {
+        false
+    }
+
+    private fun release(link: BudsLink) {
+        try {
+            link.close()
+        } catch (e: IOException) {
+            Log.e(TAG, "Error closing socket: ${e.message}")
+        }
+        if (socket === link) socket = null
+    }
+
+    @Synchronized
     fun disconnect(forget: Boolean = false) {
         if (forget) {
             val mac = deviceState.savedDeviceMac.value
@@ -398,23 +478,16 @@ class BudsController(
         }
         synchronized(spatialConsumers) { spatialConsumers.clear() }
         stopSpatialSensor()
+        // Stays set after giving up, when the service ends itself through here, so the reason can still be shown.
+        if (deviceState.isConnected.value || deviceState.isConnecting.value) deviceState.isDropping.value = false
         connectionJob?.cancel()
         closeSocket()
-        deviceState.isConnected.value = false
         deviceState.isConnecting.value = false
-        deviceState.isSpatialActive.value = false
-        deviceState.reset()
-        lastSentEq = null
-        lastSentNcMode = null
+        onLinkGone()
     }
 
     private fun closeSocket() {
-        try {
-            socket?.close()
-        } catch (e: IOException) {
-            Log.e(TAG, "Error closing socket: ${e.message}")
-        }
-        socket = null
+        socket?.let(::release)
     }
 
     fun sendEqualizer(preset: EqPreset?) {
@@ -672,6 +745,12 @@ class BudsController(
     private var stopSpatialJob: Job? = null
     private var kickstartJob: Job? = null
 
+    /** Only pairs with head gestures use the motion sensor. The others are left alone, since they may not know these commands. */
+    private fun sendSensorCommand(msgId: Byte, payload: ByteArray) {
+        val model = effectiveModel.value
+        if (model == BudsModel.UNKNOWN || model.supportsHeadGestures) sendSppPacket(msgId, payload)
+    }
+
     fun startSpatialSensor(consumer: String = "default") {
         synchronized(spatialConsumers) {
             spatialConsumers.add(consumer)
@@ -694,8 +773,8 @@ class BudsController(
             deviceState.isSpatialActive.value = true
             Log.i(TAG, "Starting spatial sensor for consumer: $consumer (wasActive=$wasActive)")
             
-            packetQueue.trySend(packet(SppPacketEncoder.MSG_ID_SET_SPATIAL_AUDIO, byteArrayOf(1)))
-            packetQueue.trySend(packet(SppPacketEncoder.MSG_ID_SPATIAL_AUDIO_CONTROL, byteArrayOf(0)))
+            sendSensorCommand(SppPacketEncoder.MSG_ID_SET_SPATIAL_AUDIO, byteArrayOf(1))
+            sendSensorCommand(SppPacketEncoder.MSG_ID_SPATIAL_AUDIO_CONTROL, byteArrayOf(0))
             
             if (!wasActive || keepAliveJob?.isActive != true) {
                 keepAliveJob?.cancel()
@@ -703,7 +782,7 @@ class BudsController(
                     while (true) {
                         delay(2000)
                         if (deviceState.isSpatialActive.value) {
-                            packetQueue.trySend(packet(SppPacketEncoder.MSG_ID_SPATIAL_AUDIO_CONTROL, byteArrayOf(4)))
+                            sendSensorCommand(SppPacketEncoder.MSG_ID_SPATIAL_AUDIO_CONTROL, byteArrayOf(4))
                         }
                     }
                 }
@@ -716,23 +795,23 @@ class BudsController(
         deviceState.isSpatialActive.value = false
         keepAliveJob?.cancel()
         kickstartJob?.cancel()
-        packetQueue.trySend(packet(SppPacketEncoder.MSG_ID_SET_SPATIAL_AUDIO, byteArrayOf(0)))
-        packetQueue.trySend(packet(SppPacketEncoder.MSG_ID_SPATIAL_AUDIO_CONTROL, byteArrayOf(1)))
+        sendSensorCommand(SppPacketEncoder.MSG_ID_SET_SPATIAL_AUDIO, byteArrayOf(0))
+        sendSensorCommand(SppPacketEncoder.MSG_ID_SPATIAL_AUDIO_CONTROL, byteArrayOf(1))
         
         kickstartJob = scope.launch {
             delay(1500) 
             
             if (spatialConsumers.isNotEmpty()) {
                 deviceState.isSpatialActive.value = true
-                packetQueue.trySend(packet(SppPacketEncoder.MSG_ID_SET_SPATIAL_AUDIO, byteArrayOf(1)))
-                packetQueue.trySend(packet(SppPacketEncoder.MSG_ID_SPATIAL_AUDIO_CONTROL, byteArrayOf(0)))
+                sendSensorCommand(SppPacketEncoder.MSG_ID_SET_SPATIAL_AUDIO, byteArrayOf(1))
+                sendSensorCommand(SppPacketEncoder.MSG_ID_SPATIAL_AUDIO_CONTROL, byteArrayOf(0))
                 
                 keepAliveJob?.cancel()
                 keepAliveJob = scope.launch {
                     while (true) {
                         delay(2000)
                         if (deviceState.isSpatialActive.value) {
-                            packetQueue.trySend(packet(SppPacketEncoder.MSG_ID_SPATIAL_AUDIO_CONTROL, byteArrayOf(4)))
+                            sendSensorCommand(SppPacketEncoder.MSG_ID_SPATIAL_AUDIO_CONTROL, byteArrayOf(4))
                         }
                     }
                 }
@@ -756,8 +835,8 @@ class BudsController(
                 if (spatialConsumers.isNotEmpty()) return@launch
             }
             Log.i(TAG, "Stopping spatial sensor (no more consumers)")
-            packetQueue.trySend(packet(SppPacketEncoder.MSG_ID_SPATIAL_AUDIO_CONTROL, byteArrayOf(1)))
-            packetQueue.trySend(packet(SppPacketEncoder.MSG_ID_SET_SPATIAL_AUDIO, byteArrayOf(0)))
+            sendSensorCommand(SppPacketEncoder.MSG_ID_SPATIAL_AUDIO_CONTROL, byteArrayOf(1))
+            sendSensorCommand(SppPacketEncoder.MSG_ID_SET_SPATIAL_AUDIO, byteArrayOf(0))
             deviceState.isSpatialActive.value = false
             keepAliveJob?.cancel()
         }

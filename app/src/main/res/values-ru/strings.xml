@@ -242,7 +242,7 @@
     <string name="intro_gestures_title">Кивок, поворот, взгляд в сторону</string>
     <string name="intro_gestures_text">Включайте музыку, переключайте треки, отвечайте на звонки и меняйте режим шума головой.</string>
     <string name="intro_wearable_title">Отключите Galaxy Wearable</string>
-    <string name="intro_wearable_text">Оба приложения работают с одним датчиком. Отключите или удалите его, чтобы они не мешали друг другу.</string>
+    <string name="intro_wearable_text">Приложение Samsung забирает наушники, и связь прерывается. Отключите или удалите Galaxy Wearable и его дополнение для Galaxy Buds.</string>
     <string name="intro_ready_text">Теперь Budzy нужны два разрешения, чтобы найти наушники.</string>
     <string name="skip">Пропустить</string>
     <string name="setup_title">Два разрешения, затем наушники</string>
@@ -272,6 +272,13 @@
     <string name="connecting_hint">Держите футляр открытым рядом с телефоном.</string>
     <string name="connect_failed">Нет ответа</string>
     <string name="connect_failed_text">Откройте футляр рядом с телефоном и попробуйте ещё раз.</string>
+    <string name="connect_dropped">Связь прервалась</string>
+    <string name="connect_dropped_app">Похоже, %1$s забирает наушники себе. Отключите это приложение в его настройках и попробуйте ещё раз.</string>
+    <string name="connect_dropped_text">Наушники ответили, но связь прервалась. Возможно, их занимает другое приложение или устройство. Если у вас есть Galaxy Wearable, отключите его и попробуйте ещё раз.</string>
+    <string name="connect_failed_app">Если не поможет, отключите %1$s.</string>
+    <string name="connecting_again">Связь прервалась. Подключаемся снова.</string>
+    <string name="app_settings">Настройки приложения</string>
+    <string name="home_dropped">Связь постоянно прерывается. Нажмите «Подключить», чтобы узнать почему.</string>
     <string name="try_again">Повторить</string>
     <string name="other_earbuds">Другие наушники</string>
     <string name="model_title">Какая модель?</string>

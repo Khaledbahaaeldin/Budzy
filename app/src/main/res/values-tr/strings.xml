@@ -242,7 +242,7 @@
     <string name="intro_gestures_title">Başını salla, çevir, eğ</string>
     <string name="intro_gestures_text">Oynatın, atlayın, aramayı yanıtlayın veya gürültü kontrolünü başınızla değiştirin.</string>
     <string name="intro_wearable_title">Galaxy Wearable\'ı kapatın</string>
-    <string name="intro_wearable_text">İki uygulama da aynı sensörü kullanır. Çakışmamaları için onu kapatın veya kaldırın.</string>
+    <string name="intro_wearable_text">Samsung\'un uygulaması kulaklıkları geri alır ve bağlantı kopar. Galaxy Wearable\'ı ve Galaxy Buds eklentisini kapatın veya kaldırın.</string>
     <string name="intro_ready_text">Şimdi Budzy\'nin kulaklığınızı bulması için iki izin gerekiyor.</string>
     <string name="skip">Atla</string>
     <string name="setup_title">İki izin, sonra kulaklığınız</string>
@@ -272,6 +272,13 @@
     <string name="connecting_hint">Kutuyu açık ve telefonunuza yakın tutun.</string>
     <string name="connect_failed">Yanıt yok</string>
     <string name="connect_failed_text">Kutuyu telefonunuzun yanında açıp tekrar deneyin.</string>
+    <string name="connect_dropped">Bağlantı koptu</string>
+    <string name="connect_dropped_app">%1$s kulaklıkları geri alıyor gibi görünüyor. Ayarlarından kapatıp tekrar deneyin.</string>
+    <string name="connect_dropped_text">Kulaklıklar yanıt verdi, sonra ayrıldı. Başka bir uygulama veya cihaz kullanıyor olabilir. Galaxy Wearable varsa kapatıp tekrar deneyin.</string>
+    <string name="connect_failed_app">İşe yaramazsa %1$s uygulamasını kapatın.</string>
+    <string name="connecting_again">Bağlantı koptu. Yeniden bağlanılıyor.</string>
+    <string name="app_settings">Uygulama ayarlarını aç</string>
+    <string name="home_dropped">Bağlantı sürekli kopuyor. Nedenini görmek için Bağlan\'a dokunun.</string>
     <string name="try_again">Tekrar dene</string>
     <string name="other_earbuds">Diğer kulaklıklar</string>
     <string name="model_title">Hangi model?</string>

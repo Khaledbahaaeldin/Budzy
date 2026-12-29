@@ -13,6 +13,7 @@ import com.benegedeniz.budsdynamiceq.media.SongMetadata
 data class BudsUiState(
     val isConnected: Boolean = false,
     val isConnecting: Boolean = false,
+    val isDropping: Boolean = false,
     val savedDeviceMac: String? = null,
     val pairedDevices: List<BluetoothDevice> = emptyList(),
     

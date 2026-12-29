@@ -15,6 +15,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 class DeviceStateRepository {
     val isConnected = MutableStateFlow(false)
     val isConnecting = MutableStateFlow(false)
+    /** The earbuds answer, but the connection ends again within seconds. */
+    val isDropping = MutableStateFlow(false)
     val savedDeviceMac = MutableStateFlow<String?>(null)
     
     val isSpatialActive = MutableStateFlow(false)
@@ -77,7 +79,6 @@ class DeviceStateRepository {
     val activeNoiseControl = MutableStateFlow<NoiseControlMode?>(null)
 
     fun reset() {
-        isConnecting.value = false
         detectedFinish.value = null
         batteryL.value = -1
         batteryR.value = -1

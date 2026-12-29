@@ -31,10 +31,11 @@ class BudsViewModel(application: Application) : AndroidViewModel(application) {
     private val connectionState = combine(
         budsController.isConnected,
         budsController.isConnecting,
+        budsController.isDropping,
         budsController.savedDeviceMac,
         _pairedDevices
-    ) { isConnected, isConnecting, savedMac, paired ->
-        ConnectionGroup(isConnected, isConnecting, savedMac, paired)
+    ) { isConnected, isConnecting, isDropping, savedMac, paired ->
+        ConnectionGroup(isConnected, isConnecting, isDropping, savedMac, paired)
     }
 
     private val mediaState = combine(
@@ -129,6 +130,7 @@ class BudsViewModel(application: Application) : AndroidViewModel(application) {
         BudsUiState(
             isConnected = conn.isConnected,
             isConnecting = conn.isConnecting,
+            isDropping = conn.isDropping,
             savedDeviceMac = conn.savedMac,
             pairedDevices = conn.paired,
             
@@ -313,7 +315,7 @@ class BudsViewModel(application: Application) : AndroidViewModel(application) {
 
 // Internal data classes for grouped combine
 private data class ConnectionGroup(
-    val isConnected: Boolean, val isConnecting: Boolean, val savedMac: String?, val paired: List<BluetoothDevice>
+    val isConnected: Boolean, val isConnecting: Boolean, val isDropping: Boolean, val savedMac: String?, val paired: List<BluetoothDevice>
 )
 private data class MediaGroup(
     val metadata: com.benegedeniz.budsdynamiceq.media.SongMetadata?,

@@ -288,6 +288,7 @@ private fun HeroText(ui: HomeUi) {
         else -> stringResource(R.string.buds_disconnected)
     }
     val detail = when {
+        !buds.isConnected && buds.isDropping -> stringResource(if (buds.isConnecting) R.string.connecting_again else R.string.home_dropped)
         !buds.isConnected -> ui.deviceName ?: stringResource(R.string.choose_your_galaxy_buds)
         !buds.effectiveModel.hasNoiseControl -> stringResource(R.string.home_open_ear_detail)
         !buds.anyWorn -> stringResource(R.string.home_wear_to_switch)
