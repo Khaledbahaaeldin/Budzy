@@ -225,6 +225,8 @@ const Stage = (() => {
   }
   const GESTURES = { nod: ['pitch', [.5, -.08, .5, 0]], shake: ['yaw', [.55, -.55, .4, 0]], tilt: ['roll', [-.42, -.42, 0]] }; let moves = [];
   function gesture(name) { moves.forEach(clearTimeout); const [axis, steps] = GESTURES[name]; drift(8); moves = steps.map((v, i) => setTimeout(() => head[axis].to(v), i * 190)); }
+  /** One full turn, also while the pair sits in the menu bar. */
+  function twirl() { if (still.matches) return; yaw.to(yaw.t + TAU); pop.v = .8; pop.to(1, 4); wake(); }
   function tune(values) { values.forEach((v, i) => setTimeout(() => eq[i].to(v), still.matches ? 0 : i * 22)); }
   function setMode(m) { if (m === mode) return; const names = Object.keys(MODES); yaw.kick(names.indexOf(m) > names.indexOf(mode) ? -6 : 6); mode = m; restyle(); drift(); }
   function hold(el) { // drag the pair around; it keeps the speed of the finger and lands facing you
@@ -243,5 +245,5 @@ const Stage = (() => {
   const moved = new IntersectionObserver(() => { rested = false; follow = performance.now() + 250; wake(); }, { threshold: Array.from({ length: 101 }, (_, i) => i / 100) }); moved.observe(pin); moved.observe(finale);
 
   readColors(); size(); drift(20);
-  return { Spring, go, setMode, wear, gesture, tune, hold, start, drift, pathOf, everyFrame, still, make: n => gl && make(n), get scene() { return scene; }, get mode() { return mode; } };
+  return { Spring, go, setMode, wear, gesture, twirl, tune, hold, start, drift, pathOf, everyFrame, still, make: n => gl && make(n), get scene() { return scene; }, get mode() { return mode; } };
 })();

@@ -87,6 +87,11 @@
   ping.addEventListener('click', () => { ringing = !ringing; ping.setAttribute('aria-pressed', ringing); swapText($('span', ping), ringing ? 'Stop' : 'Start'); beat.to(ringing ? 1 : 0, ringing ? 9 : 0); if (still.matches) drawPing(); });
   new IntersectionObserver(([e]) => { if (!e.isIntersecting && ringing) ping.click(); }).observe(ping); drawPing();
 
+  /* ---------- the maker: says hi, and the earbuds in the menu turn to look ---------- */
+  const badge = $('.badge'), face = $('path', badge), hello = $('span', badge); let hiT = 0;
+  badge.addEventListener('click', () => { clearTimeout(hiT); badge.classList.add('hi'); face.setAttribute('d', Stage.pathOf('burst', 46)); swapText(hello, 'Hi!'); Stage.twirl(); hiT = setTimeout(() => { badge.classList.remove('hi'); face.setAttribute('d', Stage.pathOf('cookie9', 46)); swapText(hello, 'KB'); }, 1700); });
+  console.log('%cBudzy', 'font:700 20px system-ui;color:#006972', '\nCurious how it works? It is all here: https://github.com/Khaledbahaaeldin/Budzy');
+
   /* ---------- the changelog's line ---------- */
   const spine = $('.spine'), svg = $('svg', spine), paths = $$('path', svg);
   const drawSpine = () => { const tall = spine.offsetHeight; svg.setAttribute('viewBox', `0 0 24 ${tall}`); svg.style.height = tall + 'px'; let d = 'M12 0'; for (let y = 2; y <= tall; y += 3) d += `L${(12 + Math.sin(y * .075) * 5).toFixed(2)} ${y}`; paths.forEach(p => p.setAttribute('d', d)); paths[1].setAttribute('pathLength', 1); };
