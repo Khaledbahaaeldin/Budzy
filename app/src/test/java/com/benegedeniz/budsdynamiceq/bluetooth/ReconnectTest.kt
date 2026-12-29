@@ -5,11 +5,7 @@ import android.bluetooth.BluetoothAdapter
 import android.content.Context
 import com.benegedeniz.budsdynamiceq.data.repository.DeviceStateRepository
 import com.benegedeniz.budsdynamiceq.data.repository.SettingsRepository
-import java.io.ByteArrayOutputStream
-import java.io.IOException
-import java.io.InputStream
 import java.util.concurrent.CopyOnWriteArrayList
-import java.util.concurrent.LinkedBlockingQueue
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -23,42 +19,6 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = Application::class)
 class ReconnectTest {
-    /** Earbuds that answer or refuse, and can hang up. */
-    private class FakeLink(private val refuses: Boolean = false, private val hangs: Boolean = false) : BudsLink {
-        private val incoming = LinkedBlockingQueue<ByteArray>()
-        private val closing = java.util.concurrent.CountDownLatch(1)
-        @Volatile var isClosed = false
-        override val output = ByteArrayOutputStream()
-        override val input = object : InputStream() {
-            override fun read() = throw UnsupportedOperationException()
-            override fun read(b: ByteArray, off: Int, len: Int): Int {
-                val next = incoming.take()
-                if (next.isEmpty()) throw IOException("bt socket closed, read return: -1")
-                next.copyInto(b, off)
-                return next.size
-            }
-        }
-
-        override fun connect() {
-            if (hangs) closing.await()
-            if (refuses || hangs) throw IOException("read failed, socket might closed or timeout")
-        }
-
-        fun say(bytes: ByteArray) = incoming.put(bytes)
-        fun hangUp() = incoming.put(ByteArray(0))
-        override fun close() {
-            isClosed = true
-            closing.countDown()
-            hangUp()
-        }
-
-        fun sent(msgId: Byte): Boolean = messages().any { it.first == msgId }
-        fun messages() = mutableListOf<Pair<Byte, ByteArray>>().also { found ->
-            val bytes = synchronized(output) { output.toByteArray() }
-            SppFrames.read(bytes, bytes.size, BudsWire.STANDARD) { id, payload -> found += id to payload }
-        }
-    }
-
     private val context: Context = RuntimeEnvironment.getApplication()
     private val state = DeviceStateRepository()
     private val links = CopyOnWriteArrayList<FakeLink>()

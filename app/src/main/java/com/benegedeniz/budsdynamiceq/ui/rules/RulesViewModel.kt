@@ -199,7 +199,7 @@ class RulesViewModel(application: Application) : AndroidViewModel(application) {
 
         // Only apply it to Buds if there's no active rule matching right now
         if (budsController.lastMatchedRule.value == null) {
-            budsController.sendEqualizer(preset)
+            budsController.sendEqualizer(preset, chosen = true)
         }
     }
 

@@ -9,6 +9,8 @@ import android.content.Context
 import android.os.Build
 import android.os.SystemClock
 import android.util.Log
+import com.benegedeniz.budsdynamiceq.bluetooth.soundcore.SoundcoreSession
+import com.benegedeniz.budsdynamiceq.bluetooth.soundcore.SoundcoreStatus
 import com.benegedeniz.budsdynamiceq.data.model.BudsFinish
 import com.benegedeniz.budsdynamiceq.data.model.EqPreset
 import com.benegedeniz.budsdynamiceq.data.model.CustomEqualizer
@@ -21,13 +23,17 @@ import com.benegedeniz.budsdynamiceq.data.repository.SettingsRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.isActive
@@ -45,6 +51,7 @@ class BudsController(
     val settingsRepo: SettingsRepository,
     private val openLink: (BluetoothDevice, UUID) -> BudsLink = SocketLink::open,
     private val retryDelayMs: Long = 2000,
+    private val soundcoreWaitMs: Long = 500,
 ) {
     companion object {
         private const val TAG = "BudsController"
@@ -55,6 +62,9 @@ class BudsController(
 
     @Volatile private var socket: BudsLink? = null
     @Volatile private var wire = BudsWire.MODERN
+    @Volatile private var brand = BudsBrand.SAMSUNG
+    @Volatile private var service: UUID = wire.serviceUuid
+    private val soundcore = MutableStateFlow<SoundcoreSession?>(null)
     private var connectionJob: Job? = null
     private val scope = CoroutineScope(Dispatchers.IO)
     private val packetParser = BudsPacketParser(deviceState, settingsRepo, this)
@@ -71,8 +81,15 @@ class BudsController(
     val detectedFinish = deviceState.detectedFinish.asStateFlow()
     
     val effectiveModel = deviceState.modelOverride
-        .combine(deviceState.connectedModel) { override, detected -> override ?: detected }
+        .combine(deviceState.connectedModel, ::pickModel)
         .stateIn(scope, SharingStarted.Eagerly, deviceState.modelOverride.value ?: BudsModel.UNKNOWN)
+
+    /** What the connected Soundcore pair reports; null for Galaxy Buds and until the first answer. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val soundcoreStatus: StateFlow<SoundcoreStatus?> = soundcore
+        .flatMapLatest { it?.status ?: flowOf(null) }
+        .stateIn(scope, SharingStarted.Eagerly, null)
+    val lastSoundcoreState: ByteArray? get() = soundcore.value?.lastState
 
     val activeImuSide = deviceState.activeImuSide.asStateFlow()
     val activeImuReason = deviceState.activeImuReason.asStateFlow()
@@ -157,8 +174,11 @@ class BudsController(
                     Log.i(TAG, "Skipping obsolete NC packet: ${packet.ncMode}")
                     continue
                 }
+                // Read before the brand: connect() sets the brand first, so a Soundcore link is never taken for a Samsung one.
+                val link = socket
+                if (brand != BudsBrand.SAMSUNG) continue
                 try {
-                    socket?.output?.write(packet.data)
+                    link?.output?.write(packet.data)
                     delay(250) // Hardware processing buffer time
                     if (packet.isNc) {
                         writeCustomEqFollowup()
@@ -306,9 +326,8 @@ class BudsController(
         targetDevice = device
 
         var savedModel = settingsRepo.getDetectedModel(device.address)
+        val name = device.name.orEmpty()
         if (savedModel == BudsModel.UNKNOWN) {
-            @SuppressLint("MissingPermission")
-            val name = device.name ?: ""
             savedModel = BudsModel.fromName(name)
             if (savedModel != BudsModel.UNKNOWN) {
                 settingsRepo.saveDetectedModel(device.address, savedModel)
@@ -320,7 +339,12 @@ class BudsController(
         deviceState.detectedFinish.value = null
         @SuppressLint("MissingPermission")
         val services = device.uuids?.map { it.uuid }.orEmpty()
-        wire = BudsWire.of(deviceState.modelOverride.value ?: savedModel, services)
+        brand = if (savedModel.brand == BudsBrand.SOUNDCORE) BudsBrand.SOUNDCORE else BudsBrand.of(name, services)
+        if (brand == BudsBrand.SOUNDCORE && savedModel.brand != brand) {
+            savedModel = BudsModel.fromName(name).takeIf { it.brand == brand } ?: BudsModel.SOUNDCORE_OTHER
+        }
+        wire = BudsWire.of(pickModel(deviceState.modelOverride.value, savedModel), services)
+        service = if (brand == BudsBrand.SOUNDCORE) BudsBrand.soundcoreService(services) else wire.serviceUuid
         // Only the first Buds offer that service, so a renamed pair is still recognised.
         if (savedModel == BudsModel.UNKNOWN && wire == BudsWire.ORIGINAL) savedModel = BudsModel.BUDS
         deviceState.connectedModel.value = savedModel
@@ -379,7 +403,7 @@ class BudsController(
     private suspend fun tryLink(device: BluetoothDevice): BudsLink? {
         var link: BudsLink? = null
         try {
-            link = openLink(device, wire.serviceUuid)
+            link = openLink(device, service)
             socket = link
             // Whoever replaces this attempt cancels it first and then closes the socket, so one of the two always ends it.
             currentCoroutineContext().ensureActive()
@@ -398,13 +422,17 @@ class BudsController(
 
     private suspend fun listen(link: BudsLink) {
         val context = currentCoroutineContext()
+        val session = if (brand == BudsBrand.SOUNDCORE) SoundcoreSession(link, deviceState, scope, ::onSoundcoreModel, soundcoreWaitMs) else null
         synchronized(this) {
             context.ensureActive()
+            // Set before "connected", which makes the rules send their first mode and preset.
+            soundcore.value = session
             lastConnectedTime = System.currentTimeMillis()
             deviceState.isConnected.value = true
             deviceState.isConnecting.value = false
         }
-        Log.i(TAG, "Connected to Galaxy Buds.")
+        Log.i(TAG, "Connected to $brand.")
+        if (session != null) return session.run()
 
         packetQueue.trySend(packet(0x26.toByte(), byteArrayOf()))
         if (wire == BudsWire.MODERN) disableHardwareAutoPause()
@@ -433,8 +461,19 @@ class BudsController(
         }
     }
 
+    /** A hand-picked model is for Galaxy Buds. The serial number of a Soundcore pair already says for certain what it is. */
+    private fun pickModel(picked: BudsModel?, detected: BudsModel): BudsModel =
+        picked?.takeIf { it.brand == BudsBrand.SAMSUNG && detected.brand == BudsBrand.SAMSUNG } ?: detected
+
+    private fun onSoundcoreModel(model: BudsModel) {
+        val mac = deviceState.savedDeviceMac.value ?: return
+        settingsRepo.saveDetectedModel(mac, model)
+        deviceState.connectedModel.value = model
+    }
+
     /** Clears what only holds for one connection. */
     private fun onLinkGone() {
+        soundcore.value = null
         deviceState.isConnected.value = false
         deviceState.isSpatialActive.value = false
         deviceState.reset()
@@ -490,8 +529,14 @@ class BudsController(
         socket?.let(::release)
     }
 
-    fun sendEqualizer(preset: EqPreset?) {
+    /** [chosen]: the owner tapped this preset, rather than a rule or a new connection asking for it. */
+    fun sendEqualizer(preset: EqPreset?, chosen: Boolean = false) {
         if (preset == EqPreset.DEFAULT || preset == EqPreset.IGNORE) return
+        if (brand == BudsBrand.SOUNDCORE) {
+            if (preset != null) soundcore.value?.setEqualizer(preset, chosen)
+            return
+        }
+        if (preset != null && preset.payloadByte < 0) return // Only Soundcore pairs have it.
 
         val isCustom = preset?.isCustom == true
         if (isCustom && lastSentEq == preset) return
@@ -573,6 +618,10 @@ class BudsController(
 
     fun sendNoiseControl(mode: NoiseControlMode?) {
         if (mode == null || mode == NoiseControlMode.IGNORE) return
+        if (brand == BudsBrand.SOUNDCORE) {
+            soundcore.value?.setNoise(mode)
+            return
+        }
         val model = effectiveModel.value
         if (!model.hasNoiseControl) return
         // An older pair would misread a mode it does not have, so a rule or gesture asking for one is ignored.
@@ -843,7 +892,8 @@ class BudsController(
     }
 
     fun toggleNoiseControl() {
-        val current = lastSentNcMode ?: deviceState.manualNoiseControl.value
+        val shown = if (brand == BudsBrand.SOUNDCORE) deviceState.activeNoiseControl.value else lastSentNcMode
+        val current = shown ?: deviceState.manualNoiseControl.value
         val next = effectiveModel.value.ambientToggle(current) ?: when (current) {
             NoiseControlMode.NOISE_CANCELLATION -> if (effectiveModel.value.supportsTransparencyNC) NoiseControlMode.TRANSPARENT else NoiseControlMode.OFF
             NoiseControlMode.TRANSPARENT -> NoiseControlMode.NOISE_CANCELLATION

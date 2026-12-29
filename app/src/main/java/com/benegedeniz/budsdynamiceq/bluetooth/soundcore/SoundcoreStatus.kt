@@ -7,7 +7,7 @@ import com.benegedeniz.budsdynamiceq.data.model.NoiseControlMode
  * What a Soundcore pair said about itself. Null means that it does not have the value, or that this app cannot read it.
  * Byte positions follow OpenSCQ30 (GPL-3.0) and are tested against replies recorded from real pairs.
  */
-class SoundcoreStatus(
+data class SoundcoreStatus(
     val model: BudsModel,
     val left: Int? = null,
     val right: Int? = null,
