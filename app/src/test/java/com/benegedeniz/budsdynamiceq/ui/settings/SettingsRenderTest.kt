@@ -32,7 +32,7 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class SettingsRenderTest {
     @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
-    private var ui by mutableStateOf(SettingsUi(SettingsView(ignored = setOf("a", "b")), wornBuds.copy(savedDeviceMac = "00:11:22:33:44:55"), version = "1.9.0"))
+    private var ui by mutableStateOf(SettingsUi(SettingsView(ignored = setOf("a", "b")), wornBuds.copy(savedDeviceMac = "00:11:22:33:44:55"), version = "1.0.0"))
     private var page by mutableStateOf<SettingsPage?>(null)
     private var sheet by mutableStateOf<SettingsSheet?>(null)
 
@@ -108,7 +108,7 @@ class SettingsRenderTest {
 
     @Test @Config(qualifiers = "w412dp-h1100dp-xhdpi")
     fun nothingConnected() {
-        ui = SettingsUi(version = "1.9.0", hasUpdate = true)
+        ui = SettingsUi(version = "1.0.0", hasUpdate = true)
         settings()
         rule.shoot("settings-disconnected")
         open(SettingsPage.BUDS)
@@ -159,7 +159,7 @@ class SettingsRenderTest {
     }
 
     @Test fun update() {
-        rule.show(dark = true) { FlatSheet("Budzy has an update", "You have 1.9.0, the new one is 2.0.0") { Changes("## New\n- **Every screen** redesigned\n* 46 earbud colors, see [the list](https://x.y)\n") } }
+        rule.show(dark = true) { FlatSheet("Budzy has an update", "You have 1.0.0, the new one is 1.1.0") { Changes("## New\n- **Every screen** redesigned\n* 46 earbud colors, see [the list](https://x.y)\n") } }
         rule.shoot("update-dark")
         rule.onNodeWithText("Every screen redesigned").assertExists()
     }

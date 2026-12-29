@@ -18,7 +18,7 @@ async function release() {
   try {
     const res = await fetch(data.repo.replace("github.com", "api.github.com/repos") + "/releases?per_page=10", { headers: { "User-Agent": "site-build", Accept: "application/vnd.github+json" }, signal: AbortSignal.timeout(15000) });
     if (!res.ok) throw new Error("HTTP " + res.status);
-    for (const r of await res.json()) { const apk = !r.draft && r.assets.find((a) => a.name.endsWith(".apk")); if (apk) return { name: r.name || r.tag_name, url: r.html_url, size: (apk.size / 1e6).toFixed(1) + " MB" }; }
+    for (const r of await res.json()) { const apk = !r.draft && !r.prerelease && r.assets.find((a) => a.name.endsWith(".apk")); if (apk) return { tag: r.tag_name, date: r.published_at, name: r.name || r.tag_name, url: r.html_url, size: (apk.size / 1e6).toFixed(1) + " MB" }; }
   } catch (e) { console.warn("Could not ask GitHub for releases (" + e.message + "). Building without a download."); }
   return null;
 }
@@ -34,13 +34,15 @@ function update(file) {
 const pieces = (file, [w, h], alt, boxes) => boxes.map(([l, t, r, b], i) => `<img src="assets/screens/${file}.webp" width="${w}" height="${h}" alt="${i ? "" : esc(alt)}" loading="lazy" style="--i:${i};clip-path:inset(${[t / h, 1 - r / w, 1 - b / h, l / w].map((v) => (Math.max(0, v) * 100).toFixed(2) + "%").join(" ")});transform-origin:${((l + r) / 2 / w * 100).toFixed(1)}% ${((t + b) / 2 / h * 100).toFixed(1)}%">`).join("");
 
 const latest = await release();
+/** What is coming leaves the page once there is a download, and what a release brought waits for that release. */
+const timely = (f) => { const s = read("updates/" + f); return !(latest && /^kind: next$/m.test(s)) && (!/^kind: release$/m.test(s) || !!latest); };
 const values = {
   site_url: host.replace(/\/$/, ""), repo: data.repo, branch: data.branch,
   cta_url: latest ? latest.url : data.repo, cta_label: latest ? "Download" : "View on GitHub", cta_short: latest ? "Download" : "GitHub",
   status: latest ? `${esc(latest.name)}, ${latest.size}` : "The first download is on its way. Until then you can build it from the source.",
   screens: data.screens.map(([f, name, text, alt]) => `<figure><div class="shell"><img src="assets/screens/${f}.webp" width="640" height="1421" alt="${esc(alt)}" loading="lazy" draggable="false"></div><figcaption><b>${esc(name)}</b>${esc(text)}</figcaption></figure>`).join("\n    "),
   widget: pieces("widget", [760, 512], "Widget with a pair of earbuds, three battery levels and three noise control buttons", [[0, 0, 380, 380], [380, 0, 760, 120], [380, 120, 760, 249], [380, 249, 760, 380], [0, 380, 151, 512], [151, 380, 311, 512], [311, 380, 760, 512]]),
-  changelog: readdirSync(join(SITE, "updates")).filter((f) => f.endsWith(".md")).sort().reverse().map(update).join("\n"),
+  changelog: readdirSync(join(SITE, "updates")).filter((f) => f.endsWith(".md") && timely(f)).sort().reverse().map(update).join("\n"),
 };
 const render = (f) => read(f).replace(/\{\{icon:([\w-]+)\}\}/g, (_, n) => icon(n)).replace(/\{\{(\w+)\}\}/g, (_, k) => { if (!(k in values)) throw new Error(`${f}: nothing to put in {{${k}}}`); return values[k]; });
 

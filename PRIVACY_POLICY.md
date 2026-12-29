@@ -1,6 +1,6 @@
 # Privacy Policy for Budzy
 
-**Effective Date:** August 5, 2026
+**Effective Date:** December 29, 2026
 
 This privacy policy applies to the **Budzy** app (hereby referred to as "Application") for mobile devices that was created as an open-source project. This service is provided "AS IS".
 
@@ -12,17 +12,25 @@ Budzy is designed to be privacy-conscious. The Application does not collect, sto
 
 To provide its core functionality, the Application requires the following permissions:
 
-* **Bluetooth (BLUETOOTH, BLUETOOTH_ADMIN, BLUETOOTH_CONNECT, BLUETOOTH_SCAN):** Required to connect to and communicate with your supported Galaxy Buds, enabling features like custom head gestures, EQ adjustments, and noise control. The scan permission is strictly used to find your earbuds and is never used to determine your physical location (`neverForLocation`).
-* **Notification Access (BIND_NOTIFICATION_LISTENER_SERVICE, POST_NOTIFICATIONS):** Required to read metadata of the currently playing media. This allows the Application to apply Dynamic EQ Rules based on the music you are listening to.
-* **Answer Phone Calls (ANSWER_PHONE_CALLS):** Required to allow you to answer incoming phone calls using custom head shake gestures.
-* **Query All Packages (QUERY_ALL_PACKAGES):** Used to identify which media application is currently playing music, ensuring that Dynamic EQ rules are applied accurately.
-* **Internet (INTERNET):** Required to communicate with the Apple Music API to retrieve genre information for the currently playing track, which powers the Dynamic EQ feature.
+* **Bluetooth (BLUETOOTH, BLUETOOTH_ADMIN, BLUETOOTH_CONNECT, BLUETOOTH_SCAN):** Finds, connects to and controls your Galaxy Buds or Soundcore earbuds. It is never used to work out where you are (`neverForLocation`).
+* **Notifications (POST_NOTIFICATIONS):** Shows the notification with the battery levels and noise modes.
+* **Notification access (BIND_NOTIFICATION_LISTENER_SERVICE), optional:** Reads which song is playing, for music rules. If you choose the action "Read notifications", your notifications are also read aloud on the phone by its own text-to-speech engine. Budzy does not store their content or send it anywhere.
+* **Answer phone calls (ANSWER_PHONE_CALLS), optional:** Answers or declines a call when you choose that action for a gesture.
+* **Background work and start with the phone (FOREGROUND_SERVICE, FOREGROUND_SERVICE_CONNECTED_DEVICE, RECEIVE_BOOT_COMPLETED, WAKE_LOCK):** Keeps the connection, the rules and the widgets working.
+* **Internet (INTERNET, ACCESS_NETWORK_STATE):** Used only for the services below.
+
+Budzy also checks whether Galaxy Wearable, Samsung's earbud apps or the Soundcore app is installed, so it can tell you which app may take the connection. The answer stays on your phone.
 
 ## Third-Party Services
 
-The Application utilizes the **Apple Music API** to fetch metadata (such as music genres) for the currently playing track to automatically adjust your equalizer. 
-* Please note that this communication only involves sending the name or metadata of the currently playing track to fetch its genre. 
-* We encourage you to review the privacy policy of Apple regarding their API usage.
+* **Apple iTunes Search.** When a song has no genre, Budzy sends its title and artist to Apple to look the genre up. You can turn this off in Settings. See [Apple's privacy policy](https://www.apple.com/legal/privacy/).
+* **GitHub.** The version of Budzy from GitHub asks GitHub for the newest release when you open the app or tap the update check. The Google Play and F-Droid editions do not. See [GitHub's privacy statement](https://docs.github.com/site-policy/privacy-policies/github-privacy-statement).
+
+As with any request on the internet, these services see your IP address.
+
+## Soundcore reports
+
+If your Soundcore model is not supported, Budzy can prepare a report about it. It leaves out your Bluetooth address, and it goes nowhere unless you share it yourself.
 
 ## Data Retention Policy
 

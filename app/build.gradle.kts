@@ -12,8 +12,9 @@ android {
         applicationId = "io.github.khaledbahaaeldin.budzy"
         minSdk = 29
         targetSdk = 37
-        versionCode = 14
-        versionName = "1.9.0"
+        // 1.2.3 is 10203. It only ever goes up, or phones refuse the update.
+        versionCode = 10000
+        versionName = "1.0.0"
 
         manifestPlaceholders["appLabel"] = "@string/app_name"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -39,8 +40,20 @@ android {
         }
     }
 
+    // The release key never lives in the project. Its place and password come from the environment; without them the release stays unsigned.
+    val keystore = System.getenv("BUDZY_KEYSTORE")?.takeIf { it.isNotBlank() }
+    if (keystore != null) signingConfigs.create("release") {
+        storeFile = file(keystore)
+        storePassword = System.getenv("BUDZY_KEYSTORE_PASSWORD")
+        keyAlias = "budzy"
+        keyPassword = System.getenv("BUDZY_KEYSTORE_PASSWORD")
+    }
+    // Google's encrypted dependency list helps nobody outside Google Play, and other stores warn about it.
+    dependenciesInfo.includeInApk = false
+
     buildTypes {
         release {
+            if (keystore != null) signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),

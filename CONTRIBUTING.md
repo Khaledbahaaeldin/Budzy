@@ -1,22 +1,12 @@
 # Contributing to Budzy
 
-Thank you for your interest in contributing to Budzy! To ensure a smooth and organized development process, we follow a strict branching strategy.
+Thank you for helping. Reports from real earbuds are as useful as code: the README lists the pairs nobody has confirmed yet.
 
-## Branching Strategy
+## Branches
 
-The repository maintains three primary branches:
+`master` is the only branch you need. Start your branch there and open your pull request against it. The branches `dev` and `staging` hold BudBuddy's old code and are not used.
 
-1. **`master`** - Stable Version Release Code. This branch contains the production-ready, stable releases of the application.
-2. **`staging`** - Release Candidate. This branch is used for testing and preparing the next release before it is pushed to `master`.
-3. **`dev`** - Development. This is the active development branch where all new features and bug fixes are integrated.
-
-### Pull Request Policy
-
-The Continuous Integration (CI) pipeline enforces the following rules for pull requests:
-
-- **All general contributions and pull requests MUST be sent to the `dev` branch.**
-- Pull requests to `staging` are **only allowed** if they originate from the `dev` branch of this repository. Pull requests from external forks targeting `staging` will be discarded.
-- Pull requests to `master` are **only allowed** if they originate from the `staging` branch of this repository. Pull requests from external forks targeting `master` will be discarded.
+For anything bigger than a small fix, please open an issue first, so nobody does the same work twice.
 
 ## Code Quality & Architecture
 
@@ -34,7 +24,7 @@ We try to keep our codebase clean, responsive, and robust. It's super helpful if
 
 ### 3. Fluid Animations
 - **Motion matters:** We enjoy using fluid animations! It's nice when new components use Compose APIs like `AnimatedVisibility`, `animateDpAsState`, and `spring()` physics to match the existing dynamic aesthetic. 
-- **Side Effects:** Try to handle UI events thoughtfully—`LaunchedEffect` for state-driven side effects and `rememberCoroutineScope()` for callback-driven actions (like button clicks) usually work best.
+- **Side Effects:** Try to handle UI events thoughtfully: `LaunchedEffect` for state-driven side effects and `rememberCoroutineScope()` for callback-driven actions (like button clicks) usually work best.
 
 ### 4. Dependency Injection
 - We use a lightweight manual DI approach via `ServiceLocator`. 
@@ -44,24 +34,12 @@ We try to keep our codebase clean, responsive, and robust. It's super helpful if
 - We **encourage** the use of AI tools to help write and review code.
 - However, **AI slop will not be tolerated.** Please make sure any generated code is reviewed, fully understood, and generally aligns with the core patterns defined above before opening a PR.
 
-### How to Contribute
+### How to contribute
 
-1. Fork the repository.
-2. Create a new feature branch based on your fork's `dev` branch.
-3. Make your changes and commit them.
-4. Push your changes to your fork.
-5. Open a Pull Request targeting the **`dev`** branch of the main repository.
+1. Fork the repository and create a branch from `master`.
+2. Make your change, with a test where one fits.
+3. Run `./gradlew testGithubDebugUnitTest`.
+4. If you changed `tools/render-buds/models.js`, copy it to `site/models.js`.
+5. Open a pull request against `master`, and say which earbuds and phone you tried it on.
 
-Pull requests targeting `staging` or `master` directly will be rejected by the CI pipeline.
-
-## Build Artifacts
-
-The CI pipeline automatically builds and uploads APKs as artifacts depending on the branch:
-
-- **`dev` Branch**: Generates and uploads a Debug APK (`app-debug-dev`).
-- **`staging` Branch**: Generates and uploads a Debug APK (`app-debug`) and a Staging Signed Release APK (`app-staging-release`).
-- **`master` Branch**: Generates and uploads a Production Signed Release APK (`app-release`).
-
-These artifacts can be downloaded from the "Actions" tab in GitHub for testing and distribution purposes.
-
-Thank you for following these guidelines!
+GitHub then runs the tests and builds every edition. A pull request never gets the signing key. [RELEASING.md](RELEASING.md) explains how versions are made.

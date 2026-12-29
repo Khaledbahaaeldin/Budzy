@@ -1,0 +1,6 @@
+Budzy'nin herkese açık ilk sürümü.
+
+- 14 Galaxy Buds modeli ve 4 Soundcore modeli, her biri kendi renklerinde
+- Pil halkası, gürültü modları, ekolayzer ve müzik kuralları
+- Destekleyen modellerde baş hareketleri ve takma eylemleri
+- Widget'lar, bildirim ve Hızlı Ayarlar kutucuğu

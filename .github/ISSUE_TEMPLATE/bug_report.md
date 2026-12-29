@@ -26,8 +26,9 @@ If applicable, add screenshots to help explain your problem.
 **Smartphone (please complete the following information):**
  - Device: [e.g. Xiaomi Redmi Note 9]
  - Android Version: [e.g. 16]
- - Galaxy Buds Model: [e.g. Buds4 Pro]
- - Version [e.g. 1.2.0]
+ - Earbuds: [e.g. Buds4 Pro, Liberty 4 NC]
+ - Budzy version: [e.g. 1.0.0]
+ - Galaxy Wearable or Soundcore app installed: [yes or no]
 
 **Additional context**
 Add any other context about the problem here.

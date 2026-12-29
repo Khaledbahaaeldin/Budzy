@@ -1,1 +1,1 @@
-Dinamik EQ ve hareket destekli açık kaynaklı Samsung Galaxy Buds yöneticisi.
+Galaxy Buds ve Soundcore kulaklıklarını üretici uygulaması olmadan yönetin.

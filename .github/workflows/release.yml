@@ -1,0 +1,110 @@
+name: Release
+
+# Push a tag such as v1.0.0 to get a signed draft under Releases. Nobody sees a draft until it is published by hand.
+# Run it by hand to try the signing key: that builds the same files and creates no release.
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+
+jobs:
+  check:
+    name: Check
+    uses: ./.github/workflows/app.yml
+
+  release:
+    name: Build and sign
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Read the version
+        id: version
+        run: |
+          name=$(sed -n 's/^ *versionName = "\(.*\)"/\1/p' app/build.gradle.kts)
+          code=$(sed -n 's/^ *versionCode = \([0-9]*\).*/\1/p' app/build.gradle.kts)
+          IFS=. read -r major minor patch <<< "$name"
+          if [ "$code" != "$((major * 10000 + minor * 100 + patch))" ]; then
+            echo "::error::versionCode is $code, but $name needs $((major * 10000 + minor * 100 + patch))"; exit 1
+          fi
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$name" ]; then
+            echo "::error::The tag is $GITHUB_REF_NAME, but the app says $name"; exit 1
+          fi
+          if [ ! -f "docs/releases/v$name.md" ]; then
+            echo "::error::Write docs/releases/v$name.md first. It becomes the release text."; exit 1
+          fi
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+
+      # No cache here, so nothing an earlier run stored can end up in a signed app.
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Fetch the signing key
+        env:
+          KEYSTORE: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE" ] || [ -z "$PASSWORD" ]; then
+            echo "::error::Add the secrets SIGNING_KEYSTORE_BASE64 and SIGNING_STORE_PASSWORD. RELEASING.md shows how."; exit 1
+          fi
+          echo "$KEYSTORE" | base64 --decode --ignore-garbage > "$RUNNER_TEMP/budzy.jks"
+
+      - name: Build and sign
+        env:
+          BUDZY_KEYSTORE: ${{ runner.temp }}/budzy.jks
+          BUDZY_KEYSTORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+        run: ./gradlew assembleGithubRelease bundlePlaystoreRelease --console=plain
+
+      - name: Remove the signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/budzy.jks"
+
+      - name: Check the signature and collect the files
+        env:
+          VERSION: ${{ steps.version.outputs.name }}
+        run: |
+          mkdir out play
+          cp app/build/outputs/apk/github/release/app-github-release.apk "out/Budzy-$VERSION.apk"
+          cp app/build/outputs/bundle/playstoreRelease/app-playstore-release.aab "play/Budzy-$VERSION-play.aab"
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$tools/apksigner" verify --print-certs "out/Budzy-$VERSION.apk" | tee certs.txt
+          cert=$(sed -n 's/.*certificate SHA-256 digest: //p' certs.txt | head -1)
+          [ -n "$cert" ] || { echo "::error::The APK has no signature"; exit 1; }
+          (cd out && sha256sum "Budzy-$VERSION.apk" > "Budzy-$VERSION.apk.sha256")
+          {
+            cat "docs/releases/v$VERSION.md"
+            printf '\n## Check your download\n\n'
+            printf -- '- SHA-256 of the APK: `%s`\n' "$(cut -d' ' -f1 "out/Budzy-$VERSION.apk.sha256")"
+            printf -- '- SHA-256 of the signing certificate: `%s`\n' "$cert"
+          } > notes.md
+          cat notes.md >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: github-apk
+          path: out
+          retention-days: 14
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: google-play-bundle
+          path: play
+          retention-days: 90
+
+      - name: Create the draft release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.name }}
+        run: gh release create "$GITHUB_REF_NAME" out/* --draft --verify-tag --title "Budzy $VERSION" --notes-file notes.md

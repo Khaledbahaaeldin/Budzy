@@ -1,0 +1,45 @@
+name: Website
+
+# Vercel publishes the website on every push to master. This checks that the page builds first,
+# and asks Vercel to build it again when a release comes out, so the Download button appears.
+on:
+  push:
+    branches: [master]
+    paths: ["site/**", "tools/render-buds/models.js", ".github/workflows/website.yml"]
+  pull_request:
+    paths: ["site/**", "tools/render-buds/models.js", ".github/workflows/website.yml"]
+  release:
+    types: [published, unpublished, deleted]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Build and check the page
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      - run: node site/tools/build-site.mjs --offline
+      - run: node site/tools/check-site.mjs
+
+  publish:
+    name: Build again for the new release
+    needs: check
+    if: github.event_name == 'release' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "::warning::The secret VERCEL_DEPLOY_HOOK is missing. Press Redeploy in Vercel to show the release on the website."; exit 0
+          fi
+          curl --fail --silent --show-error --output /dev/null --retry 3 --request POST "$HOOK"
+          echo "Vercel is building the website again." >> "$GITHUB_STEP_SUMMARY"
