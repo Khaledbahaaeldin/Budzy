@@ -313,11 +313,11 @@ fun SheetBody(
 @Composable
 fun FlatSheet(
     title: String?, text: String? = null, end: (@Composable SheetScope.() -> Unit)? = null,
-    buttons: (@Composable RowScope.(SheetScope) -> Unit)? = null, content: @Composable ColumnScope.(SheetScope) -> Unit,
+    buttons: (@Composable RowScope.(SheetScope) -> Unit)? = null, scrolls: Boolean = true, content: @Composable ColumnScope.(SheetScope) -> Unit,
 ) {
     val scope = rememberCoroutineScope()
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainerLow).padding(top = 32.dp)) {
-        SheetBody(remember { SheetScope(null, scope) {} }, title, text, end, buttons, content = content)
+        SheetBody(remember { SheetScope(null, scope) {} }, title, text, end, buttons, scrolls, content = content)
     }
 }
 

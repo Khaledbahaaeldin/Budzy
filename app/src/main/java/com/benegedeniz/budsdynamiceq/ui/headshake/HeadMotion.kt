@@ -19,6 +19,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.Dp
@@ -159,7 +160,8 @@ fun HeadStage(
         if (shape != null) MorphShape(shape, color, Modifier.size(height * .98f), rollIn = true)
         behind()
         // The shoulders reach below the head's own square, so it sits a little high to stay on the stage.
-        Head3D(Modifier.offset(y = height * -.03f).size(height * .82f), alpha, pose = motion::pose)
+        // Fading the whole stage, not the head alone, keeps the shoulders from being cut off.
+        Box(Modifier.matchParentSize().alpha(alpha), Alignment.Center) { Head3D(Modifier.offset(y = height * -.03f).size(height * .82f), pose = motion::pose) }
     }
 }
 

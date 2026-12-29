@@ -19,6 +19,8 @@ class SearchPlaces(
     val find: () -> Unit,
     val wearActions: () -> Unit,
     val settings: () -> Unit,
+    val language: () -> Unit,
+    val ignoredPlayers: () -> Unit,
 )
 
 /** Everything search knows: the settings this model has, then your own rules and gestures. */
@@ -82,8 +84,8 @@ fun searchItems(budsViewModel: BudsViewModel, rulesViewModel: RulesViewModel, ge
         }
     }
     open(R.string.search_music_rules, rulesPlace, words(R.string.global_defaults)) { go.tab(1) }
-    open(R.string.ignored_media_players, settings, to = go.settings)
-    open(R.string.language, settings, "Language Dil Язык", go.settings)
+    open(R.string.ignored_media_players, settings, to = go.ignoredPlayers)
+    open(R.string.language, settings, "Language Dil Язык", go.language)
     open(R.string.start_on_boot, settings, to = go.settings)
     open(R.string.search_tile, settings, to = go.settings)
 

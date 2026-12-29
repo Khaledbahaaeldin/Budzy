@@ -31,13 +31,14 @@ import com.benegedeniz.budsdynamiceq.ui.kit.NoticeHost
 import com.benegedeniz.budsdynamiceq.ui.search.SearchOverlay
 import com.benegedeniz.budsdynamiceq.ui.search.SearchPlaces
 import com.benegedeniz.budsdynamiceq.ui.search.searchItems
-import com.benegedeniz.budsdynamiceq.ui.settings.AppSettingsScreen
+import com.benegedeniz.budsdynamiceq.ui.settings.AboutScreen
+import com.benegedeniz.budsdynamiceq.ui.settings.SettingsScreen
+import com.benegedeniz.budsdynamiceq.ui.settings.SettingsSheet
 import com.benegedeniz.budsdynamiceq.ui.sound.BalanceScreen
 import com.benegedeniz.budsdynamiceq.ui.sound.EqualizerScreen
 import com.benegedeniz.budsdynamiceq.ui.sound.FindScreen
 import com.benegedeniz.budsdynamiceq.ui.sound.FitTestScreen
 import com.benegedeniz.budsdynamiceq.ui.sound.HearingTestScreen
-import com.benegedeniz.budsdynamiceq.ui.settings.AboutBudBuddyScreen
 import com.benegedeniz.budsdynamiceq.ui.wearstate.WearStateScreen
 import com.benegedeniz.budsdynamiceq.ui.wearstate.WearStateViewModel
 import kotlinx.coroutines.launch
@@ -63,6 +64,7 @@ fun MainScreen(startByConnecting: Boolean = false) {
     var showGesturesDisabledDialog by remember { mutableStateOf(false) }
     // Why a page needs earbuds, while the dialog that says so is open.
     var missingEarbudsFor by remember { mutableStateOf<String?>(null) }
+    var settingsSheet by remember { mutableStateOf<SettingsSheet?>(null) }
     var connectRequested by remember { mutableStateOf(startByConnecting) }
     val gesturesNeedBuds = stringResource(R.string.need_gestures)
 
@@ -263,12 +265,15 @@ fun MainScreen(startByConnecting: Boolean = false) {
                             onBack = { activeSubScreen = SubScreen.SOUND_BALANCE_OPTIONS },
                             modifier = Modifier.fillMaxSize()
                         )
-                        SubScreen.SETTINGS -> AppSettingsScreen(
+                        SubScreen.SETTINGS -> SettingsScreen(
+                            sheet = settingsSheet,
+                            onSheet = { settingsSheet = it },
                             onBack = { activeSubScreen = SubScreen.NONE },
-                            onAboutClick = { activeSubScreen = SubScreen.ABOUT_APP },
+                            onAbout = { activeSubScreen = SubScreen.ABOUT_APP },
                             modifier = Modifier.fillMaxSize()
                         )
-                        SubScreen.ABOUT_APP -> AboutBudBuddyScreen(
+                        SubScreen.ABOUT_APP -> AboutScreen(
+                            finish = budsUiState.finish,
                             onBack = { activeSubScreen = SubScreen.SETTINGS },
                             modifier = Modifier.fillMaxSize()
                         )
@@ -316,6 +321,8 @@ fun MainScreen(startByConnecting: Boolean = false) {
                         find = leaveTo(SubScreen.FIND_MY_BUDS, needFind),
                         wearActions = leaveTo(SubScreen.WEAR_STATE, needWear),
                         settings = leaveTo(SubScreen.SETTINGS),
+                        language = { leaveTo(SubScreen.SETTINGS)(); settingsSheet = SettingsSheet.LANGUAGE },
+                        ignoredPlayers = { leaveTo(SubScreen.SETTINGS)(); settingsSheet = SettingsSheet.IGNORED },
                     ),
                 )
             },

@@ -6,10 +6,13 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 object UpdateChecker {
+    /** The store this build comes from updates it. */
+    const val CAN_CHECK = false
+
     sealed class UpdateStatus {
         object Idle : UpdateStatus()
         object Checking : UpdateStatus()
-        data class Available(val latestVersion: String, val downloadUrl: String) : UpdateStatus()
+        data class Available(val latestVersion: String, val downloadUrl: String, val notes: String = "") : UpdateStatus()
         object UpToDate : UpdateStatus()
         data class Error(val message: String) : UpdateStatus()
     }
