@@ -150,6 +150,7 @@
 	<string name="model_buds_4">Galaxy Buds4</string>
 	<string name="model_buds_4_pro">Galaxy Buds4 Pro</string>
 	<string name="model_buds_3_fe">Galaxy Buds3 FE</string>
+	<string name="model_buds_core">Galaxy Buds Core</string>
 	<string name="model_buds_fe">Galaxy Buds FE</string>
 	<string name="model_buds_unknown">Galaxy Buds (неизвестно)</string>
 	<string name="btn_next">Далее</string>

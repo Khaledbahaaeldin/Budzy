@@ -160,6 +160,14 @@ enum class BudsFinish(
         BudsModel.BUDS_FE, R.string.finish_graphite, R.drawable.bud_buds_fe_graphite_left, R.drawable.bud_buds_fe_graphite_right,
         colors = listOf(0xFF3E3F42), ids = setOf(330),
     ),
+    BUDS_CORE_BLACK(
+        BudsModel.BUDS_CORE, R.string.finish_black, R.drawable.bud_buds_core_black_left, R.drawable.bud_buds_core_black_right,
+        colors = listOf(0xFF17181A), ids = setOf(322),
+    ),
+    BUDS_CORE_WHITE(
+        BudsModel.BUDS_CORE, R.string.finish_white, R.drawable.bud_buds_core_white_left, R.drawable.bud_buds_core_white_right,
+        colors = listOf(0xFFECEEF0), ids = setOf(323),
+    ),
     BUDS_3_SILVER(
         BudsModel.BUDS_3, R.string.finish_silver, R.drawable.bud_buds_3_silver_left, R.drawable.bud_buds_3_silver_right,
         colors = listOf(0xFFB9BBBE), ids = setOf(333),

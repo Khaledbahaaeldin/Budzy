@@ -175,6 +175,7 @@ class BudsPacketParser(
                     prefix.startsWith("R53") -> BudsModel.BUDS_3
                     prefix.startsWith("R51") -> BudsModel.BUDS_2_PRO
                     prefix.startsWith("R42") -> BudsModel.BUDS_3_FE
+                    prefix.startsWith("R41") -> BudsModel.BUDS_CORE
                     prefix.startsWith("R40") -> BudsModel.BUDS_FE
                     prefix.startsWith("R17") -> BudsModel.BUDS_2
                     else -> BudsModel.UNKNOWN

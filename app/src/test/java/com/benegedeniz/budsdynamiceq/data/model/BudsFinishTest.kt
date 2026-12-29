@@ -38,6 +38,10 @@ class BudsFinishTest {
         assertEquals(BudsFinish.BUDS_2_PRO_GRAPHITE, reported(BudsModel.BUDS_2_PRO, "fd3100610d046464010033580001bf220001460146010000033500030010010101013203010101000cae0100030001000101b637dd"))
         assertNull(reported(BudsModel.BUDS, "fe0112610300465f0100000000020107002201a575ee"))
         assertNull(BudsFinish.fromStatus(BudsModel.BUDS_2_PRO, bytes("0d04")))
+        // No capture from Buds Core yet, so only its colour codes: 322 is black, 323 is white.
+        fun core(id: Int) = BudsFinish.fromStatus(BudsModel.BUDS_CORE, ByteArray(44).also { for (at in listOf(14, 16)) { it[at] = id.toByte(); it[at + 1] = (id shr 8).toByte() } })
+        assertEquals(BudsFinish.BUDS_CORE_BLACK, core(322))
+        assertEquals(BudsFinish.BUDS_CORE_WHITE, core(323))
     }
 
     @Test

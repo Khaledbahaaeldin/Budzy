@@ -193,6 +193,7 @@ val BudsModel.picture: Int?
         BudsModel.BUDS_2 -> R.drawable.model_buds_2_olive
         BudsModel.BUDS_2_PRO -> R.drawable.model_buds_2_pro_violet
         BudsModel.BUDS_FE -> R.drawable.model_buds_fe_graphite
+        BudsModel.BUDS_CORE -> R.drawable.model_buds_core_white
         BudsModel.BUDS_3 -> R.drawable.model_buds_3_silver
         BudsModel.BUDS_3_PRO -> R.drawable.model_buds_3_pro_silver
         BudsModel.BUDS_3_FE -> R.drawable.model_buds_3_fe_gray
@@ -204,7 +205,7 @@ val BudsModel.picture: Int?
 /** Oldest to newest, the order people know them in. */
 val MODELS_IN_ORDER = listOf(
     BudsModel.BUDS, BudsModel.BUDS_PLUS, BudsModel.BUDS_LIVE, BudsModel.BUDS_PRO, BudsModel.BUDS_2, BudsModel.BUDS_2_PRO,
-    BudsModel.BUDS_FE, BudsModel.BUDS_3, BudsModel.BUDS_3_PRO, BudsModel.BUDS_3_FE, BudsModel.BUDS_4, BudsModel.BUDS_4_PRO,
+    BudsModel.BUDS_FE, BudsModel.BUDS_3, BudsModel.BUDS_3_PRO, BudsModel.BUDS_CORE, BudsModel.BUDS_3_FE, BudsModel.BUDS_4, BudsModel.BUDS_4_PRO,
 )
 
 internal const val TURN = (2 * PI).toFloat()

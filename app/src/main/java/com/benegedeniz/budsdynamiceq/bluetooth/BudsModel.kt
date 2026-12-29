@@ -152,6 +152,23 @@ enum class BudsModel(
         supportsAncLevel = true,
         maxAncLevel = 1
     ),
+    /** Taken to be a Buds FE inside, as GalaxyBudsClient does; not tried on a real pair yet. */
+    BUDS_CORE(
+        displayNameRes = com.benegedeniz.budsdynamiceq.R.string.model_buds_core,
+        supportsAdaptiveNC = false,
+        supportsTransparencyNC = true,
+        supportsConversationDetection = false,
+        supportsFitTest = true,
+        supportsHeadGestures = false,
+        isExperimentalGestures = false,
+        supportsFmgRingWhileWearing = true,
+        supportsDoubleTapEdge = false,
+        supportsCustomEqualizer = false,
+        supportsTransparentVolume = true,
+        maxAmbientVolume = 2,
+        supportsAncLevel = true,
+        maxAncLevel = 1
+    ),
     BUDS_PRO(
         displayNameRes = com.benegedeniz.budsdynamiceq.R.string.model_buds_pro,
         supportsAdaptiveNC = false,
@@ -291,6 +308,7 @@ enum class BudsModel(
                 has("Buds2 Pro") -> BUDS_2_PRO
                 has("Buds2") -> BUDS_2
                 has("Buds FE") -> BUDS_FE
+                has("Buds Core") -> BUDS_CORE
                 has("Buds Pro") -> BUDS_PRO
                 has("Buds Live") -> BUDS_LIVE
                 has("Buds+") -> BUDS_PLUS

@@ -269,6 +269,7 @@ internal fun ColumnScope.ModelGrid(connected: BudsModel, choice: BudsModel?, isU
             MODELS_IN_ORDER.chunked(2).forEach { pair ->
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     pair.forEach { ModelCell(it, it == choice, Modifier.weight(1f)) { onChoice(it) } }
+                    if (pair.size == 1) Spacer(Modifier.weight(1f))
                 }
             }
         }
