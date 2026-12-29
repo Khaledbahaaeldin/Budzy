@@ -1,0 +1,6 @@
+Əsl Soundcore Liberty 5 ilə gələn ilk rəylər əsasında hazırlanıb.
+
+- Ana səhifədə bir sürüşdürmə bir səs-küy rejimi dəyişir, buraxmazdan əvvəl rejimi göstərir və titrəyir
+- Gec gələn geri sürüşdürmə artıq Budzy-ni çökdürmür, sürətli geri basmalar tətbiqi bağlamır
+- Liberty 5: LDAC açarı, mavi və ərik rəngi
+- Budzy çökərsə, hesabatı Parametrlər, Budzy haqqında bölməsindən paylaşa bilərsiniz
