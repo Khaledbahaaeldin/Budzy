@@ -1,21 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
-<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/note_mode"
     android:layout_width="0dp"
     android:layout_height="match_parent"
-    android:layout_marginStart="2dp"
-    android:layout_marginEnd="2dp"
-    android:layout_weight="1.35"
-    android:autoSizeMaxTextSize="13sp"
-    android:autoSizeMinTextSize="9sp"
-    android:autoSizeStepGranularity="0.5sp"
-    android:autoSizeTextType="uniform"
-    android:background="@drawable/note_seg_on"
-    android:ellipsize="end"
-    android:fontFamily="sans-serif-medium"
-    android:gravity="center"
-    android:maxLines="1"
-    android:paddingStart="5dp"
-    android:paddingEnd="5dp"
-    android:textColor="@color/note_on_primary"
-    android:textSize="13sp" />
+    android:layout_marginStart="3dp"
+    android:layout_marginEnd="3dp"
+    android:layout_weight="1"
+    android:background="@drawable/note_wave_on"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="14dp"
+    android:paddingEnd="16dp">
+
+    <ImageView
+        android:id="@+id/note_mode_icon"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:layout_marginEnd="8dp"
+        android:importantForAccessibility="no"
+        android:tint="@color/note_on_primary" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/note_mode_label"
+            android:layout_width="match_parent"
+            android:layout_height="21dp"
+            android:autoSizeMaxTextSize="16sp"
+            android:autoSizeMinTextSize="9sp"
+            android:autoSizeStepGranularity="0.5sp"
+            android:autoSizeTextType="uniform"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center_vertical"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textColor="@color/note_on_primary"
+            android:textStyle="bold" />
+
+        <ImageView
+            android:id="@+id/note_sound"
+            android:layout_width="match_parent"
+            android:layout_height="12dp"
+            android:importantForAccessibility="no"
+            android:scaleType="fitXY"
+            android:tint="@color/note_on_primary" />
+    </LinearLayout>
+</LinearLayout>

@@ -8,6 +8,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -30,7 +31,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Badge
@@ -68,11 +70,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -81,6 +85,9 @@ import com.benegedeniz.budsdynamiceq.bluetooth.BudsModel
 import com.benegedeniz.budsdynamiceq.data.model.CustomEqualizer
 import com.benegedeniz.budsdynamiceq.data.model.NoiseControlMode
 import com.benegedeniz.budsdynamiceq.ui.connect.EarbudMenu
+import com.benegedeniz.budsdynamiceq.ui.connect.shortName
+import com.benegedeniz.budsdynamiceq.ui.kit.Blob
+import com.benegedeniz.budsdynamiceq.ui.kit.rememberEarbudArt
 import com.benegedeniz.budsdynamiceq.ui.kit.Btn
 import com.benegedeniz.budsdynamiceq.ui.kit.ButtonKind
 import com.benegedeniz.budsdynamiceq.ui.kit.NoticeCard
@@ -92,8 +99,6 @@ data class HomeUi(
     val buds: BudsUiState = BudsUiState(),
     val deviceName: String? = null,
     val isPlaying: Boolean = false,
-    val pauseOnTransparent: Boolean = false,
-    val playOnAnc: Boolean = false,
     val customBands: List<Int> = CustomEqualizer.FLAT,
     val needsNotificationAccess: Boolean = false,
     val isUpdateAvailable: Boolean = false,
@@ -121,13 +126,6 @@ class HomeActions(
     val onFitTest: () -> Unit = {},
     val onBalance: () -> Unit = {},
     val onWearActions: () -> Unit = {},
-    val onConversationDetection: (Boolean) -> Unit = {},
-    val onPauseOnTransparent: (Boolean) -> Unit = {},
-    val onPlayOnAnc: (Boolean) -> Unit = {},
-    val onOneEarbud: (Boolean) -> Unit = {},
-    val onAmbientDuringCalls: (Boolean) -> Unit = {},
-    val onInEarForCalls: (Boolean) -> Unit = {},
-    val onDoubleTapEdge: (Boolean) -> Unit = {},
     val onSearch: () -> Unit = {},
     val onSettings: () -> Unit = {},
 )
@@ -178,7 +176,10 @@ fun HomeContent(ui: HomeUi, actions: HomeActions, modifier: Modifier = Modifier)
 
             item("hero") {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    NoiseHero(buds, modes, ui.isActive, actions.onMode)
+                    Box(Modifier.homeWidth(0.dp)) {
+                        NoiseHero(buds, modes, ui.isActive, actions.onMode)
+                        if (buds.hasBattery) RingLabels(buds, Modifier.matchParentSize())
+                    }
                     HeroText(ui)
                 }
             }
@@ -186,7 +187,7 @@ fun HomeContent(ui: HomeUi, actions: HomeActions, modifier: Modifier = Modifier)
             if (buds.isConnected) {
                 if (model.hasNoiseControl) item("modes") {
                     Column(Modifier.homeWidth().padding(top = 18.dp)) {
-                        ModeGroup(modes, buds.currentMode, buds::canUse, actions.onMode)
+                        ModeWaves(modes, buds.currentMode, buds::canUse, actions.onMode, isActive = ui.isActive)
                         SpringVisibility(buds.currentMode == NoiseControlMode.TRANSPARENT && model.supportsTransparentVolume) {
                             AmbientVolume(buds, actions.onAmbientVolume, Modifier.padding(top = 18.dp))
                         }
@@ -194,9 +195,6 @@ fun HomeContent(ui: HomeUi, actions: HomeActions, modifier: Modifier = Modifier)
                             AncStrength(buds, actions.onAncLevel, Modifier.padding(top = 18.dp))
                         }
                     }
-                }
-                if (maxOf(buds.batteryL, buds.batteryR, buds.batteryCase) >= 0) {
-                    item("battery") { Batteries(buds, Modifier.homeWidth().padding(top = 26.dp)) }
                 }
                 buds.currentMetadata?.takeIf { it.displayString.isNotBlank() }?.let { song ->
                     item("playing") {
@@ -220,8 +218,6 @@ fun HomeContent(ui: HomeUi, actions: HomeActions, modifier: Modifier = Modifier)
             }
 
             item("tiles") { HomeTiles(ui, actions, Modifier.homeWidth().padding(top = 26.dp)) }
-            if (model.hasNoiseControl) item("automatic") { AutomaticSettings(ui, actions, Modifier.homeWidth().padding(top = 28.dp)) }
-            item("more") { MoreSettings(buds, actions, Modifier.homeWidth().padding(top = 28.dp)) }
         }
 
         // Keeps the clock readable once content scrolls under it.
@@ -231,39 +227,55 @@ fun HomeContent(ui: HomeUi, actions: HomeActions, modifier: Modifier = Modifier)
 }
 
 /** One readable column, also on tablets and unfolded screens. */
-private fun Modifier.homeWidth() = padding(horizontal = 16.dp).widthIn(max = 560.dp).fillMaxWidth()
+private fun Modifier.homeWidth(side: Dp = 16.dp) = padding(horizontal = side).widthIn(max = 560.dp).fillMaxWidth()
 
 @Composable
 private fun HomeHeader(ui: HomeUi, actions: HomeActions) {
-    val buds = ui.buds
-    var menuOpen by remember { mutableStateOf(false) }
-    val title = if (buds.effectiveModel == BudsModel.UNKNOWN) {
-        stringResource(R.string.app_name)
-    } else {
-        stringResource(buds.effectiveModel.displayNameRes).removePrefix("Galaxy ")
-    }
-    Row(Modifier.homeWidth().padding(start = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            title, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            style = TextStyle(fontFamily = robotoFlexDisplay(120f), fontSize = 28.sp, lineHeight = 36.sp),
-            color = MaterialTheme.colorScheme.onBackground,
-            modifier = Modifier.weight(1f).semantics { heading() },
-        )
+    Row(Modifier.homeWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.weight(1f)) { EarbudBadge(ui.buds, actions) }
         IconButton(actions.onSearch) { Icon(Icons.Rounded.Search, stringResource(R.string.search)) }
         IconButton(actions.onSettings) {
             BadgedBox(badge = { if (ui.isUpdateAvailable) Badge() }) {
                 Icon(Icons.Rounded.Settings, stringResource(R.string.settings))
             }
         }
-        if (buds.isConnected) {
-            Box {
-                IconButton({ menuOpen = true }) { Icon(Icons.Rounded.MoreVert, stringResource(R.string.device_options)) }
-                EarbudMenu(
-                    buds, menuOpen, { menuOpen = false }, onColor = actions.onChangeFinish, onModel = actions.onChangeModel,
-                    onOther = actions.onSelectDevice, onDisconnect = actions.onDisconnect, onForget = actions.onForgetDevice,
-                )
+    }
+}
+
+/** Which earbuds these are and whether they are here. Opens what can be done with them, or the list to pick from. */
+@Composable
+private fun EarbudBadge(buds: BudsUiState, actions: HomeActions) {
+    val scheme = MaterialTheme.colorScheme
+    var menuOpen by remember { mutableStateOf(false) }
+    val art by rememberEarbudArt(buds.finish)
+    val options = stringResource(R.string.device_options)
+    val name = if (buds.effectiveModel == BudsModel.UNKNOWN) stringResource(R.string.app_name) else buds.effectiveModel.shortName()
+    val status = stringResource(if (buds.isConnected) R.string.connected else if (buds.isConnecting) R.string.connecting else R.string.buds_disconnected)
+    Box {
+        Row(
+            Modifier.testTag("earbud_badge").semantics { onClick(options, null) }
+                .springClickable(30.dp, 22.dp, .96f) { if (buds.isConnected) menuOpen = true else actions.onSelectDevice() }
+                .background(scheme.surface).heightIn(min = 58.dp).padding(start = 6.dp, end = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Blob(RadialShape.Cookie9, 48.dp, if (buds.isConnected) scheme.primaryContainer else scheme.surfaceContainerHighest) {
+                val picture = art
+                if (picture == null) Icon(Icons.Rounded.Headphones, null, tint = scheme.onSurfaceVariant)
+                else Canvas(Modifier.fillMaxSize()) { drawBud(picture.left, center, 48.dp.toPx() / 180f, 0f, if (buds.isConnected) 1f else .5f) }
             }
+            Column(Modifier.weight(1f, fill = false).padding(start = 10.dp, end = 6.dp)) {
+                Text(
+                    name, maxLines = 1, overflow = TextOverflow.Ellipsis, color = scheme.onSurface, fontWeight = FontWeight.ExtraBold,
+                    style = MaterialTheme.typography.titleLarge.copy(fontSize = 19.sp, lineHeight = 22.sp), modifier = Modifier.semantics { heading() },
+                )
+                Text(status, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, lineHeight = 16.sp, letterSpacing = 0.sp), color = scheme.onSurfaceVariant)
+            }
+            Icon(Icons.Rounded.ExpandMore, null, tint = scheme.onSurfaceVariant)
         }
+        EarbudMenu(
+            buds, menuOpen && buds.isConnected, { menuOpen = false }, onColor = actions.onChangeFinish, onModel = actions.onChangeModel,
+            onOther = actions.onSelectDevice, onDisconnect = actions.onDisconnect, onForget = actions.onForgetDevice,
+        )
     }
 }
 

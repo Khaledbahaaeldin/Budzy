@@ -3,6 +3,9 @@ package com.benegedeniz.budsdynamiceq.ui.home
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -82,5 +85,41 @@ class HomeInteractionTest {
         rule.onNodeWithText("Rules", useUnmergedTree = true).performClick()
         rule.mainClock.advanceTimeBy(600)
         assertEquals(1, stage.tab)
+    }
+
+    @Test
+    fun theBadgeOpensWhatCanBeDoneWithTheEarbuds() {
+        var asked = 0
+        stage.show(actions = HomeActions(onChangeFinish = { asked++ }))
+        rule.onNodeWithTag("earbud_badge").performClick()
+        rule.mainClock.advanceTimeBy(600)
+        rule.onNodeWithText("Change color").performClick()
+        rule.mainClock.advanceTimeBy(600)
+        assertEquals(1, asked)
+    }
+
+    @Test
+    fun theBadgeLeadsToTheListWhileNothingIsConnected() {
+        var asked = 0
+        stage.ui = HomeUi()
+        stage.show(actions = HomeActions(onSelectDevice = { asked++ }))
+        rule.onNodeWithTag("earbud_badge").performClick()
+        rule.mainClock.advanceTimeBy(100)
+        assertEquals(1, asked)
+    }
+
+    @Test
+    fun eachBatteryIsReadWithItsSide() {
+        stage.show()
+        rule.onNode(hasText("84%") and hasText("Left")).assertExists()
+        rule.onNode(hasText("79%") and hasText("Right")).assertExists()
+        rule.onNode(hasText("62%") and hasText("Case")).assertExists()
+    }
+
+    @Test
+    fun anUnknownCaseIsLeftOut() {
+        stage.ui = stage.ui.copy(buds = wornBuds.copy(batteryCase = 0))
+        stage.show()
+        rule.onAllNodesWithText("Case").assertCountEquals(0)
     }
 }

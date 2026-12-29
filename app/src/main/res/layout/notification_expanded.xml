@@ -6,17 +6,17 @@
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="44dp"
+        android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <ImageView
-            android:id="@+id/note_picture"
-            android:layout_width="58dp"
-            android:layout_height="40dp"
-            android:layout_marginEnd="10dp"
-            android:importantForAccessibility="no"
-            android:scaleType="fitCenter" />
+        <FrameLayout
+            android:layout_width="107dp"
+            android:layout_height="104dp"
+            android:layout_marginEnd="14dp">
+
+            <include layout="@layout/note_hero" />
+        </FrameLayout>
 
         <LinearLayout
             android:layout_width="0dp"
@@ -25,42 +25,72 @@
             android:orientation="vertical">
 
             <TextView
-                android:id="@+id/note_title"
+        android:id="@+id/note_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:fontFamily="sans-serif"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:textColor="@color/note_soft"
+        android:textSize="15sp" />
+
+            <TextView
+                android:id="@+id/note_mode_name"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:ellipsize="end"
+                android:layout_height="38dp"
+                android:layout_marginBottom="4dp"
+                android:autoSizeMaxTextSize="29sp"
+                android:autoSizeMinTextSize="14sp"
+                android:autoSizeStepGranularity="1sp"
+                android:autoSizeTextType="uniform"
                 android:fontFamily="sans-serif-medium"
+                android:gravity="center_vertical"
                 android:includeFontPadding="false"
                 android:maxLines="1"
                 android:textColor="@color/note_text"
-                android:textSize="16sp" />
+                android:textStyle="bold" />
 
-            <TextView
-                android:id="@+id/note_text"
+            <LinearLayout
+                android:id="@+id/note_batteries"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:ellipsize="end"
-                android:includeFontPadding="false"
-                android:maxLines="1"
-                android:textColor="@color/note_soft"
-                android:textSize="13sp" />
+                android:orientation="horizontal" />
         </LinearLayout>
     </LinearLayout>
 
     <LinearLayout
-        android:id="@+id/note_batteries"
+        android:id="@+id/note_rule"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:baselineAligned="false"
-        android:orientation="horizontal" />
+        android:layout_marginTop="6dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:layout_marginEnd="6dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_rule"
+            android:tint="@color/note_primary" />
+
+        <TextView
+        android:id="@+id/note_text"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:fontFamily="sans-serif"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:textColor="@color/note_soft"
+        android:textSize="13sp" />
+    </LinearLayout>
 
     <LinearLayout
         android:id="@+id/note_modes"
         android:layout_width="match_parent"
-        android:layout_height="48dp"
+        android:layout_height="50dp"
         android:layout_marginTop="10dp"
-        android:baselineAligned="false"
         android:orientation="horizontal" />
 </LinearLayout>

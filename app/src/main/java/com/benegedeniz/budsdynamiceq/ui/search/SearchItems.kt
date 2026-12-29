@@ -9,6 +9,8 @@ import com.benegedeniz.budsdynamiceq.ui.buds.BudsViewModel
 import com.benegedeniz.budsdynamiceq.ui.headshake.HeadShakeViewModel
 import com.benegedeniz.budsdynamiceq.ui.home.bothWorn
 import com.benegedeniz.budsdynamiceq.ui.rules.RulesViewModel
+import com.benegedeniz.budsdynamiceq.ui.settings.SettingsPage
+import com.benegedeniz.budsdynamiceq.ui.settings.SettingsSheet
 
 /** Where search can take you. */
 class SearchPlaces(
@@ -18,10 +20,7 @@ class SearchPlaces(
     val fitTest: () -> Unit,
     val find: () -> Unit,
     val wearActions: () -> Unit,
-    val settings: () -> Unit,
-    val language: () -> Unit,
-    val ignoredPlayers: () -> Unit,
-    val icon: () -> Unit,
+    val settings: (SettingsPage, SettingsSheet?) -> Unit,
 )
 
 /** Everything search knows: the settings this model has, then your own rules and gestures. */
@@ -57,12 +56,12 @@ fun searchItems(budsViewModel: BudsViewModel, rulesViewModel: RulesViewModel, ge
 
     @Composable
     fun switch(title: Int, isOn: Boolean, enabled: Boolean = on, words: String = "", change: (Boolean) -> Unit) {
-        items += SearchItem(stringResource(title), home, words, isOn, enabled, change)
+        items += SearchItem(stringResource(title), settings, words, isOn, enabled, change)
     }
 
     if (model.hasNoiseControl) open(R.string.noise_controls, home, words(R.string.nc_off, R.string.nc_anc, R.string.nc_transparent, R.string.nc_adaptive), goHome)
-    if (model.supportsTransparentVolume) open(R.string.transparent_mode_volume, home, words(R.string.transparent_mode_volume_desc), goHome)
-    if (model.supportsAncLevel) open(R.string.anc_level, home, "ANC " + words(R.string.anc_level_desc), goHome)
+    if (model.supportsTransparentVolume) open(R.string.transparent_mode_volume, settings, words(R.string.transparent_mode_volume_desc)) { go.settings(SettingsPage.NOISE, null) }
+    if (model.supportsAncLevel) open(R.string.anc_level, settings, "ANC " + words(R.string.anc_level_desc)) { go.settings(SettingsPage.NOISE, null) }
     if (model.supportsConversationDetection) switch(R.string.conversation_detection, buds.conversationDetectionEnabled, on && buds.bothWorn) { budsViewModel.setConversationDetection(it) }
     if (model.supportsOneEarbudNoiseControl) switch(R.string.noise_control_with_one_earbud, buds.oneEarbudNoiseControlEnabled) { budsViewModel.setOneEarbudNoiseControl(it) }
     if (model.supportsAmbientDuringCalls) switch(R.string.use_ambient_sound_during_calls, buds.useAmbientSoundDuringCalls) { budsViewModel.setUseAmbientSoundDuringCalls(it) }
@@ -85,11 +84,12 @@ fun searchItems(budsViewModel: BudsViewModel, rulesViewModel: RulesViewModel, ge
         }
     }
     open(R.string.search_music_rules, rulesPlace, words(R.string.global_defaults)) { go.tab(1) }
-    open(R.string.ignored_media_players, settings, to = go.ignoredPlayers)
-    open(R.string.icon_title, settings, to = go.icon)
-    open(R.string.language, settings, "Language Dil Язык", go.language)
-    open(R.string.start_on_boot, settings, to = go.settings)
-    open(R.string.search_tile, settings, to = go.settings)
+    open(R.string.ignored_media_players, settings) { go.settings(SettingsPage.RULES, SettingsSheet.IGNORED) }
+    open(R.string.icon_title, settings) { go.settings(SettingsPage.LOOK, null) }
+    open(R.string.set_theme, settings, words(R.string.theme_light, R.string.theme_dark)) { go.settings(SettingsPage.LOOK, null) }
+    open(R.string.language, settings, "Language Dil Язык") { go.settings(SettingsPage.LOOK, SettingsSheet.LANGUAGE) }
+    open(R.string.start_on_boot, settings) { go.settings(SettingsPage.PHONE, null) }
+    open(R.string.search_tile, settings) { go.settings(SettingsPage.PHONE, null) }
 
     rules.rules.forEach { rule ->
         items += SearchItem(rule.keyword, rulesPlace, onOpen = {

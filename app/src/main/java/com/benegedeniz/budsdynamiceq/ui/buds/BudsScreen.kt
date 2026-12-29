@@ -34,6 +34,9 @@ import kotlinx.coroutines.delay
 
 private const val ACCESS_DISMISSED = "notification_access_dismissed"
 
+/** What another page can ask Home for. The sheets open above whatever is in front. */
+enum class HomeRequest { CONNECT, MODEL, OTHER_EARBUDS }
+
 /** Connects Home to the view models and owns its dialogs. What Home looks like lives in [HomeContent]. */
 @Composable
 fun BudsScreen(
@@ -48,8 +51,8 @@ fun BudsScreen(
     onEqualizerClick: () -> Unit = {},
     onOpenSearch: () -> Unit,
     onNeedsConnection: (String) -> Unit = {},
-    connectRequested: Boolean = false,
-    onConnectRequestSeen: () -> Unit = {},
+    request: HomeRequest? = null,
+    onRequestSeen: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -57,8 +60,6 @@ fun BudsScreen(
 
     val uiState by viewModel.uiState.collectAsState()
     val isPlaying by viewModel.isPlaying.collectAsState()
-    val pauseMediaOnConversation by rulesViewModel.pauseMediaOnConversationEnabled.collectAsState()
-    val playMediaOnAnc by rulesViewModel.playMediaOnAncEnabled.collectAsState()
     val customBands1 by rulesViewModel.customEqBands1.collectAsState()
     val customBands2 by rulesViewModel.customEqBands2.collectAsState()
     val customBands3 by rulesViewModel.customEqBands3.collectAsState()
@@ -133,12 +134,18 @@ fun BudsScreen(
         }
     }
 
-    // Another page asked for the earbuds, or the first run has just ended.
-    LaunchedEffect(connectRequested) {
-        if (connectRequested) {
-            onConnectRequestSeen()
-            if (!isConnected && !isConnecting) connect() else if (isConnecting) showConnecting = true
+    // Another page asked for something, or the first run has just ended.
+    LaunchedEffect(request) {
+        when (request) {
+            HomeRequest.CONNECT -> if (!isConnected && !isConnecting) connect() else if (isConnecting) showConnecting = true
+            HomeRequest.MODEL -> showModel = true
+            HomeRequest.OTHER_EARBUDS -> {
+                viewModel.refreshPairedDevices()
+                showDevices = true
+            }
+            null -> return@LaunchedEffect
         }
+        onRequestSeen()
     }
 
     val needSound = stringResource(R.string.need_sound)
@@ -154,8 +161,6 @@ fun BudsScreen(
             buds = uiState,
             deviceName = savedDeviceName,
             isPlaying = isPlaying,
-            pauseOnTransparent = pauseMediaOnConversation,
-            playOnAnc = playMediaOnAnc,
             customBands = when (uiState.shownPreset) {
                 EqPreset.CUSTOM_1 -> customBands1
                 EqPreset.CUSTOM_2 -> customBands2
@@ -195,13 +200,6 @@ fun BudsScreen(
             onFitTest = ifConnected(needFit, onFitTestClick),
             onBalance = ifConnected(needSound, onSoundBalanceTestClick),
             onWearActions = ifConnected(needWear, onWearStateClick),
-            onConversationDetection = viewModel::setConversationDetection,
-            onPauseOnTransparent = rulesViewModel::setPauseMediaOnConversation,
-            onPlayOnAnc = rulesViewModel::setPlayMediaOnAnc,
-            onOneEarbud = viewModel::setOneEarbudNoiseControl,
-            onAmbientDuringCalls = viewModel::setUseAmbientSoundDuringCalls,
-            onInEarForCalls = viewModel::setInEarDetectionForCalls,
-            onDoubleTapEdge = viewModel::setDoubleTapEdgeEnabled,
             onSearch = onOpenSearch,
             onSettings = onSettingsClick,
         ),

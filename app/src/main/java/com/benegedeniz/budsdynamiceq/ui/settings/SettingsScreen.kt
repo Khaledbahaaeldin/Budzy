@@ -5,23 +5,8 @@ import android.content.Context
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
-import androidx.compose.material.icons.rounded.BluetoothConnected
-import androidx.compose.material.icons.rounded.BrightnessAuto
-import androidx.compose.material.icons.rounded.ChatBubble
-import androidx.compose.material.icons.rounded.CleaningServices
-import androidx.compose.material.icons.rounded.CloudDownload
-import androidx.compose.material.icons.rounded.DarkMode
-import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.LightMode
-import androidx.compose.material.icons.rounded.MusicOff
-import androidx.compose.material.icons.rounded.RestartAlt
-import androidx.compose.material.icons.rounded.Translate
-import androidx.compose.material.icons.rounded.Update
-import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -36,23 +21,26 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.benegedeniz.budsdynamiceq.R
+import com.benegedeniz.budsdynamiceq.data.model.BudsFinish
 import com.benegedeniz.budsdynamiceq.di.ServiceLocator
+import com.benegedeniz.budsdynamiceq.ui.buds.BudsViewModel
+import com.benegedeniz.budsdynamiceq.ui.buds.HomeRequest
+import com.benegedeniz.budsdynamiceq.ui.kit.BudzyDialog
+import com.benegedeniz.budsdynamiceq.ui.kit.ButtonKind
 import com.benegedeniz.budsdynamiceq.ui.kit.Card
 import com.benegedeniz.budsdynamiceq.ui.kit.CardText
 import com.benegedeniz.budsdynamiceq.ui.kit.CardTitle
-import com.benegedeniz.budsdynamiceq.ui.kit.Choice
 import com.benegedeniz.budsdynamiceq.ui.kit.LocalNotices
-import com.benegedeniz.budsdynamiceq.ui.kit.Page
-import com.benegedeniz.budsdynamiceq.ui.kit.Rows
-import com.benegedeniz.budsdynamiceq.ui.kit.Segments
-import com.benegedeniz.budsdynamiceq.ui.kit.SubHead
+import com.benegedeniz.budsdynamiceq.ui.kit.WideBtn
+import com.benegedeniz.budsdynamiceq.ui.rules.RulesViewModel
+import com.benegedeniz.budsdynamiceq.ui.state.BudsUiState
 import com.benegedeniz.budsdynamiceq.util.LauncherIcon
 import com.benegedeniz.budsdynamiceq.util.UpdateChecker
 import com.benegedeniz.budsdynamiceq.util.UpdateChecker.UpdateStatus
 
-enum class SettingsSheet { LANGUAGE, ICON, IGNORED, UPDATE }
+/** What can be open on top of a settings page. The languages unfold inside theirs. */
+enum class SettingsSheet { LANGUAGE, IGNORED, UPDATE }
 
 /** The choices on the settings page, as they are saved. */
 data class SettingsView(
@@ -81,14 +69,57 @@ private fun write(context: Context, view: SettingsView) = context.getSharedPrefe
     .putStringSet("ignored_media_players", view.ignored).putBoolean("enable_itunes_genre_fetching", view.looksUpGenres)
     .putBoolean("start_on_boot", view.startsOnBoot).putBoolean("auto_connect", view.startsOnConnect).putInt("qs_tile_behavior", view.tile).putString("launcher_icon", view.icon.name).apply()
 
+/** Everything the settings draw. */
+data class SettingsUi(
+    val view: SettingsView = SettingsView(),
+    val buds: BudsUiState = BudsUiState(),
+    val pauseOnTransparent: Boolean = false,
+    val playOnAnc: Boolean = false,
+    val version: String = "",
+    val hasUpdate: Boolean = false,
+    val isChecking: Boolean = false,
+    val canCheck: Boolean = true,
+)
+
+class SettingsActions(
+    val onView: (SettingsView) -> Unit = {},
+    val onLanguage: (String) -> Unit = {},
+    val onIcon: (LauncherIcon) -> Unit = {},
+    val onClearGenres: () -> Unit = {},
+    val onCheck: () -> Unit = {},
+    val onFinish: (BudsFinish) -> Unit = {},
+    val onModel: () -> Unit = {},
+    val onOther: () -> Unit = {},
+    val onConnect: () -> Unit = {},
+    val onDisconnect: () -> Unit = {},
+    val onForget: () -> Unit = {},
+    val onConversationDetection: (Boolean) -> Unit = {},
+    val onPauseOnTransparent: (Boolean) -> Unit = {},
+    val onPlayOnAnc: (Boolean) -> Unit = {},
+    val onOneEarbud: (Boolean) -> Unit = {},
+    val onAmbientDuringCalls: (Boolean) -> Unit = {},
+    val onInEarForCalls: (Boolean) -> Unit = {},
+    val onDoubleTapEdge: (Boolean) -> Unit = {},
+    val onAmbientVolume: (Int) -> Unit = {},
+    val onAncLevel: (Int) -> Unit = {},
+)
+
+/** [onHome] asks Home to connect or to open one of its sheets, which it shows above this page. */
 @Composable
-fun SettingsScreen(sheet: SettingsSheet?, onSheet: (SettingsSheet?) -> Unit, onBack: () -> Unit, onAbout: () -> Unit, modifier: Modifier = Modifier) {
+fun SettingsScreen(
+    budsViewModel: BudsViewModel, rulesViewModel: RulesViewModel, page: SettingsPage?, onPage: (SettingsPage?) -> Unit, sheet: SettingsSheet?, onSheet: (SettingsSheet?) -> Unit,
+    onHome: (HomeRequest) -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier,
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val notices = LocalNotices.current
     var view by remember { mutableStateOf(read(context)) }
+    val buds by budsViewModel.uiState.collectAsState()
+    val pauseOnTransparent by rulesViewModel.pauseMediaOnConversationEnabled.collectAsState()
+    val playOnAnc by rulesViewModel.playMediaOnAncEnabled.collectAsState()
     val status by UpdateChecker.updateStatus.collectAsState()
     var asked by remember { mutableStateOf(false) }
+    var isForgetting by remember { mutableStateOf(false) }
     val version = remember { runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty() }
     val cleared = stringResource(R.string.set_cleared)
     val newest = stringResource(R.string.set_newest)
@@ -112,103 +143,77 @@ fun SettingsScreen(sheet: SettingsSheet?, onSheet: (SettingsSheet?) -> Unit, onB
     }
 
     SettingsContent(
-        view, change, version, hasUpdate = status is UpdateStatus.Available, isChecking = status is UpdateStatus.Checking, canCheck = UpdateChecker.CAN_CHECK,
-        onSheet = onSheet, onBack = onBack, onAbout = onAbout, modifier = modifier,
-        onClearGenres = {
-            ServiceLocator.provideMediaObserver(context).clearCache()
-            notices?.show(cleared)
-        },
-        onCheck = {
-            UpdateChecker.checkForUpdates(version, scope)
-            asked = true
-        },
+        SettingsUi(view, buds, pauseOnTransparent, playOnAnc, version, status is UpdateStatus.Available, status is UpdateStatus.Checking, UpdateChecker.CAN_CHECK),
+        SettingsActions(
+            onView = change,
+            onLanguage = {
+                change(view.copy(language = it))
+                (context as? Activity)?.recreate()
+            },
+            onIcon = {
+                change(view.copy(icon = it))
+                notices?.show(iconLater)
+            },
+            onClearGenres = {
+                ServiceLocator.provideMediaObserver(context).clearCache()
+                notices?.show(cleared)
+            },
+            onCheck = {
+                UpdateChecker.checkForUpdates(version, scope)
+                asked = true
+            },
+            onFinish = budsViewModel::setFinish,
+            onModel = { onHome(HomeRequest.MODEL) },
+            onOther = { onHome(HomeRequest.OTHER_EARBUDS) },
+            onConnect = { onHome(HomeRequest.CONNECT) },
+            onDisconnect = { budsViewModel.disconnect(forget = false) },
+            onForget = { isForgetting = true },
+            onConversationDetection = budsViewModel::setConversationDetection,
+            onPauseOnTransparent = rulesViewModel::setPauseMediaOnConversation,
+            onPlayOnAnc = rulesViewModel::setPlayMediaOnAnc,
+            onOneEarbud = budsViewModel::setOneEarbudNoiseControl,
+            onAmbientDuringCalls = budsViewModel::setUseAmbientSoundDuringCalls,
+            onInEarForCalls = budsViewModel::setInEarDetectionForCalls,
+            onDoubleTapEdge = budsViewModel::setDoubleTapEdgeEnabled,
+            onAmbientVolume = budsViewModel::setAmbientSoundVolume,
+            onAncLevel = budsViewModel::setAncLevel,
+        ),
+        page, onPage, sheet, onSheet, onBack, modifier,
     )
 
     when (sheet) {
-        SettingsSheet.LANGUAGE -> LanguageSheet(view.language, { onSheet(null) }) {
-            change(view.copy(language = it))
-            (context as? Activity)?.recreate()
-        }
-        SettingsSheet.ICON -> IconSheet(view.icon, { onSheet(null) }) {
-            change(view.copy(icon = it))
-            notices?.show(iconLater)
-        }
         SettingsSheet.IGNORED -> IgnoredSheet(view.ignored, { onSheet(null) }) { change(view.copy(ignored = it)) }
         SettingsSheet.UPDATE -> (status as? UpdateStatus.Available)?.let { UpdateSheet(version, it) { onSheet(null) } }
-        null -> {}
+        else -> {}
+    }
+    if (isForgetting) BudzyDialog({ isForgetting = false }, stringResource(R.string.forget_these), stringResource(R.string.set_forget_text)) {
+        WideBtn(stringResource(R.string.cancel), { isForgetting = false }, ButtonKind.NEUTRAL)
+        WideBtn(stringResource(R.string.set_forget), {
+            isForgetting = false
+            budsViewModel.disconnect(forget = true)
+        }, ButtonKind.DANGER)
     }
 }
 
 @Composable
 fun SettingsContent(
-    view: SettingsView, onChange: (SettingsView) -> Unit, version: String, hasUpdate: Boolean, isChecking: Boolean, canCheck: Boolean,
-    onSheet: (SettingsSheet) -> Unit, onBack: () -> Unit, onAbout: () -> Unit, onClearGenres: () -> Unit, onCheck: () -> Unit, modifier: Modifier = Modifier,
+    ui: SettingsUi, actions: SettingsActions, page: SettingsPage?, onPage: (SettingsPage?) -> Unit, sheet: SettingsSheet?, onSheet: (SettingsSheet?) -> Unit, onBack: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val scheme = MaterialTheme.colorScheme
-    Page(stringResource(R.string.settings), modifier, onBack = onBack) {
-        if (hasUpdate) Card(container = scheme.primaryContainer, content = scheme.onPrimaryContainer, onClick = { onSheet(SettingsSheet.UPDATE) }) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    CardTitle(stringResource(R.string.upd_ready))
-                    CardText(stringResource(R.string.upd_see))
+    val switches = switchesOf(ui, actions)
+    SettingsTiles(
+        ui, facesOf(ui, switches, page), page, onPage, onBack, { actions.onView(ui.view.copy(theme = it)) }, modifier,
+        top = {
+            if (ui.hasUpdate) Card(container = scheme.primaryContainer, content = scheme.onPrimaryContainer, onClick = { onSheet(SettingsSheet.UPDATE) }) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        CardTitle(stringResource(R.string.upd_ready))
+                        CardText(stringResource(R.string.upd_see))
+                    }
+                    Icon(Icons.AutoMirrored.Rounded.ArrowForward, null)
                 }
-                Icon(Icons.AutoMirrored.Rounded.ArrowForward, null)
             }
-        }
-
-        SubHead(stringResource(R.string.set_look))
-        Segments(
-            listOf(
-                Choice(stringResource(R.string.theme_system), Icons.Rounded.BrightnessAuto), Choice(stringResource(R.string.theme_light), Icons.Rounded.LightMode),
-                Choice(stringResource(R.string.theme_dark), Icons.Rounded.DarkMode),
-            ),
-            view.theme, { onChange(view.copy(theme = it)) }, Modifier.padding(bottom = 8.dp),
-        )
-        val language = stringResource(R.string.language)
-        val languageName = languages.firstOrNull { it.first == view.language }?.second ?: stringResource(R.string.system_default)
-        val iconTitle = stringResource(R.string.icon_title)
-        val iconName = stringResource(view.icon.label)
-        val vibrate = stringResource(R.string.set_vibrate)
-        Rows {
-            link(language, languageName, Icons.Rounded.Translate) { onSheet(SettingsSheet.LANGUAGE) }
-            link(iconTitle, iconName, lead = { IconPicture(view.icon, 40.dp) }) { onSheet(SettingsSheet.ICON) }
-            switch(vibrate, view.vibrates, icon = Icons.Rounded.Vibration) { onChange(view.copy(vibrates = it)) }
-        }
-
-        SubHead(stringResource(R.string.set_rules))
-        val tell = stringResource(R.string.set_tell)
-        val tellText = stringResource(R.string.set_tell_text)
-        val ignored = stringResource(R.string.ignored_media_players)
-        val ignoredText = if (view.ignored.isEmpty()) stringResource(R.string.set_ignored_none) else stringResource(R.string.set_ignored_some, view.ignored.size)
-        val genres = stringResource(R.string.set_genres)
-        val genresText = stringResource(R.string.set_genres_text)
-        val clear = stringResource(R.string.set_clear)
-        Rows {
-            switch(tell, view.tellsRules, tellText, Icons.Rounded.ChatBubble) { onChange(view.copy(tellsRules = it)) }
-            link(ignored, ignoredText, Icons.Rounded.MusicOff) { onSheet(SettingsSheet.IGNORED) }
-            switch(genres, view.looksUpGenres, genresText, Icons.Rounded.CloudDownload) { onChange(view.copy(looksUpGenres = it)) }
-            link(clear, icon = Icons.Rounded.CleaningServices, end = null, onClick = onClearGenres)
-        }
-
-        SubHead(stringResource(R.string.set_phone))
-        val boot = stringResource(R.string.start_on_boot)
-        val connect = stringResource(R.string.set_connect)
-        Rows {
-            switch(boot, view.startsOnBoot, icon = Icons.Rounded.RestartAlt) { onChange(view.copy(startsOnBoot = it)) }
-            switch(connect, view.startsOnConnect, icon = Icons.Rounded.BluetoothConnected) { onChange(view.copy(startsOnConnect = it)) }
-        }
-
-        SubHead(stringResource(R.string.set_tile))
-        val tiles = listOf(R.string.qs_tile_anc_trans, R.string.qs_tile_anc_off, R.string.qs_tile_trans_off, R.string.qs_tile_cycle_all).map { stringResource(it) }
-        Rows(Modifier.selectableGroup()) { tiles.forEachIndexed { i, name -> radio(name, view.tile == i) { onChange(view.copy(tile = i)) } } }
-
-        SubHead("Budzy")
-        val check = stringResource(R.string.check_for_updates)
-        val checkText = if (isChecking) stringResource(R.string.set_checking) else stringResource(R.string.set_version, version)
-        val about = stringResource(R.string.set_about)
-        Rows {
-            if (canCheck) link(check, checkText, Icons.Rounded.Update, end = null, enabled = !isChecking, onClick = onCheck)
-            link(about, if (canCheck) null else checkText, Icons.Rounded.Info, onClick = onAbout)
-        }
-    }
+        },
+    ) { SettingsPageBody(it, ui, switches, actions, sheet, onSheet) }
 }

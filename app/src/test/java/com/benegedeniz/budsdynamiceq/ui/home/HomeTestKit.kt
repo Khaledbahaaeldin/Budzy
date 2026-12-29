@@ -33,7 +33,7 @@ val wornBuds = BudsUiState(
 
 /** Home with its navigation bar, driven by state a test can change. */
 class HomeStage(private val rule: HomeRule) {
-    var ui by mutableStateOf(HomeUi(wornBuds, deviceName = "Galaxy Buds2 Pro", isPlaying = true, playOnAnc = true))
+    var ui by mutableStateOf(HomeUi(wornBuds, deviceName = "Galaxy Buds2 Pro", isPlaying = true))
     var tab by mutableStateOf(0)
     val picked = mutableListOf<NoiseControlMode>()
 

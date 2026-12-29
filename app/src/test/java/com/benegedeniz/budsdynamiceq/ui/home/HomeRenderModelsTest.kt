@@ -60,9 +60,6 @@ class HomeRenderModelsTest {
         stage.shoot("model-buds_on")
         rule.onAllNodesWithText("Open ear").assertCountEquals(1)
         rule.onAllNodesWithText("ANC").assertCountEquals(0)
-        rule.onNodeWithTag("home_list").performScrollToIndex(4)
-        rule.mainClock.advanceTimeBy(1000)
-        stage.shoot("model-buds_on-settings")
     }
 
     @Test
@@ -70,12 +67,10 @@ class HomeRenderModelsTest {
         stage.show()
         for (model in listOf(BudsModel.BUDS, BudsModel.BUDS_LIVE)) {
             use(model)
-            rule.onNodeWithTag("home_list").performScrollToIndex(5)
+            rule.onNodeWithTag("home_list").performScrollToIndex(4)
             rule.mainClock.advanceTimeBy(1000)
-            // The first Buds have nothing to list there while ambient sound is on, so its heading goes too.
-            rule.onAllNodesWithText("More Settings").assertCountEquals(if (model == BudsModel.BUDS) 0 else 1)
             rule.onAllNodesWithText("Sound balance").assertCountEquals(if (model == BudsModel.BUDS) 0 else 1)
-            stage.shoot("model-${model.name.lowercase()}-settings")
+            stage.shoot("model-${model.name.lowercase()}-lower")
         }
     }
 

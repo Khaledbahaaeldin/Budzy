@@ -31,7 +31,6 @@
 	<string name="done">Tamamdır</string>
 	<string name="device_options">Cihaz Seçimləri</string>
 	<string name="noise_controls">Səs-küy Nəzarətləri</string>
-	<string name="more_settings">Daha Çox Parametr</string>
 	<string name="noise_control_with_one_earbud">Tək Qulaqlıqla Səs-küy Nəzarəti</string>
 	<string name="use_ambient_sound_during_calls">Zənglər zamanı Ətraf Səsini İstifadə Et</string>
 	<string name="transparent_mode_volume">Şəffaf Rejim Səsi</string>
@@ -69,7 +68,6 @@
 	<string name="only_left_earbud_worn">Yalnız sol qulaqlıq taxılıb</string>
 	<string name="only_right_earbud_worn">Yalnız sağ qulaqlıq taxılıb</string>
 	<string name="both_worn_heuristics">Hər iki qulaqlıq taxılıb. IMU evristikasına güvənilir.</string>
-	<string name="waiting_for_buds">Qulaqlıq gözlənilir...</string>
 	<string name="active_rule">Aktiv Qayda: %1$s</string>
 	<string name="notif_access_disabled">Bildiriş girişi deaktivdir.</string>
 	<string name="no_new_notifications">Yeni bildiriş yoxdur.</string>
@@ -550,9 +548,8 @@
     <string name="set_genres_text">Mahnının janrı yoxdursa, iTunes-dan soruşur</string>
     <string name="set_clear">Saxlanmış janrları təmizlə</string>
     <string name="set_cleared">Saxlanmış janrlar təmizləndi</string>
-    <string name="set_phone">Telefonunuzla</string>
+    <string name="set_phone">Telefon</string>
     <string name="set_connect">Qulaqlıq qoşulanda başla</string>
-    <string name="set_tile">Sürətli parametrlər düyməsi dəyişir</string>
     <string name="set_version">Versiya %1$s</string>
     <string name="set_checking">Yeniləmələr yoxlanılır</string>
     <string name="set_newest">Ən yeni versiyanız var</string>
@@ -572,7 +569,6 @@
     <string name="ign_no_one">Heç birini seçmə</string>
     <string name="ign_save">Nəzərə alma: %1$d</string>
     <string name="ign_save_none">Hamısına icazə ver</string>
-    <string name="about_title">Haqqında</string>
     <string name="about_text">Galaxy Buds üçün pulsuz, açıq mənbəli tətbiq. Samsung ilə əlaqəsi yoxdur.</string>
     <string name="about_code">Mənbə kodu</string>
     <string name="about_license">Lisenziya</string>
@@ -586,7 +582,6 @@
     <string name="out_connecting_text">Qulaqlığınız axtarılır</string>
     <string name="out_battery">Sol %1$s, sağ %2$s</string>
     <string name="out_battery_case">Sol %1$s, sağ %2$s, qutu %3$s</string>
-    <string name="out_no_battery">Batareya məlumatı yoxdur</string>
     <string name="out_rule">Qayda \"%1$s\": %2$s</string>
     <string name="out_ran">İşə düşdü: %1$s</string>
     <string name="out_paused">Jestlər dayandırılıb</string>
@@ -600,4 +595,32 @@
     <string name="icon_flat">Sadə qulaqlıqlar</string>
     <string name="icon_later">Yeni ikon Budzy-dən çıxanda görünəcək</string>
     <string name="icon_text">Əsas ekrandan köhnə ikon silinə bilər. Budzy-ni tətbiq siyahısından yenidən əlavə edin.</string>
+    <string name="set_calls">Zənglər və toxunuşlar</string>
+    <string name="set_calls_head">Zənglər</string>
+    <string name="set_taps_head">Toxunuşlar</string>
+    <string name="set_connect_first">Əvvəlcə qoşulun</string>
+    <string name="set_count">Açıq: %1$d / %2$d</string>
+    <string name="set_is_on">%1$s: açıq</string>
+    <string name="set_is_off">%1$s: bağlı</string>
+    <string name="set_short_talk">Söhbət</string>
+    <string name="set_short_pause">Avto pauza</string>
+    <string name="set_short_play">Avto oxutma</string>
+    <string name="set_short_one">Tək qulaqlıq</string>
+    <string name="set_short_hear">Zəngdə eşitmə</string>
+    <string name="set_short_ear">Zəng qulağa</string>
+    <string name="set_short_taps">Kənar toxunuşu</string>
+    <string name="set_short_tell">Qayda bildirişi</string>
+    <string name="set_short_start">Avto başlama</string>
+    <string name="set_starts_itself">Özü başlayır</string>
+    <string name="set_starts_open">Siz açanda başlayır</string>
+    <string name="set_start_head">Budzy-ni başlat</string>
+    <string name="set_music_head">Musiqi ilə</string>
+    <string name="set_theme">Tema</string>
+    <string name="set_color">Rəng</string>
+    <string name="set_battery">Batareya</string>
+    <string name="set_tile_try">Nə edəcəyini görmək üçün plitəyə toxunun.</string>
+    <string name="set_forget_text">Onları sonra qoşulmuş qulaqlıqlardan yenidən əlavə edə bilərsiniz.</string>
+    <string name="set_forget">Unut</string>
+    <string name="set_buds">Qulaqlıqlarınız</string>
+    <string name="out_next">%1$s rejiminə keç</string>
 </resources>

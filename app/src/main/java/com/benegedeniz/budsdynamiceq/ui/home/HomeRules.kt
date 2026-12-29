@@ -43,3 +43,18 @@ val BudsUiState.shownPreset: EqPreset?
 fun isChargingShown(charging: Boolean, battery: Int, placement: PlacementState?): Boolean =
     charging && battery > 0 &&
         (placement == null || placement == PlacementState.CASE || placement == PlacementState.CLOSED_CASE)
+
+/** One battery reading as it is shown. Earbuds report 0 or less while they do not know. */
+data class Battery(val percent: Int, val isCharging: Boolean) {
+    val isKnown get() = percent > 0
+    val isLow get() = isKnown && percent <= 15 && !isCharging
+    val level get() = percent.coerceIn(0, 100) / 100f
+    val text get() = if (isKnown) "$percent%" else "--"
+}
+
+val BudsUiState.leftBattery get() = Battery(batteryL, isChargingShown(chargingL, batteryL, placementL))
+val BudsUiState.rightBattery get() = Battery(batteryR, isChargingShown(chargingR, batteryR, placementR))
+val BudsUiState.caseBattery get() = Battery(batteryCase, isChargingShown(chargingCase, batteryCase, null))
+
+/** False until the first reading arrives, so nothing shows an empty battery that is not empty. */
+val BudsUiState.hasBattery get() = isConnected && (leftBattery.isKnown || rightBattery.isKnown || caseBattery.isKnown)

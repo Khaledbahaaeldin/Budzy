@@ -6,4 +6,6 @@
     <color name="note_text">#D7E5E7</color>
     <color name="note_soft">#B8CACC</color>
     <color name="note_track">#394A4C</color>
+    <color name="note_container">#004F56</color>
+    <color name="note_error">#FFB4AB</color>
 </resources>

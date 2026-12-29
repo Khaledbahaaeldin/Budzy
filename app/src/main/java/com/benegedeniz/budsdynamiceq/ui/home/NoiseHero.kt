@@ -23,6 +23,7 @@ import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -58,7 +59,6 @@ import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import com.benegedeniz.budsdynamiceq.R
 import com.benegedeniz.budsdynamiceq.data.model.BudsFinish
 import com.benegedeniz.budsdynamiceq.data.model.NoiseControlMode
 import com.benegedeniz.budsdynamiceq.data.model.PlacementState
@@ -75,6 +75,10 @@ import kotlinx.coroutines.withContext
 // The hero is laid out on a 290-unit tall stage, whatever its real size.
 private const val STAGE = 290f
 private const val BLOB_RADIUS = 118f
+
+/** What the shape gives up for the battery ring, and how far outside it the ring runs. */
+private const val RING_ROOM = 10f
+private const val RING_DISTANCE = 17f
 private const val DRAG_PER_MODE = 130f
 
 private const val BUD_COLUMNS = 5
@@ -154,28 +158,14 @@ fun NoiseHero(
         if (art != null) arrival.animateTo(1f, spring(.62f, 170f))
     }
 
-    // Drift clock: runs while Home is in front, then eases to a stop until something happens again.
-    val clock = remember { mutableFloatStateOf(0f) }
-    val pace = remember { floatArrayOf(0f) }
-    LaunchedEffect(isActive, reduceMotion, nudges, mode, state.isConnected) {
-        if (!isActive || reduceMotion) {
-            pace[0] = 0f
-            return@LaunchedEffect
-        }
-        val start = withFrameNanos { it }
-        var last = start
-        while (true) {
-            val resting = withFrameNanos { now ->
-                val dt = ((now - last) / 1e9f).coerceIn(0f, .05f)
-                last = now
-                val target = if ((now - start) / 1e9f < DRIFT_SECONDS) 1f else 0f
-                pace[0] += (target - pace[0]) * (dt * 3f)
-                clock.floatValue += dt * pace[0]
-                target == 0f && pace[0] < .01f
-            }
-            if (resting) break
-        }
-    }
+    val clock = rememberDrift(isActive, nudges, mode, state.isConnected)
+
+    val leftBattery = state.leftBattery
+    val rightBattery = state.rightBattery
+    val levelSpring = spring<Float>(.75f, 120f)
+    val ring by animateFloatAsState(if (state.hasBattery) 1f else 0f, motion.defaultSpatialSpec(), label = "ring")
+    val leftLevel by animateFloatAsState(if (state.hasBattery) leftBattery.level else 0f, levelSpring, label = "leftLevel")
+    val rightLevel by animateFloatAsState(if (state.hasBattery) rightBattery.level else 0f, levelSpring, label = "rightLevel")
 
     val ambientLevel = state.ambientSoundVolume / state.effectiveModel.maxAmbientVolume.coerceAtLeast(1).toFloat()
     val gain by animateFloatAsState(
@@ -206,6 +196,7 @@ fun NoiseHero(
 
     val shapes = remember(modes) { modes.map(::shapeFor) }
     val radii = remember { FloatArray(RadialShape.POINTS) }
+    val arc = remember { Path() }
     val blob = remember { Path() }
     val wave = remember { Path() }
 
@@ -269,19 +260,39 @@ fun NoiseHero(
             val cx = size.width / 2
             val cy = size.height / 2
             val p = position.value
-            val t = clock.floatValue
-            val radius = BLOB_RADIUS * u * (1f - .02f * (p - 1f))
+            val t = clock.value
+            val radius = (BLOB_RADIUS - RING_ROOM * ring) * u * (1f - .02f * (p - 1f))
             val stretch = (abs(position.velocity) * .012f).coerceIn(0f, .09f)
 
             blendAt(shapes, p, radii)
+            val turn = spin.value + t * .05f * p.coerceAtLeast(0f)
             RadialShape.trace(
                 blob, radii, cx, cy, radius,
-                rotation = spin.value + t * .05f * p.coerceAtLeast(0f), stretchX = 1f + stretch, stretchY = 1f - stretch,
+                rotation = turn, stretchX = 1f + stretch, stretchY = 1f - stretch,
             )
             traceWave(wave, u, cx, cy, radius, gain, t)
 
             val stroke = Stroke(7f * u, cap = StrokeCap.Round, join = StrokeJoin.Round)
             drawPath(wave, outerWave, style = stroke)
+            if (ring > .01f) {
+                val alpha = ring.coerceIn(0f, 1f)
+                fun half(isLeft: Boolean, from: Float, to: Float, color: Color, width: Float, isCharging: Boolean = false) {
+                    BatteryRing.trace(
+                        arc, radii, isLeft, from, to, cx, cy, radius + RING_DISTANCE * u, turn, 1f + stretch, 1f - stretch,
+                        ripple = if (isCharging) 2.6f * u else 0f, time = t,
+                    )
+                    drawPath(arc, color, alpha, Stroke(width * u, cap = StrokeCap.Round, join = StrokeJoin.Round))
+                }
+                fun battery(isLeft: Boolean, battery: Battery, shown: Float) {
+                    val level = shown.coerceIn(0f, 1f)
+                    // Keeps the wave outside from running into the ring.
+                    half(isLeft, 0f, 1f, scheme.background, 20f)
+                    if (level < BatteryRing.FULL) half(isLeft, if (level > 0f) level + BatteryRing.GAP else 0f, 1f, scheme.outlineVariant, 8f)
+                    if (level > 0f) half(isLeft, 0f, level, if (battery.isLow) scheme.error else scheme.primary, 8f, battery.isCharging)
+                }
+                battery(true, leftBattery, leftLevel)
+                battery(false, rightBattery, rightLevel)
+            }
             drawPath(blob, blobColor)
             clipPath(blob) { drawPath(wave, innerWave, style = stroke) }
             // A centre icon stands in for the earbuds; the wave stops short of it.
@@ -291,12 +302,13 @@ fun NoiseHero(
                 val e = arrival.value
                 val spread = (1f - e) * 92f
                 val drop = (1f - e) * 46f
-                val scale = u * (.7f + .3f * e)
+                val pair = 1f - .08f * ring
+                val scale = u * (.7f + .3f * e) * pair
                 val shown = e.coerceIn(0f, 1f)
                 val bobLeft = sin(t * 1.1f) * 2.3f
                 val bobRight = sin(t * 1.1f + 1.3f) * 2.3f
-                drawBud(buds.left, Offset(cx - (60f + spread) * u, cy + (-20f + bobLeft + drop) * u), scale, yaw.value, leftAlpha * shown)
-                drawBud(buds.right, Offset(cx + (60f + spread) * u, cy + (21f + bobRight + drop) * u), scale, yaw.value, rightAlpha * shown)
+                drawBud(buds.left, Offset(cx - (60f * pair + spread) * u, cy + (-20f * pair + bobLeft + drop) * u), scale, yaw.value, leftAlpha * shown)
+                drawBud(buds.right, Offset(cx + (60f * pair + spread) * u, cy + (21f * pair + bobRight + drop) * u), scale, yaw.value, rightAlpha * shown)
             }
         }
 
@@ -312,14 +324,42 @@ fun NoiseHero(
     }
 }
 
+/** Seconds that pass while Home is in front. Eases to a stop after a while, and starts again when one of [keys] changes. */
+@Composable
+internal fun rememberDrift(isActive: Boolean, vararg keys: Any?): State<Float> {
+    val reduceMotion = LocalReduceMotion.current
+    val clock = remember { mutableFloatStateOf(0f) }
+    val pace = remember { floatArrayOf(0f) }
+    LaunchedEffect(isActive, reduceMotion, *keys) {
+        if (!isActive || reduceMotion) {
+            pace[0] = 0f
+            return@LaunchedEffect
+        }
+        val start = withFrameNanos { it }
+        var last = start
+        while (true) {
+            val resting = withFrameNanos { now ->
+                val dt = ((now - last) / 1e9f).coerceIn(0f, .05f)
+                last = now
+                val target = if ((now - start) / 1e9f < DRIFT_SECONDS) 1f else 0f
+                pace[0] += (target - pace[0]) * (dt * 3f)
+                clock.floatValue += dt * pace[0]
+                target == 0f && pace[0] < .01f
+            }
+            if (resting) break
+        }
+    }
+    return clock
+}
+
 @Composable
 private fun HeroIcon(icon: ImageVector, tint: Color) =
     Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(88.dp))
 
-private fun budAlpha(placement: PlacementState): Float = when (placement) {
+internal fun budAlpha(placement: PlacementState): Float = when (placement) {
     PlacementState.WEARING, PlacementState.UNKNOWN -> 1f
-    PlacementState.IDLE -> .6f
-    else -> .28f
+    PlacementState.IDLE -> .7f
+    else -> .45f
 }
 
 /** One continuous line across the stage: full height outside the shape, scaled by [gain] inside it. */

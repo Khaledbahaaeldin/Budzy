@@ -71,12 +71,12 @@ class OutsideRenderTest {
         return frame
     }
 
-    private fun widget(name: String, width: Int, height: Int, content: @Composable () -> Unit) {
+    private fun widget(name: String, width: Int, height: Int, back: Int = 0xFF7A8C8E.toInt(), content: @Composable () -> Unit) {
         val widget = object : GlanceAppWidget() {
             override val sizeMode = SizeMode.Exact
             override suspend fun provideGlance(context: Context, id: GlanceId) = provideContent { WidgetTheme(content) }
         }
-        draw(name, runBlocking { widget.compose(context, size = DpSize(width.dp, height.dp)) }, width, height)
+        draw(name, runBlocking { widget.compose(context, size = DpSize(width.dp, height.dp)) }, width, height, back)
     }
 
     private val open get() = buds.copy(effectiveModel = BudsModel.BUDS_ON, savedFinish = null)
@@ -85,10 +85,12 @@ class OutsideRenderTest {
     @Test fun openWide() = widget("widget-open-wide", 380, 170) { NoiseControlContent(open, openArt()) }
     @Test fun openStrip() = widget("widget-open-strip", 380, 72) { NoiseControlContent(open, openArt()) }
     @Test fun openSmall() = widget("widget-open-small", 170, 170) { NoiseControlContent(open, openArt()) }
+    @Test fun openTall() = widget("widget-open-tall", 380, 384) { NoiseControlContent(open, openArt()) }
     @Test fun openNotification() {
-        val views = NotificationManagerHelper(context).expanded(context, open, "Buds On", null, pairPicture(openArt(), 96))
-        val texts = texts(draw("note-open", views, 340, null, 0xFFF6FBFC.toInt()))
+        val helper = NotificationManagerHelper(context)
+        val texts = texts(draw("note-open", helper.expanded(context, open, null, openArt()), 340, null, LIGHT))
         assertTrue("$texts", "Open ear" in texts && "ANC" !in texts)
+        draw("note-slim-open", helper.collapsed(context, open, openArt()), 340, null, LIGHT)
     }
 
     private fun art() = runBlocking { loadEarbuds(context.resources, BudsFinish.BUDS_2_PRO_VIOLET) }
@@ -99,37 +101,97 @@ class OutsideRenderTest {
         else -> emptyList()
     }
 
-    @Test fun wide() = widget("widget-wide", 380, 170) { NoiseControlContent(buds, art()) }
-    @Test fun adaptive() = widget("widget-adaptive", 330, 160) { NoiseControlContent(buds.copy(effectiveModel = BudsModel.BUDS_3_PRO, activeNoiseControl = NoiseControlMode.ADAPTIVE), art()) }
+    private val clear get() = buds.copy(activeNoiseControl = NoiseControlMode.TRANSPARENT)
+    private val four get() = buds.copy(effectiveModel = BudsModel.BUDS_3_PRO, activeNoiseControl = NoiseControlMode.ADAPTIVE)
+    private val charging get() = buds.copy(placementL = PlacementState.CASE, placementR = PlacementState.CASE, chargingL = true, chargingR = true, batteryR = 11)
+
+    // What the launcher's list of widgets shows, saved by hand as widget_preview and widget_preview_battery.
+    @Test @Config(sdk = [30])
+    fun previews() {
+        widget("widget-preview", 380, 256, back = 0) { NoiseControlContent(clear, art()) }
+        widget("widget-preview-battery", 170, 170, back = 0) { BatteryContent(buds) }
+    }
+
+    @Test fun large() = widget("widget-large", 380, 256) { NoiseControlContent(clear, art()) }
+    @Test fun larger() = widget("widget-larger", 380, 384) { NoiseControlContent(buds, art()) }
+    @Test fun wide() = widget("widget-wide", 380, 180) { NoiseControlContent(clear.copy(batteryR = 11), art()) }
+    @Test fun adaptive() = widget("widget-adaptive", 330, 210) { NoiseControlContent(four, art()) }
+    @Test fun row() = widget("widget-row", 380, 122) { NoiseControlContent(clear, art()) }
     @Test fun strip() = widget("widget-strip", 380, 72) { NoiseControlContent(buds, art()) }
-    @Test fun gone() = widget("widget-off", 380, 110) { NoiseControlContent(buds.copy(isConnected = false), art()) }
+    @Test fun thinStrip() = widget("widget-thin", 300, 50) { NoiseControlContent(buds, art()) }
+    @Test fun threeWide() = widget("widget-three", 240, 256) { NoiseControlContent(clear, art()) }
+    @Test fun threeRow() = widget("widget-three-row", 240, 122) { NoiseControlContent(clear, art()) }
+    @Test fun gone() = widget("widget-off", 380, 122) { NoiseControlContent(buds.copy(isConnected = false), art()) }
+    @Test fun goneLarge() = widget("widget-off-large", 380, 256) { NoiseControlContent(buds.copy(isConnected = false), art()) }
+    @Test fun chargingLarge() = widget("widget-charging", 380, 256) { NoiseControlContent(charging, art()) }
     @Test fun small() = widget("widget-small", 170, 170) { NoiseControlContent(buds, art()) }
-    @Test fun smallOff() = widget("widget-small-off", 170, 170) { NoiseControlContent(BudsUiState(), null) }
+    @Test fun smallTall() = widget("widget-small-tall", 150, 256) { NoiseControlContent(clear, art()) }
+    @Test fun smallOff() = widget("widget-small-off", 150, 256) { NoiseControlContent(BudsUiState(), null) }
+    @Test fun tiny() = widget("widget-tiny", 110, 40) { NoiseControlContent(buds, art()) }
     @Test fun battery() = widget("widget-battery", 170, 170) { BatteryContent(buds.copy(batteryCase = 12)) }
+    @Test fun batteryTwo() = widget("widget-battery-two", 150, 256) { BatteryContent(charging.copy(batteryCase = 0)) }
+    @Test fun batterySmall() = widget("widget-battery-small", 110, 100) { BatteryContent(buds) }
     @Test fun noBattery() = widget("widget-battery-off", 170, 170) { BatteryContent(BudsUiState()) }
 
     @Test @Config(sdk = [30], qualifiers = "w412dp-h915dp-night-xhdpi")
-    fun oldAndDark() = widget("widget-wide-old-dark", 330, 170) { NoiseControlContent(buds.copy(placementR = PlacementState.CASE), art()) }
+    fun oldAndDark() = widget("widget-wide-old-dark", 330, 220) { NoiseControlContent(buds.copy(placementR = PlacementState.CASE), art()) }
 
     @Test @Config(qualifiers = "ru-w360dp-h640dp-night-xhdpi", fontScale = 1.3f)
-    fun russian() = widget("widget-ru-dark", 330, 180) { NoiseControlContent(buds, art()) }
+    fun russian() = widget("widget-ru-dark", 330, 230) { NoiseControlContent(clear, art()) }
 
     private fun note(name: String, back: Int, state: BudsUiState = buds): View {
+        val helper = NotificationManagerHelper(context)
         val rule = EqRule(keyword = "jazz", preset = EqPreset.SOFT, noiseControl = NoiseControlMode.NOISE_CANCELLATION, priority = 0)
-        val views = NotificationManagerHelper(context).expanded(context, state, "Buds2 Pro", ruleText(context, rule), pairPicture(art(), 96))
-        return draw(name, views, 340, null, back).also { assertTrue("${it.height}", it.height <= 200 * context.resources.displayMetrics.density) }
+        val d = context.resources.displayMetrics.density
+        // Android cuts a collapsed view off after 48dp.
+        draw("note-slim${name.removePrefix("note")}", helper.collapsed(context, state, art()), 340, null, back).also { assertTrue("${it.height / d}", it.height <= 48 * d + 1) }
+        return draw(name, helper.expanded(context, state, ruleText(context, rule), art()), 340, null, back).also { assertTrue("${it.height / d}", it.height <= 200 * d) }
     }
 
     @Test fun notification() {
-        val texts = texts(note("note", 0xFFF6FBFC.toInt()))
-        assertTrue("$texts", texts.contains("Rule \"jazz\": Smooth, ANC") && texts.contains("84%"))
+        val texts = texts(note("note", LIGHT))
+        assertTrue("$texts", texts.contains("Rule \"jazz\": Smooth, ANC") && texts.contains("84%") && texts.contains("Buds2 Pro"))
     }
 
+    @Test fun notificationTransparent() {
+        val texts = texts(note("note-clear", LIGHT, clear.copy(batteryR = 9)))
+        assertEquals("$texts", 2, texts.count { it == "Transparent" })
+    }
+
+    @Test fun notificationCharging() { assertTrue("Charging" in texts(note("note-charging", LIGHT, charging))) }
+
     @Test @Config(qualifiers = "w412dp-h915dp-night-xhdpi")
-    fun notificationDark() { note("note-dark", 0xFF1B2526.toInt(), buds.copy(batteryCase = -1)) }
+    fun notificationDark() {
+        val texts = texts(note("note-dark", 0xFF1B2526.toInt(), buds.copy(batteryCase = -1)))
+        assertTrue("$texts", "Case" !in texts && "--" !in texts)
+    }
+
+    @Test @Config(sdk = [30])
+    fun notificationOld() { note("note-old", LIGHT, clear) }
 
     @Test @Config(qualifiers = "ru-w360dp-h640dp-xhdpi", fontScale = 1.3f)
-    fun notificationRussian() { note("note-ru", 0xFFF6FBFC.toInt(), buds.copy(effectiveModel = BudsModel.BUDS_3_PRO)) }
+    fun notificationRussian() { note("note-ru", LIGHT, four) }
+
+    @Test fun notificationWithoutEarbuds() {
+        val texts = texts(draw("note-slim-off", NotificationManagerHelper(context).collapsed(context, buds.copy(isConnected = false), art()), 340, null, LIGHT))
+        assertTrue("$texts", "Disconnected" in texts && "84%" !in texts)
+    }
+
+    @Test @Config(qualifiers = "w412dp-h915dp-560dpi")
+    fun notificationIsLightEnoughForAndroid() {
+        val note = NotificationManagerHelper(context).status(clear, null, art())
+        // What Android itself adds up before it drops a view that carries too much. It warns at 2 MB.
+        val measure = RemoteViews::class.java.getMethod("estimateMemoryUsage")
+        @Suppress("DEPRECATION") val bytes = listOf(note.contentView, note.bigContentView).map { measure.invoke(it) as Int }
+        assertTrue("$bytes", bytes.all { it in 1..1_500_000 })
+    }
+
+    @Test fun oneTapGoesToTheNextModeThatWorks() {
+        assertEquals(NoiseControlMode.TRANSPARENT, nextMode(buds))
+        assertEquals(NoiseControlMode.OFF, nextMode(clear))
+        assertEquals(null, nextMode(buds.copy(isConnected = false)))
+        assertEquals(null, nextMode(open))
+    }
 
     @Test fun eventsLeaveTheLastingNoteAlone() {
         val manager = context.getSystemService(NotificationManager::class.java)
@@ -144,3 +206,5 @@ class OutsideRenderTest {
         assertTrue(notes[1].timeoutAfter > 0)
     }
 }
+
+private val LIGHT = 0xFFF6FBFC.toInt()

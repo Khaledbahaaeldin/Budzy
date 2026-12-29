@@ -31,7 +31,6 @@
 	<string name="done">Готово</string>
 	<string name="device_options">Параметры устройства</string>
 	<string name="noise_controls">Шумоподавление</string>
-	<string name="more_settings">Ещё настройки</string>
 	<string name="noise_control_with_one_earbud">Шумоподавление с одним наушником</string>
 	<string name="use_ambient_sound_during_calls">Окружающий звук во время звонков</string>
 	<string name="transparent_mode_volume">Громкость звукового фона</string>
@@ -70,7 +69,6 @@
 	<string name="only_left_earbud_worn">Надет только левый наушник</string>
 	<string name="only_right_earbud_worn">Надет только правый наушник</string>
 	<string name="both_worn_heuristics">Оба надеты. Используем эвристики IMU.</string>
-	<string name="waiting_for_buds">Ожидание наушников...</string>
 	<string name="active_rule">Активное правило: %1$s</string>
 	<string name="notif_access_disabled">Доступ к уведомлениям не включён.</string>
 	<string name="no_new_notifications">Новых уведомлений нет.</string>
@@ -550,9 +548,8 @@
     <string name="set_genres_text">Спрашивает iTunes, если у песни нет жанра</string>
     <string name="set_clear">Очистить сохранённые жанры</string>
     <string name="set_cleared">Сохранённые жанры очищены</string>
-    <string name="set_phone">Вместе с телефоном</string>
+    <string name="set_phone">Телефон</string>
     <string name="set_connect">Запуск при подключении наушников</string>
-    <string name="set_tile">Плитка быстрых настроек переключает</string>
     <string name="set_version">Версия %1$s</string>
     <string name="set_checking">Проверяем обновления</string>
     <string name="set_newest">У вас последняя версия</string>
@@ -572,7 +569,6 @@
     <string name="ign_no_one">Снять все</string>
     <string name="ign_save">Исключить: %1$d</string>
     <string name="ign_save_none">Не исключать</string>
-    <string name="about_title">О приложении</string>
     <string name="about_text">Бесплатное приложение с открытым кодом для Galaxy Buds. Не связано с Samsung.</string>
     <string name="about_code">Исходный код</string>
     <string name="about_license">Лицензия</string>
@@ -586,7 +582,6 @@
     <string name="out_connecting_text">Ищем ваши наушники</string>
     <string name="out_battery">Левый %1$s, правый %2$s</string>
     <string name="out_battery_case">Левый %1$s, правый %2$s, футляр %3$s</string>
-    <string name="out_no_battery">Нет данных о заряде</string>
     <string name="out_rule">Правило «%1$s»: %2$s</string>
     <string name="out_ran">Сработало: %1$s</string>
     <string name="out_paused">Жесты на паузе</string>
@@ -600,4 +595,32 @@
     <string name="icon_flat">Плоские наушники</string>
     <string name="icon_later">Новый значок появится, когда вы выйдете из Budzy</string>
     <string name="icon_text">Старый значок может пропасть с главного экрана. Добавьте Budzy снова из списка приложений.</string>
+    <string name="set_calls">Звонки и касания</string>
+    <string name="set_calls_head">Звонки</string>
+    <string name="set_taps_head">Касания</string>
+    <string name="set_connect_first">Сначала подключите</string>
+    <string name="set_count">Включено: %1$d из %2$d</string>
+    <string name="set_is_on">%1$s: вкл.</string>
+    <string name="set_is_off">%1$s: выкл.</string>
+    <string name="set_short_talk">Разговор</string>
+    <string name="set_short_pause">Автопауза</string>
+    <string name="set_short_play">Автозапуск музыки</string>
+    <string name="set_short_one">Один наушник</string>
+    <string name="set_short_hear">Слышно в звонках</string>
+    <string name="set_short_ear">Звонки в ухо</string>
+    <string name="set_short_taps">Касания края</string>
+    <string name="set_short_tell">Сообщения</string>
+    <string name="set_short_start">Автозапуск</string>
+    <string name="set_starts_itself">Запускается сам</string>
+    <string name="set_starts_open">Запускается, когда вы его открываете</string>
+    <string name="set_start_head">Запуск Budzy</string>
+    <string name="set_music_head">Вместе с музыкой</string>
+    <string name="set_theme">Тема</string>
+    <string name="set_color">Цвет</string>
+    <string name="set_battery">Заряд</string>
+    <string name="set_tile_try">Нажмите на плитку, чтобы увидеть, что она делает.</string>
+    <string name="set_forget_text">Позже их можно снова добавить из списка сопряжённых наушников.</string>
+    <string name="set_forget">Забыть</string>
+    <string name="set_buds">Ваши наушники</string>
+    <string name="out_next">Включить режим «%1$s»</string>
 </resources>

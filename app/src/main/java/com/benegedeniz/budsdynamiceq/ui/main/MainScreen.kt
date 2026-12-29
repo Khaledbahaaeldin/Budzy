@@ -21,6 +21,7 @@ import com.benegedeniz.budsdynamiceq.R
 import com.benegedeniz.budsdynamiceq.di.ServiceLocator
 import com.benegedeniz.budsdynamiceq.ui.components.ExpressiveNavBar
 import com.benegedeniz.budsdynamiceq.ui.buds.BudsScreen
+import com.benegedeniz.budsdynamiceq.ui.buds.HomeRequest
 import com.benegedeniz.budsdynamiceq.ui.connect.ConnectFirstDialog
 import com.benegedeniz.budsdynamiceq.ui.connect.ExperimentalDialog
 import com.benegedeniz.budsdynamiceq.ui.headshake.HeadShakeScreen
@@ -32,7 +33,7 @@ import com.benegedeniz.budsdynamiceq.ui.kit.NoticeHost
 import com.benegedeniz.budsdynamiceq.ui.search.SearchOverlay
 import com.benegedeniz.budsdynamiceq.ui.search.SearchPlaces
 import com.benegedeniz.budsdynamiceq.ui.search.searchItems
-import com.benegedeniz.budsdynamiceq.ui.settings.AboutScreen
+import com.benegedeniz.budsdynamiceq.ui.settings.SettingsPage
 import com.benegedeniz.budsdynamiceq.ui.settings.SettingsScreen
 import com.benegedeniz.budsdynamiceq.ui.settings.SettingsSheet
 import com.benegedeniz.budsdynamiceq.ui.sound.BalanceScreen
@@ -45,7 +46,7 @@ import com.benegedeniz.budsdynamiceq.ui.wearstate.WearStateViewModel
 import kotlinx.coroutines.launch
 
 // Sub-screen enum for flag-based navigation (no NavHost lifecycle transitions)
-private enum class SubScreen { NONE, FIT_TEST, WEAR_STATE, SOUND_BALANCE_OPTIONS, SOUND_BALANCE_TEST, SETTINGS, FIND_MY_BUDS, EQUALIZER, ABOUT_APP }
+private enum class SubScreen { NONE, FIT_TEST, WEAR_STATE, SOUND_BALANCE_OPTIONS, SOUND_BALANCE_TEST, SETTINGS, FIND_MY_BUDS, EQUALIZER }
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -66,7 +67,8 @@ fun MainScreen(startByConnecting: Boolean = false) {
     // Why a page needs earbuds, while the dialog that says so is open.
     var missingEarbudsFor by remember { mutableStateOf<String?>(null) }
     var settingsSheet by remember { mutableStateOf<SettingsSheet?>(null) }
-    var connectRequested by remember { mutableStateOf(startByConnecting) }
+    var settingsPage by rememberSaveable { mutableStateOf<SettingsPage?>(null) }
+    var homeRequest by remember { mutableStateOf(if (startByConnecting) HomeRequest.CONNECT else null) }
     val gesturesNeedBuds = stringResource(R.string.need_gestures)
 
     val appContext = LocalContext.current
@@ -151,13 +153,17 @@ fun MainScreen(startByConnecting: Boolean = false) {
                         onFitTestClick = { activeSubScreen = SubScreen.FIT_TEST },
                         onWearStateClick = { activeSubScreen = SubScreen.WEAR_STATE },
                         onSoundBalanceTestClick = { activeSubScreen = SubScreen.SOUND_BALANCE_OPTIONS },
-                        onSettingsClick = { activeSubScreen = SubScreen.SETTINGS },
+                        onSettingsClick = {
+                            settingsPage = null
+                            settingsSheet = null
+                            activeSubScreen = SubScreen.SETTINGS
+                        },
                         onFindMyBudsClick = { activeSubScreen = SubScreen.FIND_MY_BUDS },
                         onEqualizerClick = { activeSubScreen = SubScreen.EQUALIZER },
                         onOpenSearch = { isAppSearchVisible = true },
                         onNeedsConnection = { missingEarbudsFor = it },
-                        connectRequested = connectRequested,
-                        onConnectRequestSeen = { connectRequested = false },
+                        request = homeRequest,
+                        onRequestSeen = { homeRequest = null },
                         modifier = Modifier.fillMaxSize()
                     )
                     1 -> RulesScreen(
@@ -227,7 +233,7 @@ fun MainScreen(startByConnecting: Boolean = false) {
                             .togetherWith(slideOutHorizontally(targetOffsetX = { it }, animationSpec = spring(.86f, 380f)))
                             .apply { targetContentZIndex = -1f }
                     } else {
-                        val isPush = targetState == SubScreen.SOUND_BALANCE_TEST || targetState == SubScreen.ABOUT_APP
+                        val isPush = targetState == SubScreen.SOUND_BALANCE_TEST
                         if (isPush) {
                             slideInHorizontally(initialOffsetX = { it }, animationSpec = spring(.86f, 380f))
                                 .togetherWith(slideOutHorizontally(targetOffsetX = { -it / 3 }, animationSpec = spring(.86f, 380f)))
@@ -267,15 +273,17 @@ fun MainScreen(startByConnecting: Boolean = false) {
                             modifier = Modifier.fillMaxSize()
                         )
                         SubScreen.SETTINGS -> SettingsScreen(
+                            budsViewModel = budsViewModel,
+                            rulesViewModel = rulesViewModel,
+                            page = settingsPage,
+                            onPage = {
+                                settingsPage = it
+                                settingsSheet = null
+                            },
                             sheet = settingsSheet,
                             onSheet = { settingsSheet = it },
+                            onHome = { homeRequest = it },
                             onBack = { activeSubScreen = SubScreen.NONE },
-                            onAbout = { activeSubScreen = SubScreen.ABOUT_APP },
-                            modifier = Modifier.fillMaxSize()
-                        )
-                        SubScreen.ABOUT_APP -> AboutScreen(
-                            finish = budsUiState.finish,
-                            onBack = { activeSubScreen = SubScreen.SETTINGS },
                             modifier = Modifier.fillMaxSize()
                         )
                         SubScreen.FIND_MY_BUDS -> FindScreen(
@@ -321,10 +329,11 @@ fun MainScreen(startByConnecting: Boolean = false) {
                         fitTest = leaveTo(SubScreen.FIT_TEST, needFit),
                         find = leaveTo(SubScreen.FIND_MY_BUDS, needFind),
                         wearActions = leaveTo(SubScreen.WEAR_STATE, needWear),
-                        settings = leaveTo(SubScreen.SETTINGS),
-                        language = { leaveTo(SubScreen.SETTINGS)(); settingsSheet = SettingsSheet.LANGUAGE },
-                        ignoredPlayers = { leaveTo(SubScreen.SETTINGS)(); settingsSheet = SettingsSheet.IGNORED },
-                        icon = { leaveTo(SubScreen.SETTINGS)(); settingsSheet = SettingsSheet.ICON },
+                        settings = { page, sheet ->
+                            settingsPage = page
+                            settingsSheet = sheet
+                            leaveTo(SubScreen.SETTINGS)()
+                        },
                     ),
                 )
             },
@@ -349,7 +358,7 @@ fun MainScreen(startByConnecting: Boolean = false) {
                 effectiveModel, reason,
                 onConnect = {
                     coroutineScope.launch { pagerState.animateScrollToPage(0, animationSpec = spring(.8f, 380f)) }
-                    connectRequested = true
+                    homeRequest = HomeRequest.CONNECT
                 },
                 onClose = { missingEarbudsFor = null },
             )

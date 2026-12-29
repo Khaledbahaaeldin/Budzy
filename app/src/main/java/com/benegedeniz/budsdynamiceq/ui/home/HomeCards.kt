@@ -20,14 +20,11 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.AccessibilityNew
 import androidx.compose.material.icons.rounded.Balance
-import androidx.compose.material.icons.rounded.Bolt
-import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Hearing
 import androidx.compose.material.icons.rounded.NotificationsActive
@@ -39,10 +36,7 @@ import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -59,13 +53,8 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -75,70 +64,11 @@ import com.benegedeniz.budsdynamiceq.R
 import com.benegedeniz.budsdynamiceq.data.model.CustomEqualizer
 import com.benegedeniz.budsdynamiceq.data.model.EqPreset
 import com.benegedeniz.budsdynamiceq.data.model.EqRule
-import com.benegedeniz.budsdynamiceq.data.model.NoiseControlMode
-import com.benegedeniz.budsdynamiceq.data.model.PlacementState
 import com.benegedeniz.budsdynamiceq.media.SongMetadata
 import com.benegedeniz.budsdynamiceq.ui.state.BudsUiState
 import com.benegedeniz.budsdynamiceq.ui.theme.robotoFlexDisplay
 
 private val CARD_CORNER = 28.dp
-
-// ---- Batteries ----
-
-@Composable
-internal fun Batteries(buds: BudsUiState, modifier: Modifier = Modifier) {
-    Row(modifier.padding(horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(18.dp)) {
-        Battery(stringResource(R.string.home_left), buds.batteryL, buds.placementL, buds.chargingL, buds.temperatureL, Modifier.weight(1f))
-        Battery(stringResource(R.string.home_right), buds.batteryR, buds.placementR, buds.chargingR, buds.temperatureR, Modifier.weight(1f))
-        Battery(stringResource(R.string.buds_case), buds.batteryCase, null, buds.chargingCase, null, Modifier.weight(1f))
-    }
-}
-
-@Composable
-private fun Battery(
-    label: String,
-    percent: Int,
-    placement: PlacementState?,
-    charging: Boolean,
-    temperature: Double?,
-    modifier: Modifier,
-) {
-    val scheme = MaterialTheme.colorScheme
-    val isKnown = percent > 0
-    val isCharging = isChargingShown(charging, percent, placement)
-    val level by animateFloatAsState(if (isKnown) percent / 100f else 0f, MaterialTheme.motionScheme.slowSpatialSpec(), label = "battery")
-    val isLow = isKnown && percent <= 15 && !isCharging
-    Column(modifier.semantics(mergeDescendants = true) {}) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                if (isKnown) "$percent%" else "--",
-                style = TextStyle(fontFamily = robotoFlexDisplay(92f), fontSize = 26.sp, lineHeight = 32.sp),
-                color = if (isKnown) scheme.onBackground else scheme.onSurfaceVariant,
-            )
-            if (isCharging) {
-                Icon(Icons.Rounded.Bolt, stringResource(R.string.charging), Modifier.padding(start = 2.dp).size(20.dp), tint = scheme.primary)
-            }
-        }
-        LinearWavyProgressIndicator(
-            progress = { level.coerceIn(0f, 1f) },
-            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-            color = if (isLow) scheme.error else scheme.primary,
-            trackColor = scheme.outlineVariant,
-            amplitude = { if (isKnown) 1f else 0f },
-            wavelength = 22.dp,
-            // Only a charging battery moves.
-            waveSpeed = if (isCharging) 18.dp else 0.dp,
-        )
-        Text(label, style = MaterialTheme.typography.labelLarge, color = scheme.onBackground)
-        val detail = listOfNotNull(
-            placement?.takeIf { it != PlacementState.UNKNOWN }?.let { stringResource(it.displayNameRes) },
-            temperature?.takeIf { isKnown }?.let { "%.1f°C".format(it) },
-        ).joinToString("\n")
-        if (detail.isNotEmpty()) {
-            Text(detail, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
-        }
-    }
-}
 
 // ---- Now playing ----
 
@@ -326,112 +256,6 @@ private fun EqCurve(bands: List<Int>, color: Color, modifier: Modifier) {
         fill.close()
         drawPath(fill, color, alpha = .16f)
         drawPath(line, color, style = Stroke(stroke, cap = StrokeCap.Round))
-    }
-}
-
-// ---- Settings ----
-
-private class SwitchRow(
-    @param:StringRes val title: Int,
-    @param:StringRes val detail: Int?,
-    val checked: Boolean,
-    val enabled: Boolean,
-    val onChange: (Boolean) -> Unit,
-)
-
-@Composable
-internal fun AutomaticSettings(ui: HomeUi, actions: HomeActions, modifier: Modifier = Modifier) {
-    val buds = ui.buds
-    val model = buds.effectiveModel
-    SwitchList(
-        buildList {
-            if (model.supportsConversationDetection) add(
-                SwitchRow(
-                    R.string.conversation_detection,
-                    if (buds.isConnected && !buds.bothWorn) R.string.requires_both_earbuds_to_be_worn else R.string.automatically_switches_to_ambient_mode_w,
-                    buds.conversationDetectionEnabled, buds.bothWorn, actions.onConversationDetection,
-                )
-            )
-            if (model.supportsTransparencyNC) add(
-                SwitchRow(R.string.auto_pause_media, R.string.pauses_media_when_ambient_mode_is_trigge, ui.pauseOnTransparent, buds.isConnected, actions.onPauseOnTransparent)
-            )
-            if (model.supportsAnc) add(SwitchRow(R.string.auto_play_on_anc, R.string.plays_media_when_anc_is_triggered, ui.playOnAnc, buds.isConnected, actions.onPlayOnAnc))
-        },
-        modifier,
-    )
-}
-
-@Composable
-internal fun MoreSettings(buds: BudsUiState, actions: HomeActions, modifier: Modifier = Modifier) {
-    val model = buds.effectiveModel
-    val on = buds.isConnected
-    val rows = buildList {
-        if (model.supportsOneEarbudNoiseControl) add(SwitchRow(R.string.noise_control_with_one_earbud, null, buds.oneEarbudNoiseControlEnabled, on, actions.onOneEarbud))
-        if (model.supportsAmbientDuringCalls) add(
-            SwitchRow(R.string.use_ambient_sound_during_calls, null, buds.useAmbientSoundDuringCalls, on, actions.onAmbientDuringCalls)
-        )
-        if (model.supportsInEarForCalls) add(SwitchRow(R.string.in_ear_detection_for_calls, R.string.play_calls_through_earbuds_when_in_ear_s, buds.inEarDetectionForCalls, on, actions.onInEarForCalls))
-        if (model.supportsDoubleTapEdge) add(
-            SwitchRow(R.string.double_tap_earbud_edge, R.string.double_tap_earbud_edge_desc, buds.doubleTapEdgeEnabled, on, actions.onDoubleTapEdge)
-        )
-    }
-    // The scale of the mode in use sits under the mode buttons; the other one stays reachable here.
-    val showAmbient = model.supportsTransparentVolume && !(on && buds.currentMode == NoiseControlMode.TRANSPARENT)
-    val showAnc = model.supportsAncLevel && !(on && buds.currentMode == NoiseControlMode.NOISE_CANCELLATION)
-    if (rows.isEmpty() && !showAmbient && !showAnc) return
-    Column(modifier) {
-        Text(
-            stringResource(R.string.more_settings), style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(start = 8.dp, bottom = 10.dp).semantics { heading() },
-        )
-        if (rows.isNotEmpty()) SwitchList(rows)
-        if (showAmbient) {
-            AmbientVolume(buds, actions.onAmbientVolume, Modifier.padding(top = 18.dp))
-        }
-        if (showAnc) {
-            AncStrength(buds, actions.onAncLevel, Modifier.padding(top = 18.dp))
-        }
-    }
-}
-
-/** Segmented list: outer corners are large, inner ones small, with hairline gaps instead of dividers. */
-@Composable
-private fun SwitchList(rows: List<SwitchRow>, modifier: Modifier = Modifier) {
-    val scheme = MaterialTheme.colorScheme
-    val haptics = LocalHapticFeedback.current
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-        rows.forEachIndexed { i, row ->
-            val top = if (i == 0) CARD_CORNER else 8.dp
-            val bottom = if (i == rows.lastIndex) CARD_CORNER else 8.dp
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(top, top, bottom, bottom))
-                    .background(scheme.surface)
-                    .toggleable(row.checked, enabled = row.enabled, role = Role.Switch) {
-                        haptics.performHapticFeedback(if (it) HapticFeedbackType.ToggleOn else HapticFeedbackType.ToggleOff)
-                        row.onChange(it)
-                    }
-                    .graphicsLayer { alpha = if (row.enabled) 1f else .5f }
-                    .heightIn(min = 72.dp)
-                    .padding(horizontal = 20.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(Modifier.weight(1f).padding(end = 16.dp)) {
-                    Text(stringResource(row.title), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, color = scheme.onSurface)
-                    row.detail?.let {
-                        Text(stringResource(it), style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant)
-                    }
-                }
-                Switch(
-                    row.checked, onCheckedChange = null, enabled = row.enabled,
-                    thumbContent = if (row.checked) {
-                        { Icon(Icons.Rounded.Check, null, Modifier.size(SwitchDefaults.IconSize)) }
-                    } else null,
-                )
-            }
-        }
     }
 }
 

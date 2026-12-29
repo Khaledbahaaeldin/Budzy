@@ -193,7 +193,7 @@ private val SWATCH_SHAPES = listOf(RadialShape.Circle, RadialShape.Cookie9)
 
 /** A paint chip that blooms into a cookie and gains a ring when chosen. */
 @Composable
-private fun Swatch(finish: BudsFinish, isSelected: Boolean, onClick: () -> Unit) {
+internal fun Swatch(finish: BudsFinish, isSelected: Boolean, onClick: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     val haptics = LocalHapticFeedback.current
     val source = remember { MutableInteractionSource() }

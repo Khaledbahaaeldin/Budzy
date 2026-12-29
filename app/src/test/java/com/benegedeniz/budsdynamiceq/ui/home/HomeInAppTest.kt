@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.benegedeniz.budsdynamiceq.ui.main.MainScreen
@@ -55,5 +56,18 @@ class HomeInAppTest {
         rule.onNodeWithContentDescription("Settings").performClick()
         rule.mainClock.advanceTimeBy(1500)
         stage.shoot("app-settings-dark")
+        rule.onNodeWithTag("tile_LOOK").performClick()
+        rule.mainClock.advanceTimeBy(1500)
+        rule.onNodeWithText("Vibrate", substring = true).assertExists()
+        // Back closes the page first and the settings after that.
+        rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
+        rule.waitForIdle()
+        rule.mainClock.advanceTimeBy(1500)
+        rule.onNodeWithTag("page_LOOK").assertDoesNotExist()
+        rule.onNodeWithTag("tile_LOOK").assertIsDisplayed()
+        rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
+        rule.waitForIdle()
+        rule.mainClock.advanceTimeBy(1500)
+        rule.onNodeWithTag("tile_LOOK").assertDoesNotExist()
     }
 }

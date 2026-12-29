@@ -2,16 +2,15 @@ package com.benegedeniz.budsdynamiceq.service
 
 import android.content.Context
 import android.content.SharedPreferences
-import android.graphics.Bitmap
 import com.benegedeniz.budsdynamiceq.R
 import com.benegedeniz.budsdynamiceq.bluetooth.BudsController
 import com.benegedeniz.budsdynamiceq.data.model.BudsFinish
 import com.benegedeniz.budsdynamiceq.data.model.EqPreset
 import com.benegedeniz.budsdynamiceq.data.model.EqRule
 import com.benegedeniz.budsdynamiceq.data.model.NoiseControlMode
+import com.benegedeniz.budsdynamiceq.ui.home.EarbudArt
 import com.benegedeniz.budsdynamiceq.ui.home.loadEarbuds
 import com.benegedeniz.budsdynamiceq.ui.widget.outside
-import com.benegedeniz.budsdynamiceq.ui.widget.pairPicture
 import com.benegedeniz.budsdynamiceq.util.LanguageUtils
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,7 +24,7 @@ class NotificationCoordinator(
     private val language = MutableStateFlow(0)
     private val prefs = context.getSharedPreferences("BudsPrefs", Context.MODE_PRIVATE)
     private val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key -> if (key == "AppLanguage") language.value++ }
-    private var picture: Pair<BudsFinish, Bitmap>? = null
+    private var art: Pair<BudsFinish, EarbudArt>? = null
 
     fun stop() = prefs.unregisterOnSharedPreferenceChangeListener(listener)
 
@@ -34,10 +33,8 @@ class NotificationCoordinator(
         scope.launch {
             combine(budsController.outside(), budsController.lastMatchedRule, language) { buds, rule, _ -> buds to rule }.collect { (buds, rule) ->
                 val finish = buds.finish
-                if (finish != null && picture?.first != finish) {
-                    picture = finish to pairPicture(loadEarbuds(context.resources, finish), (48 * context.resources.displayMetrics.density).toInt())
-                }
-                notes.showStatus(buds, rule?.let { ruleText(LanguageUtils.setLocale(context), it) }, picture?.second?.takeIf { finish != null })
+                if (finish != null && art?.first != finish) art = finish to loadEarbuds(context.resources, finish)
+                notes.showStatus(buds, rule?.let { ruleText(LanguageUtils.setLocale(context), it) }, art?.second?.takeIf { finish != null })
             }
         }
     }

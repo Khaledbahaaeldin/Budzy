@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Every layer is one plain picture. The colors live here so they follow the light and dark theme by themselves. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ImageView
+        android:id="@+id/note_shape_quiet"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:tint="@color/note_quiet"
+        android:scaleType="fitCenter" />
+
+    <ImageView
+        android:id="@+id/note_shape_soft"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:tint="@color/note_container"
+        android:scaleType="fitCenter" />
+
+    <ImageView
+        android:id="@+id/note_shape_strong"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:tint="@color/note_primary"
+        android:scaleType="fitCenter" />
+
+    <ImageView
+        android:id="@+id/note_ring_rest"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:tint="@color/note_track"
+        android:scaleType="fitCenter" />
+
+    <ImageView
+        android:id="@+id/note_ring_level"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:tint="@color/note_primary"
+        android:scaleType="fitCenter" />
+
+    <ImageView
+        android:id="@+id/note_ring_low"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:tint="@color/note_error"
+        android:scaleType="fitCenter" />
+
+    <ImageView
+        android:id="@+id/note_buds"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="fitCenter" />
+</FrameLayout>

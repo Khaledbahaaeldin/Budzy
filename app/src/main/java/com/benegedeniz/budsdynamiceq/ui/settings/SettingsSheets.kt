@@ -62,14 +62,7 @@ import kotlinx.coroutines.withContext
 internal val languages = listOf("en" to "English", "tr" to "Türkçe", "az" to "Azərbaycanca", "ru" to "Русский")
 
 @Composable
-fun LanguageSheet(selected: String, onClose: () -> Unit, onPick: (String) -> Unit) {
-    BudzySheet(onClose, stringResource(R.string.language)) { sheet ->
-        LanguageList(selected) { code -> if (code == selected) sheet.close() else sheet.close { onPick(code) } }
-    }
-}
-
-@Composable
-fun ColumnScope.LanguageList(selected: String, onPick: (String) -> Unit) {
+fun LanguageList(selected: String, onPick: (String) -> Unit) {
     val system = stringResource(R.string.system_default)
     val mine = LocalContext.current.resources.configuration.locales[0]
     Rows(Modifier.selectableGroup()) {
@@ -78,13 +71,6 @@ fun ColumnScope.LanguageList(selected: String, onPick: (String) -> Unit) {
             val here = Locale.forLanguageTag(code).getDisplayLanguage(mine).replaceFirstChar { it.titlecase(mine) }
             radio(name, selected == code, here.takeIf { !it.equals(name, true) }) { onPick(code) }
         }
-    }
-}
-
-@Composable
-fun IconSheet(selected: LauncherIcon, onClose: () -> Unit, onPick: (LauncherIcon) -> Unit) {
-    BudzySheet(onClose, stringResource(R.string.icon_title), stringResource(R.string.icon_text)) { sheet ->
-        IconChoice(selected) { icon -> if (icon == selected) sheet.close() else sheet.close { onPick(icon) } }
     }
 }
 
