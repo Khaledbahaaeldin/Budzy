@@ -200,7 +200,8 @@ val BudsModel.picture: Int?
         BudsModel.BUDS_3_FE -> R.drawable.model_buds_3_fe_gray
         BudsModel.BUDS_4 -> R.drawable.model_buds_4_white
         BudsModel.BUDS_4_PRO -> R.drawable.model_buds_4_pro_black
-        BudsModel.UNKNOWN -> null
+        BudsModel.SOUNDCORE_P20I, BudsModel.SOUNDCORE_P30I, BudsModel.SOUNDCORE_LIBERTY_4_NC, BudsModel.SOUNDCORE_LIBERTY_5,
+        BudsModel.SOUNDCORE_OTHER, BudsModel.UNKNOWN -> null
     }
 
 /** Oldest to newest, the order people know them in. */

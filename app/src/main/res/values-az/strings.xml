@@ -623,4 +623,9 @@
     <string name="set_forget">Unut</string>
     <string name="set_buds">Qulaqlıqlarınız</string>
     <string name="out_next">%1$s rejiminə keç</string>
+    <string name="model_soundcore_p20i">Soundcore P20i</string>
+    <string name="model_soundcore_p30i">Soundcore P30i</string>
+    <string name="model_soundcore_liberty_4_nc">Soundcore Liberty 4 NC</string>
+    <string name="model_soundcore_liberty_5">Soundcore Liberty 5</string>
+    <string name="model_soundcore_other">Soundcore qulaqlıqları</string>
 </resources>

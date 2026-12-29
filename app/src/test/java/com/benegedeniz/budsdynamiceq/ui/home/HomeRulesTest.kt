@@ -1,6 +1,7 @@
 package com.benegedeniz.budsdynamiceq.ui.home
 
 import com.benegedeniz.budsdynamiceq.R
+import com.benegedeniz.budsdynamiceq.bluetooth.BudsBrand
 import com.benegedeniz.budsdynamiceq.bluetooth.BudsModel
 import com.benegedeniz.budsdynamiceq.data.model.EqPreset
 import com.benegedeniz.budsdynamiceq.data.model.EqRule
@@ -52,7 +53,7 @@ class HomeRulesTest {
 
     @Test
     fun openEarPairsHaveNoNoiseModes() {
-        assertEquals(listOf(BudsModel.BUDS_ON), BudsModel.entries.filter { !it.hasNoiseControl })
+        assertEquals(listOf(BudsModel.BUDS_ON), BudsModel.entries.filter { it.brand == BudsBrand.SAMSUNG && !it.hasNoiseControl })
         assertEquals(listOf(NoiseControlMode.OFF), availableModes(BudsModel.BUDS_ON))
         assertEquals(NoiseControlMode.OFF, worn.copy(effectiveModel = BudsModel.BUDS_ON, activeNoiseControl = NoiseControlMode.TRANSPARENT).currentMode)
         assertEquals(6.toByte(), BudsModel.BUDS_ON.customEqualizerMode)

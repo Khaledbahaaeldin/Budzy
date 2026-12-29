@@ -22,7 +22,13 @@ enum class BudsModel(
     val supportsOneEarbudNoiseControl: Boolean = true,
     val supportsInEarForCalls: Boolean = true,
     val supportsAmbientDuringCalls: Boolean = supportsTransparencyNC,
-    val supportsBalance: Boolean = true
+    val supportsBalance: Boolean = true,
+    val brand: BudsBrand = BudsBrand.SAMSUNG,
+    /** The first four letters of a Soundcore serial number. */
+    val soundcoreCode: String? = null,
+    val supportsFind: Boolean = true,
+    /** Whether the pair says if it is in the ears, the case or neither. */
+    val reportsWearing: Boolean = true
 ) {
     BUDS_4_PRO(
         displayNameRes = com.benegedeniz.budsdynamiceq.R.string.model_buds_4_pro,
@@ -290,6 +296,113 @@ enum class BudsModel(
         maxAmbientVolume = 4,
         supportsAncLevel = true,
         maxAncLevel = 4
+    ),
+    /** Also sold as P25i and R50i. None of the Soundcore pairs has been tried for real yet. */
+    SOUNDCORE_P20I(
+        displayNameRes = com.benegedeniz.budsdynamiceq.R.string.model_soundcore_p20i,
+        supportsAdaptiveNC = false,
+        supportsTransparencyNC = false,
+        supportsConversationDetection = false,
+        supportsFitTest = false,
+        supportsHeadGestures = false,
+        isExperimentalGestures = false,
+        supportsFmgRingWhileWearing = false,
+        supportsDoubleTapEdge = false,
+        supportsCustomEqualizer = false,
+        supportsAnc = false,
+        supportsOneEarbudNoiseControl = false,
+        supportsInEarForCalls = false,
+        supportsAmbientDuringCalls = false,
+        supportsBalance = false,
+        brand = BudsBrand.SOUNDCORE,
+        soundcoreCode = "3949",
+        supportsFind = false,
+        reportsWearing = false
+    ),
+    /** Also sold as R50i NC. */
+    SOUNDCORE_P30I(
+        displayNameRes = com.benegedeniz.budsdynamiceq.R.string.model_soundcore_p30i,
+        supportsAdaptiveNC = false,
+        supportsTransparencyNC = true,
+        supportsConversationDetection = false,
+        supportsFitTest = false,
+        supportsHeadGestures = false,
+        isExperimentalGestures = false,
+        supportsFmgRingWhileWearing = false,
+        supportsDoubleTapEdge = false,
+        supportsCustomEqualizer = false,
+        supportsAnc = true,
+        supportsOneEarbudNoiseControl = false,
+        supportsInEarForCalls = false,
+        supportsAmbientDuringCalls = false,
+        supportsBalance = false,
+        brand = BudsBrand.SOUNDCORE,
+        soundcoreCode = "3959",
+        supportsFind = false,
+        reportsWearing = false
+    ),
+    SOUNDCORE_LIBERTY_4_NC(
+        displayNameRes = com.benegedeniz.budsdynamiceq.R.string.model_soundcore_liberty_4_nc,
+        supportsAdaptiveNC = false,
+        supportsTransparencyNC = true,
+        supportsConversationDetection = false,
+        supportsFitTest = false,
+        supportsHeadGestures = false,
+        isExperimentalGestures = false,
+        supportsFmgRingWhileWearing = false,
+        supportsDoubleTapEdge = false,
+        supportsCustomEqualizer = false,
+        supportsAnc = true,
+        supportsOneEarbudNoiseControl = false,
+        supportsInEarForCalls = false,
+        supportsAmbientDuringCalls = false,
+        supportsBalance = false,
+        brand = BudsBrand.SOUNDCORE,
+        soundcoreCode = "3947",
+        supportsFind = false,
+        reportsWearing = false
+    ),
+    SOUNDCORE_LIBERTY_5(
+        displayNameRes = com.benegedeniz.budsdynamiceq.R.string.model_soundcore_liberty_5,
+        supportsAdaptiveNC = false,
+        supportsTransparencyNC = true,
+        supportsConversationDetection = false,
+        supportsFitTest = false,
+        supportsHeadGestures = false,
+        isExperimentalGestures = false,
+        supportsFmgRingWhileWearing = false,
+        supportsDoubleTapEdge = false,
+        supportsCustomEqualizer = false,
+        supportsAnc = true,
+        supportsOneEarbudNoiseControl = false,
+        supportsInEarForCalls = false,
+        supportsAmbientDuringCalls = false,
+        supportsBalance = false,
+        brand = BudsBrand.SOUNDCORE,
+        soundcoreCode = "3957",
+        supportsFind = false,
+        reportsWearing = false
+    ),
+    /** A Soundcore pair this app cannot read, so it offers no controls. */
+    SOUNDCORE_OTHER(
+        displayNameRes = com.benegedeniz.budsdynamiceq.R.string.model_soundcore_other,
+        supportsAdaptiveNC = false,
+        supportsTransparencyNC = false,
+        supportsConversationDetection = false,
+        supportsFitTest = false,
+        supportsHeadGestures = false,
+        isExperimentalGestures = false,
+        supportsFmgRingWhileWearing = false,
+        supportsDoubleTapEdge = false,
+        supportsCustomEqualizer = false,
+        supportsAnc = false,
+        supportsOneEarbudNoiseControl = false,
+        supportsInEarForCalls = false,
+        supportsAmbientDuringCalls = false,
+        supportsBalance = false,
+        brand = BudsBrand.SOUNDCORE,
+        supportsFind = false,
+        reportsWearing = false
     );
 
     /** Buds, Buds+, Buds Live and Buds Pro; see [OlderBuds]. */
@@ -325,6 +438,13 @@ enum class BudsModel(
         fun fromName(name: String): BudsModel {
             fun has(part: String) = name.contains(part, ignoreCase = true)
             return when {
+                has("soundcore") -> when {
+                    has("R50i NC") || has("P30i") -> SOUNDCORE_P30I
+                    has("P20i") || has("P25i") || has("R50i") -> SOUNDCORE_P20I
+                    has("Liberty 4 NC") -> SOUNDCORE_LIBERTY_4_NC
+                    has("Liberty 5") && !has("Liberty 5 Pro") -> SOUNDCORE_LIBERTY_5
+                    else -> SOUNDCORE_OTHER
+                }
                 has("Buds4 Pro") -> BUDS_4_PRO
                 has("Buds4") -> BUDS_4
                 has("Buds3 Pro") -> BUDS_3_PRO
@@ -343,5 +463,11 @@ enum class BudsModel(
                 else -> UNKNOWN
             }
         }
+
+        /** A Soundcore serial is 16 letters and digits, and starts with the model's code. */
+        fun fromSoundcoreSerial(serial: String): BudsModel =
+            entries.find { it.soundcoreCode == serial.take(4) && serial.matches(SERIAL) } ?: SOUNDCORE_OTHER
+
+        private val SERIAL = Regex("[0-9A-Za-z]{16}")
     }
 }

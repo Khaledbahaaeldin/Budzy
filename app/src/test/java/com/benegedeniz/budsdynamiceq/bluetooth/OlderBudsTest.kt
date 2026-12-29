@@ -138,7 +138,7 @@ class OlderBudsTest {
             "Galaxy Buds Core (A1B2)" to BudsModel.BUDS_CORE, "Galaxy Buds On (A1B2)" to BudsModel.BUDS_ON, "Galaxy Buds Next" to BudsModel.UNKNOWN, "My earbuds" to BudsModel.UNKNOWN, "" to BudsModel.UNKNOWN,
         )
         assertEquals(names, names.mapValues { BudsModel.fromName(it.key) })
-        assertEquals("every model has a name", BudsModel.entries.toSet(), names.values.toSet())
+        assertEquals("every model has a name", BudsModel.entries.filter { it.brand == BudsBrand.SAMSUNG }.toSet(), names.values.toSet())
     }
 
     @Test
