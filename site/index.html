@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Budzy</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="A free, open-source Android app for Samsung Galaxy Buds: noise control, music rules, head gestures and more, without Galaxy Wearable.">
+<meta name="description" content="A free, open-source Android app for Samsung Galaxy Buds and Anker Soundcore earbuds: noise control, music rules, head gestures and more, without Galaxy Wearable.">
 <meta name="author" content="Khaled Bahaa Eldin">
 <meta name="theme-color" content="#f8fcfc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0a1415" media="(prefers-color-scheme: dark)">
@@ -41,7 +41,7 @@
       <div class="grab" data-grab></div>
       <div class="text">
         <h1>Your Galaxy Buds, without Galaxy Wearable</h1>
-        <p class="lead">Noise control, music rules and head gestures. Free and open source, for Android 10 and newer.</p>
+        <p class="lead">Noise control, music rules and head gestures for Galaxy Buds, and now the first Soundcore pairs. Free and open source.</p>
         <p class="acts"><a class="btn" href="{{cta_url}}">{{cta_label}}<span class="chip">{{icon:arrow-right-bold}}</span></a><a class="quiet" href="#changelog">What's new</a></p>
       </div>
     </section>
@@ -98,6 +98,7 @@
         <h2>Every pair, in its real color</h2>
         <div class="colors" role="radiogroup" aria-label="Color"></div>
         <p class="lead" id="support" aria-live="polite"></p>
+        <div class="brands" role="radiogroup" aria-label="Brand"><button role="radio" aria-checked="true" data-brand="galaxy">Galaxy Buds</button><button role="radio" aria-checked="false" data-brand="soundcore">Soundcore</button></div>
         <div class="models" role="radiogroup" aria-label="Earbuds"></div>
       </div>
     </section>
@@ -116,9 +117,13 @@
 <section class="block small-things" data-dock>
   <h2 data-in>Around the rest of your phone</h2>
   <div class="grid">
-    <article class="cell widgets" data-in><div class="widget-stage"><img src="assets/screens/widget-wide.webp" width="760" height="340" alt="Wide widget with the battery of each earbud and three noise control buttons" loading="lazy"><img src="assets/screens/widget-battery.webp" width="340" height="340" alt="Square widget with three battery levels" loading="lazy"><img src="assets/screens/widget-small.webp" width="340" height="340" alt="Square widget that switches noise control" loading="lazy"></div><h3>Widgets for your home screen</h3><p>Battery and noise control at a glance, in your wallpaper's colors.</p></article>
+    <article class="cell widgets" data-in><div class="widget-stage">{{widget}}</div><h3>Widgets with no card behind them</h3><p>Loose shapes that sit right on your wallpaper and take its colors. Tap one to change noise control.</p></article>
     <article class="cell icons" data-in><div class="pick" role="radiogroup" aria-label="App icon"><button role="radio" aria-checked="true" data-icon="real" aria-label="3D earbuds"><img src="assets/icon-3d.webp" width="96" height="96" alt=""></button><button role="radio" aria-checked="false" data-icon="flat" aria-label="Flat earbuds"><img src="assets/icon-flat.webp" width="96" height="96" alt=""></button></div><h3>Two app icons</h3><p>Pick one and look at the top left of this page.</p></article>
     <article class="cell tongues" data-in><button class="say" aria-label="Show the next language"><span lang="en" class="on">Noise Control</span><span lang="tr">Gürültü Kontrolü</span><span lang="az">Səs-küy Nəzarəti</span><span lang="ru">Шумоподавление</span></button><h3>Four languages</h3><p>English, Turkish, Azerbaijani and Russian. Tap the words.</p></article>
+    <article class="cell notice" data-in><button class="note" aria-expanded="false" aria-label="Notification. Opens to the battery ring and the noise control buttons">
+      <picture class="full"><source srcset="assets/screens/note-dark.webp" media="(prefers-color-scheme: dark)"><img src="assets/screens/note.webp" width="728" height="412" alt="" loading="lazy"></picture>
+      <picture class="slim"><source srcset="assets/screens/note-slim-dark.webp" media="(prefers-color-scheme: dark)"><img src="assets/screens/note-slim.webp" width="728" height="136" alt="" loading="lazy"></picture>
+    </button><h3>Slim, until you open it</h3><p>The notification keeps to one line. Tap it for the battery ring, the active rule and every noise mode.</p></article>
     <article class="cell finder" data-in><button class="ping" aria-pressed="false"><svg viewBox="-60 -60 120 120" aria-hidden="true"><path class="ring" d=""></path><path class="ring" d=""></path><path class="core" d=""></path></svg><span>Start</span></button><div><h3>Find a lost earbud</h3><p>Make the left, the right or both beep until you hear them. There is a fit test and a hearing test too.</p></div></article>
   </div>
 </section>
@@ -155,7 +160,7 @@
     <p class="status">{{status}}</p>
   </div>
   <footer>
-    <p>Made by <a href="https://khaled-bahaaeldin.vercel.app/" rel="author">Khaled</a>, based on <a href="https://github.com/BenEgeDeniz/BudBuddy">BudBuddy</a> by Ben Ege Deniz. Not affiliated with Samsung. The earbuds on this page are original 3D models.</p>
+    <p>Made by <a href="https://khaled-bahaaeldin.vercel.app/" rel="author">Khaled</a>, based on <a href="https://github.com/BenEgeDeniz/BudBuddy">BudBuddy</a> by Ben Ege Deniz. Soundcore support is built on <a href="https://github.com/Oppzippy/OpenSCQ30">OpenSCQ30</a>. Not affiliated with Samsung or Anker. The earbuds on this page are original 3D models.</p>
     <p><a href="{{repo}}">Source code</a><a href="{{repo}}/issues">Report a problem</a><a href="{{repo}}/blob/{{branch}}/PRIVACY_POLICY.md">Privacy</a></p>
   </footer>
 </section>

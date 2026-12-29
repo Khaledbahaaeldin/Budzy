@@ -83,7 +83,7 @@ const Stage = (() => {
       return [w * .5, h * (short ? .285 : .305), name === 'pairs' ? r * .86 : r, name === 'rules' ? 1.12 : 1.9]; }
     const mid = w / 2, wide = Math.min(w, 1500);
     return { hero: [mid + wide * .235, h * .53, big, 1.42], noise: [mid, h * .4, Math.min(h * .265, w * .2), w / 2 / Math.min(h * .265, w * .2)], rules: [mid - wide * .21, h * .53, big * 1.02, 1.12],
-      gestures: [mid + wide * .025, h * .53, big * .86, 1.2], pairs: [mid, h * .4, Math.min(h * .25, w * .2), 1.5], end: [mid + wide * .235, h * .47, Math.min(h * .37, w * .235), 1.36] }[name];
+      gestures: [mid + wide * .025, h * .53, big * .86, 1.2], pairs: [mid, h * .34, Math.min(h * .215, (h - 380) * .46 + Math.max(0, 480 - h), w * .2), 1.5], end: [mid + wide * .235, h * .47, Math.min(h * .37, w * .235), 1.36] }[name];
   }
   function stand(jump) { const [x, y, r, l] = place(scene); if (jump) { X.set(x); Y.set(y); R.set(r); reach.set(l); } else { X.to(x); Y.to(y); R.to(r); reach.to(l); } }
 

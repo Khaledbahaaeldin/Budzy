@@ -1,9 +1,11 @@
 {
   "repo": "https://github.com/Khaledbahaaeldin/Budzy",
-  "branch": "home-redesign",
+  "branch": "master",
   "screens": [
-    ["home", "Home", "Noise control, battery and what is playing.", "Home screen with violet Buds2 Pro, noise control and battery levels"],
-    ["equalizer", "Equalizer", "Six presets, or your own curve on Buds3 and newer.", "Equalizer screen with the Bass boost curve"],
+    ["home", "Home", "The battery is a ring around your own pair.", "Home screen with graphite Buds2 Pro inside a ring of three battery levels"],
+    ["settings", "Settings", "Live tiles that carry their own switches.", "Settings as colorful tiles for earbuds, look, noise control, calls, rules and phone"],
+    ["soundcore", "Soundcore", "Only the controls your pair really has.", "Home screen in dark theme with black Soundcore Liberty 4 NC"],
+    ["equalizer", "Equalizer", "Six presets, and your own curve on pairs that take one.", "Equalizer screen with the Bass boost curve"],
     ["rules", "Rules", "The first one that matches the song wins.", "Rules screen with rules for podcast, jazz and techno"],
     ["gestures", "Gestures", "The head on the screen moves with yours.", "Gestures screen with a 3D head after a double nod"],
     ["filters", "Movement filters", "No accidental nods while you walk.", "Movement filters for walking and a bus ride"],

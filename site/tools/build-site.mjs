@@ -30,12 +30,16 @@ function update(file) {
   return `    <li data-in${meta.kind === "next" ? ' class="next"' : ""}><svg class="knot" viewBox="-54 -54 108 108" aria-hidden="true"><path data-shape="cookie9" d=""></path></svg><time>${esc(meta.when)}</time><h3>${esc(meta.title)}</h3>${text}${items.length ? `<details><summary>What changed ${icon("caret-down-bold")}</summary><ul>${items.join("")}</ul></details>` : ""}</li>`;
 }
 
+/** A widget cut into its loose shapes, so each one can spring in by itself. `boxes` are left, top, right and bottom in pixels. */
+const pieces = (file, [w, h], alt, boxes) => boxes.map(([l, t, r, b], i) => `<img src="assets/screens/${file}.webp" width="${w}" height="${h}" alt="${i ? "" : esc(alt)}" loading="lazy" style="--i:${i};clip-path:inset(${[t / h, 1 - r / w, 1 - b / h, l / w].map((v) => (Math.max(0, v) * 100).toFixed(2) + "%").join(" ")});transform-origin:${((l + r) / 2 / w * 100).toFixed(1)}% ${((t + b) / 2 / h * 100).toFixed(1)}%">`).join("");
+
 const latest = await release();
 const values = {
   site_url: host.replace(/\/$/, ""), repo: data.repo, branch: data.branch,
   cta_url: latest ? latest.url : data.repo, cta_label: latest ? "Download" : "View on GitHub", cta_short: latest ? "Download" : "GitHub",
   status: latest ? `${esc(latest.name)}, ${latest.size}` : "The first download is on its way. Until then you can build it from the source.",
   screens: data.screens.map(([f, name, text, alt]) => `<figure><div class="shell"><img src="assets/screens/${f}.webp" width="640" height="1421" alt="${esc(alt)}" loading="lazy" draggable="false"></div><figcaption><b>${esc(name)}</b>${esc(text)}</figcaption></figure>`).join("\n    "),
+  widget: pieces("widget", [760, 512], "Widget with a pair of earbuds, three battery levels and three noise control buttons", [[0, 0, 380, 380], [380, 0, 760, 120], [380, 120, 760, 249], [380, 249, 760, 380], [0, 380, 151, 512], [151, 380, 311, 512], [311, 380, 760, 512]]),
   changelog: readdirSync(join(SITE, "updates")).filter((f) => f.endsWith(".md")).sort().reverse().map(update).join("\n"),
 };
 const render = (f) => read(f).replace(/\{\{icon:([\w-]+)\}\}/g, (_, n) => icon(n)).replace(/\{\{(\w+)\}\}/g, (_, k) => { if (!(k in values)) throw new Error(`${f}: nothing to put in {{${k}}}`); return values[k]; });

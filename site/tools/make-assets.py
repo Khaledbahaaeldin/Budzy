@@ -17,7 +17,7 @@ HOME, SCREENS = ROOT / "app/build/home-renders", ROOT / "app/build/screens"
 SHOTS = {
     "home": HOME / "model-buds_2_pro-light.png", "equalizer": SCREENS / "eq.png", "rules": SCREENS / "rules.png",
     "gestures": SCREENS / "gest-hit-dark.png", "wear": SCREENS / "wear.png", "find": SCREENS / "find-2.png",
-    "hearing": SCREENS / "hearing-3.png", "filters": SCREENS / "moves.png",
+    "hearing": SCREENS / "hearing-3.png", "settings": SCREENS / "settings.png", "soundcore": HOME / "model-soundcore_liberty_4_nc-dark.png", "filters": SCREENS / "moves.png",
 }
 for name, file in SHOTS.items():
     im = Image.open(file).convert("RGB")
@@ -54,9 +54,13 @@ font = instancer.instantiateVariableFont(font, {a.axisTag: keep.get(a.axisTag, a
 font.flavor = "woff2"; font.save(OUT / "fonts/google-sans-flex.woff2")
 shutil.copy(base / "LICENSE", OUT / "fonts/OFL.txt")
 
-# Widget renders, the 3D models' code (shared with the app's sprite tool; Vercel only sees this folder), and the link preview.
-for name in ["widget-wide", "widget-battery", "widget-small"]:
-    Image.open(SCREENS / f"{name}.png").convert("RGB").save(OUT / f"screens/{name}.webp", quality=90, method=6)
+# The widgets as the app shows them in the widget picker, the notification, the 3D models' code (shared with the app's sprite tool; Vercel only sees this folder), and the link preview.
+shutil.copy(ROOT / "app/src/main/res/drawable-nodpi/widget_preview.webp", OUT / "screens/widget.webp")
+# The notification comes without the margin Android puts around it. Closed and open share one width, so the page can grow one into the other.
+for name, file in {"note": "note", "note-slim": "note-slim", "note-dark": "note-dark", "note-slim-dark": "note-slim-dark"}.items():
+    im = Image.open(SCREENS / f"{file}.png").convert("RGB")
+    card = Image.new("RGB", (im.width + 48, im.height + 40), im.getpixel((im.width // 2, 2))); card.paste(im, (24, 20))
+    card.save(OUT / f"screens/{name}.webp", quality=90, method=6)
 shutil.copy(ROOT / "tools/render-buds/models.js", ROOT / "site/models.js")
 if not (OUT / "og.png").exists():
     card = Image.new("RGB", (1200, 630), "#006972"); art = Image.open(ROOT / "app/src/main/res/drawable-nodpi/icon_earbuds.webp").convert("RGBA").resize((1000, 1000), Image.LANCZOS)
