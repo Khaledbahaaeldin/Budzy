@@ -23,6 +23,7 @@ import com.benegedeniz.budsdynamiceq.util.LauncherIcon
 import com.benegedeniz.budsdynamiceq.ui.setup.IntroScreen
 import com.benegedeniz.budsdynamiceq.ui.setup.SetupScreen
 import com.benegedeniz.budsdynamiceq.ui.theme.BudsDynamicEQTheme
+import com.benegedeniz.budsdynamiceq.util.CrashLog
 import com.benegedeniz.budsdynamiceq.util.PermissionManager
 import com.benegedeniz.budsdynamiceq.util.UpdateChecker
 import kotlinx.coroutines.launch
@@ -42,6 +43,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        CrashLog.install(this)
         enableEdgeToEdge()
         
         // Start Foreground Service only if we have a saved device

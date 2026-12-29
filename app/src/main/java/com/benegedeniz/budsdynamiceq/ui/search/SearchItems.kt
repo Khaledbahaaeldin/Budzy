@@ -27,6 +27,7 @@ class SearchPlaces(
 @Composable
 fun searchItems(budsViewModel: BudsViewModel, rulesViewModel: RulesViewModel, gesturesViewModel: HeadShakeViewModel, hasGestures: Boolean, go: SearchPlaces): List<SearchItem> {
     val buds by budsViewModel.uiState.collectAsState()
+    val soundcore by budsViewModel.soundcoreStatus.collectAsState()
     val rules by rulesViewModel.uiState.collectAsState()
     val gestures by gesturesViewModel.uiState.collectAsState()
     val pauseMedia by rulesViewModel.pauseMediaOnConversationEnabled.collectAsState()
@@ -71,6 +72,7 @@ fun searchItems(budsViewModel: BudsViewModel, rulesViewModel: RulesViewModel, ge
     if (model.supportsAnc) switch(R.string.auto_play_on_anc, playMedia, true, words(R.string.plays_media_when_anc_is_triggered)) { rulesViewModel.setPlayMediaOnAnc(it) }
 
     if (model.hasEqualizer) open(R.string.equalizer, sound, words(R.string.eq_custom_1, R.string.eq_custom_2, R.string.eq_custom_3, R.string.eq_bass_boost, R.string.eq_treble_boost), go.equalizer)
+    if (soundcore?.ldac != null) open(R.string.set_ldac, settings, words(R.string.set_ldac_head)) { go.settings(SettingsPage.BUDS, null) }
     if (model.supportsBalance) open(R.string.left_right_sound_balance, sound, words(R.string.sound_balance_test, R.string.sound_options), go.balance)
     if (model.supportsFitTest) open(R.string.earbud_fit_test, sound, to = go.fitTest)
     if (model.supportsFind) open(R.string.find_my_earbuds, sound, to = go.find)

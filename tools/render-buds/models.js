@@ -446,6 +446,8 @@ Object.assign(FINISHES, {
   soundcore_liberty_5: [paddle, {
     black: { ...LIBERTY_5, head: '#121418', stem: '#14161b', face: '#1d2129', edge: '#7e8594', tips: '#33353a' },
     white: { ...LIBERTY_5, head: '#f3f4f5', stem: '#f0f1f3', face: '#f6f7f8', edge: '#a9adb6', tips: '#e0e3e7' },
+    blue: { ...LIBERTY_5, head: '#0a2c55', stem: '#0b3868', face: '#08305e', edge: '#7aa3d2', tips: '#33495f' },
+    apricot: { ...LIBERTY_5, head: '#f2bd9f', stem: '#efb595', face: '#f3bfa3', edge: '#c08e74', tips: '#efcbb8' },
   }],
 });
 const SHAPES = {

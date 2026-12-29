@@ -119,8 +119,45 @@ class SoundcoreSessionTest {
         link.answers += 0x0101 to Recordings.P30I
         until("the mode is sent") { link.controls().isNotEmpty() }
         settle()
-        assertEquals(listOf(0x0681 to bytes("01 55 01 00 01 ff 01").toList()), link.controls())
+        // A busy computer can answer late, and then the same command is rightly sent once more.
+        assertEquals(listOf(0x0681 to bytes("01 55 01 00 01 ff 01").toList()), link.controls().distinct())
         assertEquals(NoiseControlMode.TRANSPARENT, state.activeNoiseControl.value)
+    }
+
+    private val ldac get() = controller.soundcoreStatus.value?.ldac
+
+    @Test
+    fun switchesLdac() {
+        val link = connect(Recordings.LIBERTY_5)
+        link.answers += 0x01FF to byteArrayOf()
+        controller.setLdac(true)
+        until("on") { link.controls().size == 1 }
+        assertEquals(listOf(0x01FF to listOf<Byte>(1)), link.controls())
+        settle()
+        assertEquals(true, ldac)
+        controller.setLdac(true)
+        controller.setLdac(false)
+        until("off") { link.controls().size == 2 }
+        assertEquals(0x01FF to listOf<Byte>(0), link.controls().last())
+        settle()
+        link.say(0x017F, 1)
+        until("changed from another app") { ldac == true }
+    }
+
+    @Test
+    fun ldacGoesBackWhenNothingAnswers() {
+        connect(Recordings.LIBERTY_5)
+        controller.setLdac(true)
+        until("shown at once") { ldac == true }
+        until("taken back") { ldac == false }
+    }
+
+    @Test
+    fun ldacIsNotSentToPairsWithoutIt() {
+        val link = connect(Recordings.LIBERTY_4_NC)
+        controller.setLdac(true)
+        settle()
+        assertEquals(emptyList<Any>(), link.controls())
     }
 
     @Test

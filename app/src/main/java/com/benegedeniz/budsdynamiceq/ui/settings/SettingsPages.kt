@@ -22,6 +22,7 @@ import androidx.compose.material.icons.rounded.Balance
 import androidx.compose.material.icons.rounded.BluetoothConnected
 import androidx.compose.material.icons.rounded.BluetoothDisabled
 import androidx.compose.material.icons.rounded.BrightnessAuto
+import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.Call
 import androidx.compose.material.icons.rounded.ChatBubble
 import androidx.compose.material.icons.rounded.CleaningServices
@@ -35,6 +36,7 @@ import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material.icons.rounded.Hearing
+import androidx.compose.material.icons.rounded.HighQuality
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.MusicOff
@@ -242,6 +244,12 @@ private fun BudsPage(ui: SettingsUi, actions: SettingsActions) {
         val case = (stringResource(R.string.buds_case) to batteryDetail(buds.caseBattery, null, null)).takeIf { buds.caseBattery.isKnown }
         Rows { listOfNotNull(left, right, case).forEach { (name, detail) -> info(name, detail) } }
     }
+    ui.ldac?.let { isOn ->
+        val ldac = stringResource(R.string.set_ldac)
+        val ldacText = stringResource(R.string.set_ldac_text)
+        SubHead(stringResource(R.string.set_ldac_head))
+        Rows { switch(ldac, isOn, ldacText, Icons.Rounded.HighQuality, enabled = buds.isConnected, onChange = actions.onLdac) }
+    }
     SubHead(stringResource(R.string.device_options))
     val model = stringResource(R.string.change_model)
     val modelName = if (buds.effectiveModel == BudsModel.UNKNOWN) null else stringResource(buds.effectiveModel.displayNameRes)
@@ -348,10 +356,13 @@ private fun AboutPage(ui: SettingsUi, actions: SettingsActions) {
     val check = stringResource(R.string.check_for_updates)
     val checkText = if (ui.isChecking) stringResource(R.string.set_checking) else stringResource(R.string.set_version, ui.version)
     val code = stringResource(R.string.about_code)
+    val crash = stringResource(R.string.about_crash)
+    val crashText = stringResource(R.string.about_crash_text)
     val license = stringResource(R.string.about_license)
     val licenseText = stringResource(R.string.about_license_text)
     Rows {
         if (ui.canCheck) link(check, checkText, Icons.Rounded.Update, end = null, enabled = !ui.isChecking, onClick = actions.onCheck)
+        if (ui.hasCrashed) link(crash, crashText, Icons.Rounded.BugReport, end = null, onClick = actions.onShareCrash)
         link(code, "GitHub", Icons.Rounded.Code, out, onClick = open(SOURCE))
         link(license, licenseText, Icons.Rounded.Balance, out, onClick = open("https://www.gnu.org/licenses/gpl-3.0.html"))
     }

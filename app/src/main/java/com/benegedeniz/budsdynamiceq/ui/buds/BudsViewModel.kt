@@ -265,6 +265,8 @@ class BudsViewModel(application: Application) : AndroidViewModel(application) {
 
     val soundcoreStatus = budsController.soundcoreStatus
 
+    fun setLdac(on: Boolean) = budsController.setLdac(on)
+
     /** What a pair Budzy does not know answered, without anything that says whose it is. Null once it has left. */
     fun soundcoreReport(): String? {
         val state = budsController.lastSoundcoreState ?: return null

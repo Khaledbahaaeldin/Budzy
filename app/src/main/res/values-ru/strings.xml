@@ -655,4 +655,10 @@
     <string name="report_text">Поделитесь отчётом, и мы сможем её добавить. Вашего адреса Bluetooth в нём нет.</string>
     <string name="report_share">Поделиться отчётом</string>
     <string name="about_openscq30">Авторы Oppzippy и другие. Как общаться с Soundcore.</string>
+    <string name="finish_apricot">Абрикосовый</string>
+    <string name="set_ldac_head">Качество звука</string>
+    <string name="set_ldac">LDAC</string>
+    <string name="set_ldac_text">Более чистый звук на телефонах с поддержкой LDAC. Расходует больше заряда, а при переключении звук может ненадолго пропасть.</string>
+    <string name="about_crash">Поделиться последним сбоем</string>
+    <string name="about_crash_text">Хранится только на этом телефоне, пока вы не поделитесь</string>
 </resources>

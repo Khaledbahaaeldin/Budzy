@@ -655,4 +655,10 @@
     <string name="report_text">Share a report and we can add it. Your Bluetooth address is left out.</string>
     <string name="report_share">Share a report</string>
     <string name="about_openscq30">By Oppzippy and contributors. How to talk to Soundcore.</string>
+    <string name="finish_apricot">Apricot</string>
+    <string name="set_ldac_head">Sound quality</string>
+    <string name="set_ldac">LDAC</string>
+    <string name="set_ldac_text">Clearer sound on phones that support it. It uses more battery, and the sound may stop for a moment when you switch.</string>
+    <string name="about_crash">Share the last crash</string>
+    <string name="about_crash_text">Saved on this phone only, until you share it</string>
 </resources>

@@ -36,7 +36,9 @@ import com.benegedeniz.budsdynamiceq.ui.kit.WideBtn
 import com.benegedeniz.budsdynamiceq.ui.rules.RulesViewModel
 import com.benegedeniz.budsdynamiceq.ui.state.BudsUiState
 import com.benegedeniz.budsdynamiceq.util.LauncherIcon
+import com.benegedeniz.budsdynamiceq.util.CrashLog
 import com.benegedeniz.budsdynamiceq.util.UpdateChecker
+import com.benegedeniz.budsdynamiceq.util.shareText
 import com.benegedeniz.budsdynamiceq.util.UpdateChecker.UpdateStatus
 
 /** What can be open on top of a settings page. The languages unfold inside theirs. */
@@ -79,6 +81,9 @@ data class SettingsUi(
     val hasUpdate: Boolean = false,
     val isChecking: Boolean = false,
     val canCheck: Boolean = true,
+    /** Null for pairs without the switch. */
+    val ldac: Boolean? = null,
+    val hasCrashed: Boolean = false,
 )
 
 class SettingsActions(
@@ -102,6 +107,8 @@ class SettingsActions(
     val onDoubleTapEdge: (Boolean) -> Unit = {},
     val onAmbientVolume: (Int) -> Unit = {},
     val onAncLevel: (Int) -> Unit = {},
+    val onLdac: (Boolean) -> Unit = {},
+    val onShareCrash: () -> Unit = {},
 )
 
 /** [onHome] asks Home to connect or to open one of its sheets, which it shows above this page. */
@@ -119,6 +126,8 @@ fun SettingsScreen(
     val playOnAnc by rulesViewModel.playMediaOnAncEnabled.collectAsState()
     val status by UpdateChecker.updateStatus.collectAsState()
     var asked by remember { mutableStateOf(false) }
+    val soundcore by budsViewModel.soundcoreStatus.collectAsState()
+    val crash = remember { CrashLog.last(context) }
     var isForgetting by remember { mutableStateOf(false) }
     val version = remember { runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty() }
     val cleared = stringResource(R.string.set_cleared)
@@ -143,7 +152,7 @@ fun SettingsScreen(
     }
 
     SettingsContent(
-        SettingsUi(view, buds, pauseOnTransparent, playOnAnc, version, status is UpdateStatus.Available, status is UpdateStatus.Checking, UpdateChecker.CAN_CHECK),
+        SettingsUi(view, buds, pauseOnTransparent, playOnAnc, version, status is UpdateStatus.Available, status is UpdateStatus.Checking, UpdateChecker.CAN_CHECK, soundcore?.ldac, crash != null),
         SettingsActions(
             onView = change,
             onLanguage = {
@@ -177,6 +186,8 @@ fun SettingsScreen(
             onDoubleTapEdge = budsViewModel::setDoubleTapEdgeEnabled,
             onAmbientVolume = budsViewModel::setAmbientSoundVolume,
             onAncLevel = budsViewModel::setAncLevel,
+            onLdac = budsViewModel::setLdac,
+            onShareCrash = { crash?.let { shareText(context, it) } },
         ),
         page, onPage, sheet, onSheet, onBack, modifier,
     )

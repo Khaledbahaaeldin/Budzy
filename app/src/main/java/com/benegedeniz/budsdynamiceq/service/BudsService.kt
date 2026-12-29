@@ -51,6 +51,7 @@ class BudsService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        com.benegedeniz.budsdynamiceq.util.CrashLog.install(this)
         
         val filter = IntentFilter(ACTION_SET_MODE)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {

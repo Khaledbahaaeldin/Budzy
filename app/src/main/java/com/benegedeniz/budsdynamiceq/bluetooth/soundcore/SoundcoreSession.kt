@@ -42,6 +42,7 @@ class SoundcoreSession(
     private var wantedNoise: NoiseControlMode? = null
     private var wantedPreset: WantedPreset? = null
     private var sentPreset: EqPreset? = null
+    private var wantedLdac: Boolean? = null
     private var wantsState = false
     private var awaited: Pair<Int, CompletableDeferred<Unit>>? = null
 
@@ -83,6 +84,17 @@ class SoundcoreSession(
         wake.trySend(Unit)
     }
 
+    /** Shown as done at once, and taken back when the earbuds do not answer. */
+    fun setLdac(on: Boolean) {
+        synchronized(this) {
+            val now = _status.value
+            if (now?.ldac == null || now.ldac == on) return
+            _status.value = now.copy(ldac = on)
+            wantedLdac = on
+        }
+        wake.trySend(Unit)
+    }
+
     /** [chosen] is true when the owner tapped the preset. Only then may it switch off HearID. */
     fun setEqualizer(preset: EqPreset, chosen: Boolean) {
         // A tap is followed by the rules passing on the same choice, which must not undo the permission it gave.
@@ -96,11 +108,13 @@ class SoundcoreSession(
             while (alive) {
                 val preset = synchronized(this) { wantedPreset.also { wantedPreset = null } }
                 val noise = synchronized(this) { wantedNoise }
+                val ldac = synchronized(this) { wantedLdac }
                 val state = synchronized(this) { wantsState.also { wantsState = false } }
                 if (preset != null) sendPreset(preset)
                 if (noise != null) sendNoise(noise)
+                if (ldac != null) sendLdac(ldac)
                 if (state) alive = ask(SoundcoreCommand(SoundcoreCommands.STATE))
-                if (preset == null && noise == null && !state) {
+                if (preset == null && noise == null && ldac == null && !state) {
                     withTimeoutOrNull(REFRESH_MS) { wake.receive() } ?: requestState()
                 }
             }
@@ -124,6 +138,15 @@ class SoundcoreSession(
             if (done) _status.value = _status.value?.copy(noise = command.body)
             if (wantedNoise == mode) wantedNoise = null
             showNoise()
+        }
+    }
+
+    private suspend fun sendLdac(on: Boolean) {
+        val done = ask(SoundcoreCommands.ldac(on))
+        synchronized(this) {
+            if (wantedLdac != on) return
+            wantedLdac = null
+            if (!done) _status.value = _status.value?.copy(ldac = !on)
         }
     }
 
@@ -160,7 +183,7 @@ class SoundcoreSession(
                     val read = SoundcoreStatus.read(body) ?: return
                     lastState = body
                     if (read.model != now?.model) newModel = read.model
-                    _status.value = read
+                    _status.value = wantedLdac?.let { read.copy(ldac = it) } ?: read
                     show(read)
                 }
                 SoundcoreCommands.BATTERY -> if (now != null && now.model != BudsModel.SOUNDCORE_OTHER && body.size >= 2) {
@@ -168,6 +191,9 @@ class SoundcoreSession(
                 }
                 SoundcoreCommands.CHARGING -> if (now != null && now.model != BudsModel.SOUNDCORE_OTHER && body.size >= 2) {
                     change(now.copy(chargingLeft = body[0].toInt() == 1, chargingRight = body[1].toInt() == 1))
+                }
+                SoundcoreCommands.LDAC_CHANGED -> if (now?.ldac != null && wantedLdac == null && body.isNotEmpty()) {
+                    _status.value = now.copy(ldac = body[0].toInt() == 1)
                 }
                 SoundcoreCommands.NOISE_CHANGED -> if (now?.noise != null) {
                     change(now.copy(noise = now.noise.copyOf().also { body.copyInto(it, 0, 0, minOf(body.size, it.size)) }))

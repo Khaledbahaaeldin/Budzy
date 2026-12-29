@@ -30,8 +30,8 @@ import com.benegedeniz.budsdynamiceq.ui.rules.RulesViewModel
 import com.benegedeniz.budsdynamiceq.util.PermissionManager
 import com.benegedeniz.budsdynamiceq.util.OfficialApp
 import com.benegedeniz.budsdynamiceq.util.UpdateChecker
+import com.benegedeniz.budsdynamiceq.util.shareText
 import kotlinx.coroutines.delay
-import android.content.Intent
 
 private const val ACCESS_DISMISSED = "notification_access_dismissed"
 
@@ -261,10 +261,4 @@ fun BudsScreen(
     if (showModel) {
         ModelSheet(uiState.connectedModel, uiState.modelOverride, isModelUnknown, onPick = viewModel::setModelOverride, onClose = { showModel = false })
     }
-}
-
-/** Hands [text] to an app the owner picks. Budzy sends nothing by itself. */
-private fun shareText(context: Context, text: String) {
-    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
-    context.startActivity(Intent.createChooser(send, null))
 }

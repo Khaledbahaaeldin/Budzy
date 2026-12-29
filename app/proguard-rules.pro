@@ -12,13 +12,9 @@
 #   public *;
 #}
 
-# Uncomment this to preserve the line number information for
-# debugging stack traces.
-#-keepattributes SourceFile,LineNumberTable
-
-# If you keep the line number information, uncomment this to
-# hide the original source file name.
-#-renamesourcefileattribute SourceFile
+# The source is public, so nothing is hidden: a crash that somebody shares can be read as it is.
+-dontobfuscate
+-keepattributes SourceFile,LineNumberTable
 
 # Keep WorkManager and Room classes to prevent R8 from stripping them and causing initialization crashes.
 -keep class androidx.work.** { *; }

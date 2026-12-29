@@ -1,6 +1,8 @@
 package com.benegedeniz.budsdynamiceq.ui.home
 
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertCountEquals
@@ -59,6 +61,78 @@ class HomeInteractionTest {
         stage.show()
         dragHero(.35f)
         assertEquals(listOf(NoiseControlMode.OFF), stage.picked)
+    }
+
+    /** Holds the shape where [pull] put it, so a test can look before letting go. */
+    private fun pullHero(pull: Float) {
+        rule.onNodeWithTag("noise_hero").performTouchInput {
+            down(center)
+            repeat(12) { moveBy(Offset(width * pull / 12, 0f), delayMillis = 25) }
+        }
+        rule.mainClock.advanceTimeBy(300)
+        rule.waitForIdle()
+    }
+
+    private fun letGo() {
+        rule.onNodeWithTag("noise_hero").performTouchInput { up() }
+        rule.mainClock.advanceTimeBy(600)
+        rule.waitForIdle()
+    }
+
+    private fun startsOff() {
+        stage.ui = stage.ui.copy(buds = wornBuds.copy(activeNoiseControl = NoiseControlMode.OFF))
+        stage.show()
+    }
+
+    @Test
+    fun oneSwipeMovesOneModeHoweverLong() {
+        startsOff()
+        rule.onNodeWithTag("noise_hero").performTouchInput { swipe(Offset(width * .98f, centerY), Offset(width * .02f, centerY), durationMillis = 120) }
+        rule.mainClock.advanceTimeBy(600)
+        assertEquals(listOf(NoiseControlMode.NOISE_CANCELLATION), stage.picked)
+    }
+
+    @Test
+    fun theModeShowsBeforeTheFingerLifts() {
+        startsOff()
+        rule.onNodeWithTag("mode_OFF").assertIsSelected()
+        pullHero(-.45f)
+        rule.onNodeWithTag("mode_NOISE_CANCELLATION").assertIsSelected()
+        rule.onAllNodesWithText("Outside noise is cancelled").assertCountEquals(1)
+        assertTrue("nothing is sent yet", stage.picked.isEmpty())
+        stage.shoot("swipe-held")
+        letGo()
+        assertEquals(listOf(NoiseControlMode.NOISE_CANCELLATION), stage.picked)
+    }
+
+    @Test
+    fun pullingBackKeepsTheMode() {
+        startsOff()
+        pullHero(-.45f)
+        rule.onNodeWithTag("noise_hero").performTouchInput { repeat(12) { moveBy(Offset(width * .45f / 12, 0f), delayMillis = 25) } }
+        rule.mainClock.advanceTimeBy(200)
+        rule.onNodeWithTag("mode_OFF").assertIsSelected()
+        letGo()
+        assertTrue(stage.picked.isEmpty())
+    }
+
+    @Test
+    fun theSwipeCanBeFelt() {
+        startsOff()
+        pullHero(-.45f)
+        assertEquals(listOf(HapticFeedbackType.SegmentTick), stage.felt)
+        letGo()
+        assertEquals(listOf(HapticFeedbackType.SegmentTick, HapticFeedbackType.GestureThresholdActivate), stage.felt)
+    }
+
+    @Test
+    fun aRefusedModeIsNotLeftShowing() {
+        startsOff()
+        pullHero(-.45f)
+        letGo()
+        rule.mainClock.advanceTimeBy(1500)
+        // The earbuds in this test never change their mode.
+        rule.onNodeWithTag("mode_OFF").assertIsSelected()
     }
 
     @Test
