@@ -11,14 +11,18 @@ import android.widget.FrameLayout
 import android.widget.RemoteViews
 import android.widget.TextView
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import androidx.glance.ExperimentalGlanceApi
 import androidx.glance.GlanceId
 import androidx.glance.appwidget.ExperimentalGlanceRemoteViewsApi
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.compose
 import androidx.glance.appwidget.provideContent
+import androidx.glance.appwidget.runComposition
 import androidx.test.core.app.ApplicationProvider
 import com.benegedeniz.budsdynamiceq.R
 import com.benegedeniz.budsdynamiceq.bluetooth.BudsModel
@@ -31,7 +35,15 @@ import com.benegedeniz.budsdynamiceq.service.NotificationManagerHelper
 import com.benegedeniz.budsdynamiceq.service.ruleText
 import com.benegedeniz.budsdynamiceq.ui.home.loadEarbuds
 import com.benegedeniz.budsdynamiceq.ui.state.BudsUiState
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -43,7 +55,7 @@ import org.robolectric.annotation.GraphicsMode
 import java.io.File
 
 /** Applies the real RemoteViews, so what is drawn here is what a launcher gets. */
-@OptIn(ExperimentalGlanceRemoteViewsApi::class)
+@OptIn(ExperimentalGlanceRemoteViewsApi::class, ExperimentalGlanceApi::class)
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "w412dp-h915dp-xhdpi", application = Application::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -185,6 +197,39 @@ class OutsideRenderTest {
         @Suppress("DEPRECATION") val bytes = listOf(note.contentView, note.bigContentView).map { measure.invoke(it) as Int }
         assertTrue("$bytes", bytes.all { it in 1..1_500_000 })
     }
+
+    /** One widget that stays alive while [states] pass through it, as on the home screen. Glance shows an error when a change fails. */
+    private fun passes(width: Int, height: Int, states: List<BudsUiState>, content: @Composable (BudsUiState) -> Unit) = runBlocking {
+        val current = MutableStateFlow(states.first())
+        val widget = object : GlanceAppWidget() {
+            override val sizeMode = SizeMode.Exact
+            override suspend fun provideGlance(context: Context, id: GlanceId) = provideContent {
+                val state by current.collectAsState()
+                WidgetTheme { content(state) }
+            }
+        }
+        val drawn = Channel<RemoteViews>(Channel.UNLIMITED)
+        val job = launch(Dispatchers.Default) { widget.runComposition(context, sizes = listOf(DpSize(width.dp, height.dp))).collect { drawn.send(it) } }
+        states.forEachIndexed { i, state ->
+            current.value = state
+            withTimeout(20_000) { drawn.receive() }.apply(context, FrameLayout(context)).also { assertTrue("$i", it is ViewGroup) }
+            // Glance saves its layout when that has changed. Windows, unlike Android, cannot write over that file, so it goes first.
+            withTimeoutOrNull(400) {
+                val saved = File(context.filesDir, "datastore")
+                while (saved.listFiles { file -> file.extension != "tmp" }.orEmpty().count { it.delete() } == 0) delay(5)
+            }
+        }
+        job.cancelAndJoin()
+    }
+
+    private val passing get() = listOf(buds, clear, buds.copy(activeNoiseControl = NoiseControlMode.OFF), buds, charging, buds.copy(isConnected = false), four, four.copy(activeNoiseControl = NoiseControlMode.OFF), open, clear)
+
+    @Test fun changesInALargeWidget() { val art = art(); passes(380, 256, passing) { NoiseControlContent(it, art) } }
+    @Test fun changesInATallWidget() { val art = art(); passes(380, 384, passing) { NoiseControlContent(it, art) } }
+    @Test fun changesInARow() { val art = art(); passes(380, 122, passing) { NoiseControlContent(it, art) } }
+    @Test fun changesInAThinRow() { val art = art(); passes(300, 50, passing) { NoiseControlContent(it, art) } }
+    @Test fun changesInASmallWidget() { val art = art(); passes(150, 256, passing) { NoiseControlContent(it, art) } }
+    @Test fun changesInTheBatteryWidget() = passes(170, 170, passing.distinctBy { listOf(it.isConnected, it.batteryR, it.chargingL) }) { BatteryContent(it) }
 
     @Test fun oneTapGoesToTheNextModeThatWorks() {
         assertEquals(NoiseControlMode.TRANSPARENT, nextMode(buds))

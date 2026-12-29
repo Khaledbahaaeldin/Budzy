@@ -340,23 +340,29 @@ private fun Waves(buds: BudsUiState, width: Dp, height: Dp) {
             val button = GlanceModifier.width(if (isOn) open else closed).height(height).semantics { contentDescription = name }
                 .tinted(if (isOn) R.drawable.widget_round_on else R.drawable.widget_round_off, if (isOn) colors.primary else colors.widgetBackground)
                 .clickable(if (canUse && !isOn) setMode(mode) else openApp())
-            if (!isOn) return@forEachIndexed Box(button, Alignment.Center) {
+            // Both forms are branches of one if. Leaving early instead breaks the update that turns one into the other.
+            if (isOn) OpenWave(button, mode, name, open) else Box(button, Alignment.Center) {
                 Image(ImageProvider(modeDrawable(mode)), null, GlanceModifier.size(26.dp), colorFilter = ColorFilter.tint(if (canUse) colors.onSurfaceVariant else colors.outline))
             }
-            val hasIcon = open >= 130.dp
-            val line = open - 34.dp - if (hasIcon) 34.dp else 0.dp
-            Row(button.padding(start = 16.dp, end = 18.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (hasIcon) {
-                    Image(ImageProvider(modeDrawable(mode)), null, GlanceModifier.size(26.dp), colorFilter = ColorFilter.tint(colors.onPrimary))
-                    Spacer(GlanceModifier.width(8.dp))
-                }
-                Column {
-                    Label(name, minOf(17f, line.value / (name.length * .66f)), colors.onPrimary)
-                    val long = px(line)
-                    val tall = px(12.dp)
-                    Image(ImageProvider(remember(mode, long) { soundPicture(soundLetIn(mode), long, tall) }), null, GlanceModifier.size(line, 12.dp), ContentScale.FillBounds, ColorFilter.tint(colors.onPrimary))
-                }
-            }
+        }
+    }
+}
+
+@Composable
+private fun OpenWave(modifier: GlanceModifier, mode: NoiseControlMode, name: String, open: Dp) {
+    val colors = GlanceTheme.colors
+    val hasIcon = open >= 130.dp
+    val line = open - 34.dp - if (hasIcon) 34.dp else 0.dp
+    Row(modifier.padding(start = 16.dp, end = 18.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (hasIcon) {
+            Image(ImageProvider(modeDrawable(mode)), null, GlanceModifier.size(26.dp), colorFilter = ColorFilter.tint(colors.onPrimary))
+            Spacer(GlanceModifier.width(8.dp))
+        }
+        Column {
+            Label(name, minOf(17f, line.value / (name.length * .66f)), colors.onPrimary)
+            val long = px(line)
+            val tall = px(12.dp)
+            Image(ImageProvider(remember(mode, long) { soundPicture(soundLetIn(mode), long, tall) }), null, GlanceModifier.size(line, 12.dp), ContentScale.FillBounds, ColorFilter.tint(colors.onPrimary))
         }
     }
 }
