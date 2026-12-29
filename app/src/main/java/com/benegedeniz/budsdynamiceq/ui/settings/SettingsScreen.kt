@@ -48,10 +48,11 @@ import com.benegedeniz.budsdynamiceq.ui.kit.Page
 import com.benegedeniz.budsdynamiceq.ui.kit.Rows
 import com.benegedeniz.budsdynamiceq.ui.kit.Segments
 import com.benegedeniz.budsdynamiceq.ui.kit.SubHead
+import com.benegedeniz.budsdynamiceq.util.LauncherIcon
 import com.benegedeniz.budsdynamiceq.util.UpdateChecker
 import com.benegedeniz.budsdynamiceq.util.UpdateChecker.UpdateStatus
 
-enum class SettingsSheet { LANGUAGE, IGNORED, UPDATE }
+enum class SettingsSheet { LANGUAGE, ICON, IGNORED, UPDATE }
 
 /** The choices on the settings page, as they are saved. */
 data class SettingsView(
@@ -64,20 +65,21 @@ data class SettingsView(
     val startsOnBoot: Boolean = false,
     val startsOnConnect: Boolean = true,
     val tile: Int = 0,
+    val icon: LauncherIcon = LauncherIcon.EARBUDS,
 )
 
 private fun read(context: Context) = context.getSharedPreferences("BudsPrefs", Context.MODE_PRIVATE).run {
     SettingsView(
         getInt("theme_preference", 0), getString("AppLanguage", "system") ?: "system", getBoolean("enable_haptics", true), getBoolean("rule_toast_enabled", true),
         getStringSet("ignored_media_players", null).orEmpty().toSet(), getBoolean("enable_itunes_genre_fetching", true),
-        getBoolean("start_on_boot", false), getBoolean("auto_connect", true), getInt("qs_tile_behavior", 0),
+        getBoolean("start_on_boot", false), getBoolean("auto_connect", true), getInt("qs_tile_behavior", 0), LauncherIcon.saved(context),
     )
 }
 
 private fun write(context: Context, view: SettingsView) = context.getSharedPreferences("BudsPrefs", Context.MODE_PRIVATE).edit()
     .putInt("theme_preference", view.theme).putString("AppLanguage", view.language).putBoolean("enable_haptics", view.vibrates).putBoolean("rule_toast_enabled", view.tellsRules)
     .putStringSet("ignored_media_players", view.ignored).putBoolean("enable_itunes_genre_fetching", view.looksUpGenres)
-    .putBoolean("start_on_boot", view.startsOnBoot).putBoolean("auto_connect", view.startsOnConnect).putInt("qs_tile_behavior", view.tile).apply()
+    .putBoolean("start_on_boot", view.startsOnBoot).putBoolean("auto_connect", view.startsOnConnect).putInt("qs_tile_behavior", view.tile).putString("launcher_icon", view.icon.name).apply()
 
 @Composable
 fun SettingsScreen(sheet: SettingsSheet?, onSheet: (SettingsSheet?) -> Unit, onBack: () -> Unit, onAbout: () -> Unit, modifier: Modifier = Modifier) {
@@ -90,6 +92,7 @@ fun SettingsScreen(sheet: SettingsSheet?, onSheet: (SettingsSheet?) -> Unit, onB
     val version = remember { runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty() }
     val cleared = stringResource(R.string.set_cleared)
     val newest = stringResource(R.string.set_newest)
+    val iconLater = stringResource(R.string.icon_later)
     val failed = stringResource(R.string.set_no_check)
     val change = { new: SettingsView ->
         view = new
@@ -126,6 +129,10 @@ fun SettingsScreen(sheet: SettingsSheet?, onSheet: (SettingsSheet?) -> Unit, onB
             change(view.copy(language = it))
             (context as? Activity)?.recreate()
         }
+        SettingsSheet.ICON -> IconSheet(view.icon, { onSheet(null) }) {
+            change(view.copy(icon = it))
+            notices?.show(iconLater)
+        }
         SettingsSheet.IGNORED -> IgnoredSheet(view.ignored, { onSheet(null) }) { change(view.copy(ignored = it)) }
         SettingsSheet.UPDATE -> (status as? UpdateStatus.Available)?.let { UpdateSheet(version, it) { onSheet(null) } }
         null -> {}
@@ -159,9 +166,12 @@ fun SettingsContent(
         )
         val language = stringResource(R.string.language)
         val languageName = languages.firstOrNull { it.first == view.language }?.second ?: stringResource(R.string.system_default)
+        val iconTitle = stringResource(R.string.icon_title)
+        val iconName = stringResource(view.icon.label)
         val vibrate = stringResource(R.string.set_vibrate)
         Rows {
             link(language, languageName, Icons.Rounded.Translate) { onSheet(SettingsSheet.LANGUAGE) }
+            link(iconTitle, iconName, lead = { IconPicture(view.icon, 40.dp) }) { onSheet(SettingsSheet.ICON) }
             switch(vibrate, view.vibrates, icon = Icons.Rounded.Vibration) { onChange(view.copy(vibrates = it)) }
         }
 

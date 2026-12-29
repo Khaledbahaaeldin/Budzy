@@ -4,8 +4,6 @@
 
 <img src="icon.png" alt="Budzy icon" width="100"/>
 
-*Artwork by [@black_cat_why](https://www.instagram.com/black_cat_why/)*
-
 
 Budzy is a Material 3 Expressive redesign of [BudBuddy](https://github.com/BenEgeDeniz/BudBuddy) by Ben Ege Deniz: an open-source alternative to the Samsung Galaxy Buds Manager. It brings advanced features to your earbuds to give you full control over your listening experience. Built with Jetpack Compose and modern Android architecture.
 

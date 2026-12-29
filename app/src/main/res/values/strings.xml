@@ -584,4 +584,9 @@
     <string name="out_widget">Noise control and battery</string>
     <string name="out_widget_battery">Battery of both earbuds and the case</string>
     <string name="out_battery_title">Earbud battery</string>
+    <string name="icon_title">App icon</string>
+    <string name="icon_earbuds">3D earbuds</string>
+    <string name="icon_flat">Flat earbuds</string>
+    <string name="icon_later">The new icon appears when you leave Budzy</string>
+    <string name="icon_text">Your home screen may drop the old icon. Add Budzy again from the app list.</string>
 </resources>

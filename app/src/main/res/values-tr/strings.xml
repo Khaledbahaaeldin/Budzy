@@ -584,4 +584,9 @@
     <string name="out_widget">Gürültü kontrolü ve pil</string>
     <string name="out_widget_battery">Kulaklıkların ve kutunun pili</string>
     <string name="out_battery_title">Kulaklık pili</string>
+    <string name="icon_title">Uygulama simgesi</string>
+    <string name="icon_earbuds">3D kulaklık</string>
+    <string name="icon_flat">Düz kulaklık</string>
+    <string name="icon_later">Yeni simge Budzy\'den çıkınca görünür</string>
+    <string name="icon_text">Eski simge ana ekrandan kalkabilir. Budzy\'yi uygulama listesinden yeniden ekleyin.</string>
 </resources>

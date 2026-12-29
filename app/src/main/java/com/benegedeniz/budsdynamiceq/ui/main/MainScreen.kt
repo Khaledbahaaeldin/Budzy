@@ -324,6 +324,7 @@ fun MainScreen(startByConnecting: Boolean = false) {
                         settings = leaveTo(SubScreen.SETTINGS),
                         language = { leaveTo(SubScreen.SETTINGS)(); settingsSheet = SettingsSheet.LANGUAGE },
                         ignoredPlayers = { leaveTo(SubScreen.SETTINGS)(); settingsSheet = SettingsSheet.IGNORED },
+                        icon = { leaveTo(SubScreen.SETTINGS)(); settingsSheet = SettingsSheet.ICON },
                     ),
                 )
             },

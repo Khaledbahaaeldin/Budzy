@@ -584,4 +584,9 @@
     <string name="out_widget">Səs-küy nəzarəti və batareya</string>
     <string name="out_widget_battery">Hər iki qulaqlığın və qutunun batareyası</string>
     <string name="out_battery_title">Qulaqlıq batareyası</string>
+    <string name="icon_title">Tətbiq ikonu</string>
+    <string name="icon_earbuds">3D qulaqlıqlar</string>
+    <string name="icon_flat">Sadə qulaqlıqlar</string>
+    <string name="icon_later">Yeni ikon Budzy-dən çıxanda görünəcək</string>
+    <string name="icon_text">Əsas ekrandan köhnə ikon silinə bilər. Budzy-ni tətbiq siyahısından yenidən əlavə edin.</string>
 </resources>

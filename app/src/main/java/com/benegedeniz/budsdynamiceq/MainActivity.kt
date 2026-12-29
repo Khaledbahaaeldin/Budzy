@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.benegedeniz.budsdynamiceq.ui.main.MainScreen
+import com.benegedeniz.budsdynamiceq.util.LauncherIcon
 import com.benegedeniz.budsdynamiceq.ui.setup.IntroScreen
 import com.benegedeniz.budsdynamiceq.ui.setup.SetupScreen
 import com.benegedeniz.budsdynamiceq.ui.theme.BudsDynamicEQTheme
@@ -32,6 +33,11 @@ class MainActivity : ComponentActivity() {
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(com.benegedeniz.budsdynamiceq.util.LanguageUtils.setLocale(newBase))
+    }
+
+    override fun onStop() {
+        super.onStop()
+        if (!isChangingConfigurations) LauncherIcon.apply(this, LauncherIcon.saved(this))
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

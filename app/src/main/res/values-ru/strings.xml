@@ -584,4 +584,9 @@
     <string name="out_widget">Шумоконтроль и заряд</string>
     <string name="out_widget_battery">Заряд наушников и футляра</string>
     <string name="out_battery_title">Заряд наушников</string>
+    <string name="icon_title">Значок приложения</string>
+    <string name="icon_earbuds">Объёмные наушники</string>
+    <string name="icon_flat">Плоские наушники</string>
+    <string name="icon_later">Новый значок появится, когда вы выйдете из Budzy</string>
+    <string name="icon_text">Старый значок может пропасть с главного экрана. Добавьте Budzy снова из списка приложений.</string>
 </resources>
