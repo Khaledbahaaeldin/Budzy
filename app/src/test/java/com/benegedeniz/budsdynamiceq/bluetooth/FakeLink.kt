@@ -20,6 +20,9 @@ class FakeLink(
     private val closing = CountDownLatch(1)
     @Volatile var isClosed = false
 
+    /** A message that is already on its way when the link closes. */
+    @Volatile var lastWords: ByteArray? = null
+
     override val output = object : ByteArrayOutputStream() {
         @Synchronized
         override fun write(b: ByteArray, off: Int, len: Int) {
@@ -50,6 +53,7 @@ class FakeLink(
     override fun close() {
         isClosed = true
         closing.countDown()
+        lastWords?.let(::say)
         hangUp()
     }
 
@@ -73,7 +77,7 @@ class FakeLink(
         return found
     }
 
-    private fun soundcore(command: Int, body: ByteArray): ByteArray {
+    fun soundcore(command: Int, body: ByteArray): ByteArray {
         val message = SoundcoreFrames.build(command, body)
         byteArrayOf(0x09, 0xFF.toByte(), 0, 0, 1).copyInto(message)
         message[message.size - 1] = message.dropLast(1).sumOf { it.toInt() }.toByte()
