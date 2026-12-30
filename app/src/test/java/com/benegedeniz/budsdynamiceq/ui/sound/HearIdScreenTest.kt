@@ -48,6 +48,7 @@ class HearIdScreenTest {
     private var status by mutableStateOf(with(same))
     private val asked = mutableListOf<EarCurves?>()
     private var copied = ""
+    private var tests = 0
     private var isShown by mutableStateOf(true)
 
     private fun with(curves: EarCurves?, on: Boolean = true) = recorded.copy(hearId = recorded.hearIdWith(curves)!!.also { it[0] = if (on) 1 else 0 })
@@ -56,7 +57,7 @@ class HearIdScreenTest {
         if (isShown) HearIdContent(status, isConnected, "Soundcore Liberty 5", BudsFinish.SOUNDCORE_LIBERTY_5_BLUE, {}, {
             asked += it
             status = status.copy(hearId = status.hearIdWith(it))
-        }, { copied = it }, {})
+        }, { copied = it }, { tests++ }, {})
     }
 
     private fun band(ear: String, hz: String) = rule.onNodeWithContentDescription("$ear ear, $hz Hz band")
@@ -207,5 +208,15 @@ class HearIdScreenTest {
         rule.pass(900)
         rule.onNodeWithText("Сбросить").assertIsDisplayed()
         rule.shoot("hearid-ru-end")
+    }
+
+    @Test fun aFreshChangeGoesOutBeforeTheHearingTest() {
+        show()
+        band("Left", "100").performSemanticsAction(SemanticsActions.SetProgress) { it(-20f) }
+        rule.pass(96)
+        assertEquals(emptyList<Any>(), asked)
+        rule.onNodeWithText("Hearing test").performScrollTo().performClick()
+        assertEquals(1, tests)
+        assertEquals(-20, asked.single()!!.left[0])
     }
 }

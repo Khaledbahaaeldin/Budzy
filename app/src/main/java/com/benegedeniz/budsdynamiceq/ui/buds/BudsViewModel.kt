@@ -267,6 +267,12 @@ class BudsViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setLdac(on: Boolean) = budsController.setLdac(on)
 
+    fun startHearingTest() = budsController.startHearingTest()
+
+    fun tryHearing(curves: com.benegedeniz.budsdynamiceq.bluetooth.soundcore.EarCurves?) = budsController.tryHearing(curves)
+
+    fun finishHearingTest(keep: Boolean) = budsController.finishHearingTest(keep)
+
     fun setHearId(on: Boolean) = budsController.setHearId(on)
 
     fun setHearIdCurves(curves: com.benegedeniz.budsdynamiceq.bluetooth.soundcore.EarCurves?) = budsController.setHearIdCurves(curves)

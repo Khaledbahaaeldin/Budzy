@@ -18,6 +18,7 @@ data class EarCurves(val left: List<Int>, val right: List<Int>) {
         /** As far as Budzy moves a band, in tenths of a dB. */
         const val LIMIT = 60
         const val STEP = 5
+        val EVEN = EarCurves(List(BANDS) { 0 }, List(BANDS) { 0 })
     }
 }
 

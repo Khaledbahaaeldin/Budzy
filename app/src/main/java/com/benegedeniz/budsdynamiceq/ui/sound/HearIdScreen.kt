@@ -19,6 +19,7 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Undo
 import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Hearing
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -80,7 +81,7 @@ private val TENTHS = GainScale(EarCurves.LIMIT, EarCurves.STEP, ::hearIdNumber)
 private const val UNDO_STEPS = 50
 
 @Composable
-fun HearIdScreen(viewModel: BudsViewModel, onBack: () -> Unit, modifier: Modifier = Modifier) {
+fun HearIdScreen(viewModel: BudsViewModel, onBack: () -> Unit, onTest: () -> Unit, modifier: Modifier = Modifier) {
     BackHandler { onBack() }
     val buds by viewModel.uiState.collectAsState()
     val live by viewModel.soundcoreStatus.collectAsState()
@@ -101,6 +102,7 @@ fun HearIdScreen(viewModel: BudsViewModel, onBack: () -> Unit, modifier: Modifie
             context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("HearID", it))
             if (Build.VERSION.SDK_INT < 33) notices?.show(copied) // Newer versions of Android say so themselves.
         },
+        onTest = onTest,
         onBack = onBack,
         modifier = modifier,
     )
@@ -110,7 +112,7 @@ fun HearIdScreen(viewModel: BudsViewModel, onBack: () -> Unit, modifier: Modifie
 @Composable
 fun HearIdContent(
     status: SoundcoreStatus?, isConnected: Boolean, modelName: String, finish: BudsFinish?,
-    onSwitch: (Boolean) -> Unit, onCurves: (EarCurves?) -> Unit, onCopy: (String) -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier,
+    onSwitch: (Boolean) -> Unit, onCurves: (EarCurves?) -> Unit, onCopy: (String) -> Unit, onTest: () -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier,
 ) {
     val profile = status?.hearIdProfile
     if (profile == null) {
@@ -191,24 +193,30 @@ fun HearIdContent(
         val art by rememberEarbudArt(finish)
         val shown = if (profile.isYours) yours else profile.original
         val scheme = MaterialTheme.colorScheme
-        val isDark = scheme.background.luminance() < .5f
-        val warm = if (isDark) Color(0xFF5E2A10) else Color(0xFFFFD9C7)
-        val onWarm = if (isDark) Color(0xFFFFD9C7) else Color(0xFF76330F)
-        Column(Modifier.alpha(if (isConnected && isOn) 1f else .5f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            for (ear in 0..1) EarCard(
-                ear, shown.ear(ear), art, canEdit && profile.isYours, if (ear == 0) scheme.tertiaryContainer else warm, if (ear == 0) scheme.onTertiaryContainer else onWarm,
-                onHold = {
-                    isHeld = it
-                    if (!it) gestureStart = null
-                },
-            ) { band, gain -> change(ear, band, gain) }
-        }
+        EarCards(
+            shown, art, canEdit && profile.isYours, Modifier.alpha(if (isConnected && isOn) 1f else .5f),
+            onHold = {
+                isHeld = it
+                if (!it) gestureStart = null
+            },
+            onBand = ::change,
+        )
         if (profile.isYours) {
             val both = stringResource(R.string.hear_id_both)
             Rows(Modifier.padding(top = 12.dp)) { switch(both, movesBoth, enabled = canEdit) { movesBoth = it } }
         } else if (!isGenre) Text(
             stringResource(R.string.hear_id_original_about), style = SMALL, color = scheme.onSurfaceVariant, modifier = Modifier.padding(start = 6.dp, end = 6.dp, top = 14.dp),
         )
+        if (!isGenre) {
+            val test = stringResource(R.string.hear_test)
+            val testAbout = stringResource(R.string.hear_test_row)
+            Rows(Modifier.padding(top = 12.dp)) {
+                link(test, testAbout, Icons.Rounded.GraphicEq, enabled = isConnected) {
+                    flush()
+                    onTest()
+                }
+            }
+        }
         Row(Modifier.fillMaxWidth().padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (profile.isYours) WideBtn(
                 stringResource(R.string.hear_id_over),
@@ -221,6 +229,31 @@ fun HearIdContent(
             WideBtn(stringResource(R.string.hear_id_copy), { isCopying = true }, ButtonKind.TONAL, Icons.Rounded.ContentCopy)
         }
         if (isCopying) CopySheet(hearIdText(status, profile.copy(yours = yours), modelName), onCopy) { isCopying = false }
+    }
+}
+
+/** The curve of each ear on a color of its own. */
+@Composable
+internal fun EarCards(
+    curves: EarCurves, art: EarbudArt?, editable: Boolean, modifier: Modifier = Modifier,
+    onHold: (Boolean) -> Unit = {}, onBand: (ear: Int, band: Int, gain: Int) -> Unit = { _, _, _ -> },
+) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        for (ear in 0..1) {
+            val (paper, ink) = earColors(ear)
+            EarCard(ear, curves.ear(ear), art, editable, paper, ink, onHold) { band, gain -> onBand(ear, band, gain) }
+        }
+    }
+}
+
+/** The background of an ear and what is drawn on it. */
+@Composable
+internal fun earColors(ear: Int): Pair<Color, Color> {
+    val scheme = MaterialTheme.colorScheme
+    return when {
+        ear == 0 -> scheme.tertiaryContainer to scheme.onTertiaryContainer
+        scheme.background.luminance() < .5f -> Color(0xFF5E2A10) to Color(0xFFFFD9C7)
+        else -> Color(0xFFFFD9C7) to Color(0xFF76330F)
     }
 }
 
@@ -241,7 +274,7 @@ private fun EarCard(
 }
 
 @Composable
-private fun Note(text: String, modifier: Modifier = Modifier) {
+internal fun Note(text: String, modifier: Modifier = Modifier) {
     val scheme = MaterialTheme.colorScheme
     Text(
         text, style = SMALL, color = scheme.onErrorContainer,

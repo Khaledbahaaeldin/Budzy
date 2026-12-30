@@ -34,6 +34,8 @@ data class SoundcoreStatus(
     val ldac: Boolean? = null,
     /** The earbuds did not keep the last change to HearID. */
     val isHearIdRefused: Boolean = false,
+    /** A change to HearID is on its way and the earbuds have not confirmed it yet. */
+    val isHearIdWaiting: Boolean = false,
 ) {
     val isHearIdOn: Boolean get() = hearId?.firstOrNull() == 1.toByte()
 

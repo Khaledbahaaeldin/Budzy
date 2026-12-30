@@ -39,6 +39,7 @@ import com.benegedeniz.budsdynamiceq.ui.settings.SettingsSheet
 import com.benegedeniz.budsdynamiceq.ui.sound.BalanceScreen
 import com.benegedeniz.budsdynamiceq.ui.sound.EqualizerScreen
 import com.benegedeniz.budsdynamiceq.ui.sound.HearIdScreen
+import com.benegedeniz.budsdynamiceq.ui.sound.HearTestScreen
 import com.benegedeniz.budsdynamiceq.ui.sound.FindScreen
 import com.benegedeniz.budsdynamiceq.ui.sound.FitTestScreen
 import com.benegedeniz.budsdynamiceq.ui.sound.HearingTestScreen
@@ -47,7 +48,7 @@ import com.benegedeniz.budsdynamiceq.ui.wearstate.WearStateViewModel
 import kotlinx.coroutines.launch
 
 // Sub-screen enum for flag-based navigation (no NavHost lifecycle transitions)
-private enum class SubScreen { NONE, FIT_TEST, WEAR_STATE, SOUND_BALANCE_OPTIONS, SOUND_BALANCE_TEST, SETTINGS, FIND_MY_BUDS, EQUALIZER, HEAR_ID }
+private enum class SubScreen { NONE, FIT_TEST, WEAR_STATE, SOUND_BALANCE_OPTIONS, SOUND_BALANCE_TEST, SETTINGS, FIND_MY_BUDS, EQUALIZER, HEAR_ID, HEAR_TEST }
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -247,7 +248,8 @@ fun MainScreen(startByConnecting: Boolean = false, showUpdate: Boolean = false, 
                             .togetherWith(slideOutHorizontally(targetOffsetX = { it }, animationSpec = spring(.86f, 380f)))
                             .apply { targetContentZIndex = -1f }
                     } else {
-                        val isPush = targetState == SubScreen.SOUND_BALANCE_TEST || targetState == SubScreen.HEAR_ID
+                        val isPush = targetState == SubScreen.SOUND_BALANCE_TEST || targetState == SubScreen.HEAR_TEST ||
+                            targetState == SubScreen.HEAR_ID && initialState != SubScreen.HEAR_TEST
                         if (isPush) {
                             slideInHorizontally(initialOffsetX = { it }, animationSpec = spring(.86f, 380f))
                                 .togetherWith(slideOutHorizontally(targetOffsetX = { -it / 3 }, animationSpec = spring(.86f, 380f)))
@@ -313,6 +315,12 @@ fun MainScreen(startByConnecting: Boolean = false, showUpdate: Boolean = false, 
                         SubScreen.HEAR_ID -> HearIdScreen(
                             viewModel = budsViewModel,
                             onBack = { activeSubScreen = SubScreen.EQUALIZER },
+                            onTest = { activeSubScreen = SubScreen.HEAR_TEST },
+                            modifier = Modifier.fillMaxSize()
+                        )
+                        SubScreen.HEAR_TEST -> HearTestScreen(
+                            viewModel = budsViewModel,
+                            onBack = { activeSubScreen = SubScreen.HEAR_ID },
                             modifier = Modifier.fillMaxSize()
                         )
                         SubScreen.NONE -> {}

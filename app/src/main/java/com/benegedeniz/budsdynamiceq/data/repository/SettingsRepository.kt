@@ -76,6 +76,10 @@ class SettingsRepository(context: Context) {
         prefs.edit().putString("hear_id_$mac", profile?.let { Base64.encodeToString(it, Base64.NO_WRAP) }).apply()
     }
 
+    fun isHearingTestOpen(mac: String) = prefs.getBoolean("hearing_test_$mac", false)
+
+    fun setHearingTestOpen(mac: String, isOpen: Boolean) = prefs.edit().putBoolean("hearing_test_$mac", isOpen).apply()
+
     fun getModelOverride(mac: String): BudsModel? {
         val overrideStr = prefs.getString("model_override_$mac", null)
         return try {

@@ -428,6 +428,9 @@ class BudsController(
             override var profile: ByteArray?
                 get() = settingsRepo.getHearIdCopy(mac)
                 set(value) = settingsRepo.saveHearIdCopy(mac, value)
+            override var isTesting: Boolean
+                get() = settingsRepo.isHearingTestOpen(mac)
+                set(value) = settingsRepo.setHearingTestOpen(mac, value)
         }
     }
 
@@ -635,6 +638,15 @@ class BudsController(
 
     /** Only for pairs whose [SoundcoreStatus.hearIdState] allows it. */
     fun setHearId(on: Boolean) = soundcore.value?.setHearId(on) ?: Unit
+
+    /** Evens out the sound for a hearing test. What the owner had comes back with [finishHearingTest], or at the next connection. */
+    fun startHearingTest() = soundcore.value?.startHearingTest() ?: Unit
+
+    /** During a hearing test: how [curves] sound, or what the owner had before when null. */
+    fun tryHearing(curves: EarCurves?) = soundcore.value?.tryHearing(curves) ?: Unit
+
+    /** Keeps what [tryHearing] set last, or brings back what the owner had. */
+    fun finishHearingTest(keep: Boolean) = soundcore.value?.finishHearingTest(keep) ?: Unit
 
     /** The owner's own curves, or null for the ones the HearID test saved. */
     fun setHearIdCurves(curves: EarCurves?) = soundcore.value?.setHearIdCurves(curves) ?: Unit
