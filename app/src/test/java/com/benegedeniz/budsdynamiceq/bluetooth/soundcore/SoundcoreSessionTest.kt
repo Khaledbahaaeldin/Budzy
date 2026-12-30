@@ -40,7 +40,7 @@ class SoundcoreSessionTest {
     private val opened = CopyOnWriteArrayList<UUID>()
     private var next: () -> FakeLink = { FakeLink() }
     private val controller = BudsController(
-        context, state, settings, { _, uuid -> opened += uuid; next().also { links += it } }, retryDelayMs = 20, soundcoreWaitMs = 60,
+        context, state, settings, { _, uuid -> opened += uuid; next().also { links += it } }, retryDelayMs = 20, soundcoreWaitMs = WAIT_MS,
     )
     private val device = BluetoothAdapter.getDefaultAdapter().getRemoteDevice("A4:C1:38:4E:09:D3")
 
@@ -53,7 +53,7 @@ class SoundcoreSessionTest {
     }
 
     /** Long enough for three silent tries and the writes after them. */
-    private fun settle() = Thread.sleep(600)
+    private fun settle() = Thread.sleep(WAIT_MS * 6 + 240)
 
     private fun answering(state: ByteArray) =
         FakeLink(answers = mapOf(0x0101 to state, 0x0681 to byteArrayOf(), 0x0283 to byteArrayOf(), 0x0387 to byteArrayOf()))
@@ -477,7 +477,8 @@ class SoundcoreSessionTest {
         val link = connect(hearing())
         controller.setHearIdCurves(mine)
         controller.setHearId(false)
-        until("sent") { link.controls().isNotEmpty() }
+        // The change may already have gone out by itself, and then switching off follows it.
+        until("switched off") { link.controls().lastOrNull()?.second?.get(26) == 0.toByte() }
         val body = link.controls().last().second
         assertEquals(listOf<Byte>(0, 1), listOf(body[26], body[51]))
         assertEquals(List(8) { 150.toByte() }, body.subList(52, 60))
@@ -525,8 +526,9 @@ class SoundcoreSessionTest {
         until("as before") { isHearIdOn == false && profile.yours == mine && !waits }
         controller.tryHearing(even)
         controller.finishHearingTest(keep = false)
-        until("back for good") { isHearIdOn == false && profile.yours == mine && !waits }
-        assertFalse(settings.isHearingTestOpen(device.address))
+        // What is shown looks the same before and after this step, so the end of the test is what tells them apart.
+        until("back for good") { !settings.isHearingTestOpen(device.address) && isHearIdOn == false && profile.yours == mine && !waits }
+        assertEquals("what the earbuds got last", before.toList().subList(61, 107), link.controls().last().second.subList(26, 72))
     }
 
     @Test
@@ -577,5 +579,10 @@ class SoundcoreSessionTest {
         controller.finishHearingTest(keep = false)
         settle()
         assertEquals(emptyList<Any>(), link.controls())
+    }
+
+    private companion object {
+        /** Long enough that a busy computer is not taken for silent earbuds, which would be asked again. */
+        const val WAIT_MS = 200L
     }
 }
