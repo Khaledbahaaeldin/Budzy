@@ -24,6 +24,11 @@
   <a href="#build-it-yourself">Build it</a>
 </p>
 
+<p align="center">
+  <a href="https://budzy.vercel.app/#film"><img src="docs/images/noise-loop.webp" alt="Street noise stops with one tap, then comes back as calm waves" width="100%"></a><br>
+  <a href="https://budzy.vercel.app/#film">Watch the 32 second film, with sound</a>
+</p>
+
 Budzy is a full redesign of [BudBuddy](https://github.com/BenEgeDeniz/BudBuddy) by Ben Ege Deniz, drawn from scratch in Material 3 Expressive with spring motion. It started because Samsung's own app does not work on every phone, such as those with custom ROMs. It talks to the earbuds directly over Bluetooth.
 
 > [!IMPORTANT]
