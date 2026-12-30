@@ -1,6 +1,7 @@
 package com.benegedeniz.budsdynamiceq.data.repository
 
 import android.content.Context
+import android.util.Base64
 import android.content.SharedPreferences
 import com.benegedeniz.budsdynamiceq.bluetooth.BudsModel
 import com.benegedeniz.budsdynamiceq.data.model.BudsFinish
@@ -67,6 +68,17 @@ class SettingsRepository(context: Context) {
     fun saveDetectedModel(mac: String, model: BudsModel) {
         prefs.edit().putString("detected_model_$mac", model.name).apply()
     }
+
+    /** The hearing profile a Soundcore pair had when HearID was last switched here. */
+    fun getHearIdCopy(mac: String): ByteArray? = prefs.getString("hear_id_$mac", null)?.let { Base64.decode(it, Base64.NO_WRAP) }
+
+    fun saveHearIdCopy(mac: String, profile: ByteArray?) {
+        prefs.edit().putString("hear_id_$mac", profile?.let { Base64.encodeToString(it, Base64.NO_WRAP) }).apply()
+    }
+
+    fun isHearingTestOpen(mac: String) = prefs.getBoolean("hearing_test_$mac", false)
+
+    fun setHearingTestOpen(mac: String, isOpen: Boolean) = prefs.edit().putBoolean("hearing_test_$mac", isOpen).apply()
 
     fun getModelOverride(mac: String): BudsModel? {
         val overrideStr = prefs.getString("model_override_$mac", null)

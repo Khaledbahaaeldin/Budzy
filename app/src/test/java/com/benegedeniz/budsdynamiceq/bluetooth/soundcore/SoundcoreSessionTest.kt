@@ -321,4 +321,261 @@ class SoundcoreSessionTest {
         val presets = links[1].messages().filter { it.first == com.benegedeniz.budsdynamiceq.bluetooth.SppPacketEncoder.MSG_ID_EQUALIZER }
         assertEquals("Rock is not one of theirs", listOf(listOf<Byte>(2)), presets.map { it.second.toList() })
     }
+
+    private val isHearIdOn get() = controller.soundcoreStatus.value?.isHearIdOn
+
+    /** The Liberty 5 recording, which was made with HearID on. */
+    private fun hearing(on: Boolean = true, body: ByteArray = Recordings.LIBERTY_5) = body.copyOf().also { it[61] = if (on) 1 else 0 }
+
+    @Test
+    fun switchesHearId() {
+        val link = connect(hearing(on = false))
+        link.answers += 0x0101 to hearing()
+        controller.setHearId(true)
+        until("on") { link.controls().size == 1 && isHearIdOn == true }
+        settle()
+        assertEquals("the earbuds say so too", true, isHearIdOn)
+        assertEquals("asked again to be sure", 2, link.commands().count { it.first == 0x0101 })
+        controller.sendEqualizer(EqPreset.ROCK) // The next song's rule.
+        settle()
+        assertEquals("a rule leaves it on", 1, link.controls().size)
+        link.answers += 0x0101 to hearing(on = false)
+        controller.setHearId(false)
+        until("off") { link.controls().size == 2 }
+        settle()
+        assertEquals(false, isHearIdOn)
+        assertEquals(listOf<Byte>(1, 0), link.controls().map { it.second[26] })
+        controller.sendEqualizer(EqPreset.ROCK)
+        until("the rules work again") { link.controls().size == 3 }
+    }
+
+    @Test
+    fun hearIdGoesBackWhenTheEarbudsDoNotTakeIt() {
+        val link = connect(hearing(on = false)) // It answers, but its state keeps saying off.
+        controller.setHearId(true)
+        until("shown at once") { isHearIdOn == true }
+        until("taken back") { link.controls().size == 1 && isHearIdOn == false }
+    }
+
+    @Test
+    fun hearIdGoesBackWhenNothingAnswers() {
+        connect(hearing(on = false), link = FakeLink(answers = mapOf(0x0101 to hearing(on = false))))
+        controller.setHearId(true)
+        until("shown at once") { isHearIdOn == true }
+        until("taken back") { isHearIdOn == false }
+    }
+
+    @Test
+    fun theLastChoiceBetweenHearIdAndAPresetWins() {
+        val link = connect(hearing())
+        controller.setHearId(false)
+        controller.sendEqualizer(EqPreset.ROCK, chosen = true)
+        controller.setHearId(true)
+        settle()
+        assertEquals(true, isHearIdOn)
+        assertTrue("nothing left it off", link.controls().lastOrNull()?.second?.get(26) != 0.toByte())
+        link.answers += 0x0101 to hearing(on = false)
+        controller.setHearId(true)
+        controller.sendEqualizer(EqPreset.JAZZ, chosen = true)
+        until("Jazz") { link.controls().lastOrNull()?.second?.get(0) == 11.toByte() }
+        settle()
+        assertEquals(false, isHearIdOn)
+        assertEquals(11.toByte(), link.controls().last().second[0])
+    }
+
+    @Test
+    fun aLostProfileComesBackFromTheCopy() {
+        val first = connect(Recordings.LIBERTY_5)
+        controller.setHearId(true)
+        until("on") { first.controls().size == 1 }
+        val profile = first.controls().single().second.subList(27, 72)
+        controller.disconnect()
+        until("gone") { controller.soundcoreStatus.value == null }
+        val link = connect(Recordings.LIBERTY_5.copyOf().also { it.fill(-1, 62, 107) })
+        assertEquals(HearIdState.READY, controller.soundcoreStatus.value!!.hearIdState)
+        controller.setHearId(true)
+        until("sent again") { link.controls().size == 1 }
+        assertEquals(profile, link.controls().single().second.subList(27, 72))
+    }
+
+    @Test
+    fun hearIdIsNotSentToPairsItIsUntriedOn() {
+        val link = connect(Recordings.LIBERTY_4_NC)
+        controller.setHearId(false)
+        settle()
+        assertEquals(emptyList<Any>(), link.controls())
+    }
+
+    private val mine = EarCurves(List(8) { 30 }, List(8) { -30 })
+    private val profile get() = controller.soundcoreStatus.value!!.hearIdProfile!!
+    private val isRefused get() = controller.soundcoreStatus.value!!.isHearIdRefused
+
+    /** Earbuds that keep what they are sent, as the state after it shows. */
+    private fun keeping(link: FakeLink, body: ByteArray, curves: EarCurves?) {
+        val kept = SoundcoreStatus.read(body)!!.hearIdWith(curves)!!
+        link.answers += 0x0101 to body.copyOf().also { kept.copyInto(it, 61) }
+    }
+
+    @Test
+    fun changesTheProfile() {
+        val link = connect(hearing())
+        keeping(link, hearing(), mine)
+        controller.setHearIdCurves(mine)
+        until("shown at once") { profile.isYours && profile.yours == mine }
+        assertEquals("on the phone before it is sent", mine, controller.soundcoreStatus.value!!.copy(hearId = settings.getHearIdCopy(device.address)).hearIdProfile!!.yours)
+        until("sent") { link.controls().size == 1 }
+        settle()
+        assertTrue(profile.isYours && !isRefused)
+        assertEquals(1, link.controls().single().second[26].toInt())
+        assertEquals("the test's result", hearing().toList().subList(62, 82), link.controls().single().second.subList(27, 47))
+        keeping(link, hearing(), null)
+        controller.setHearIdCurves(null)
+        until("the original again") { link.controls().size == 2 }
+        settle()
+        assertFalse(profile.isYours)
+        assertEquals("nothing new", 2, link.controls().size)
+    }
+
+    @Test
+    fun theLatestChangeWins() {
+        val link = connect(hearing())
+        val last = EarCurves(List(8) { 5 }, List(8) { 10 })
+        keeping(link, hearing(), last)
+        controller.setHearIdCurves(mine)
+        until("the first one") { link.controls().size == 1 }
+        controller.setHearIdCurves(EarCurves(List(8) { 20 }, List(8) { 20 }))
+        controller.setHearIdCurves(last)
+        settle()
+        assertEquals(last, profile.yours)
+        assertEquals(listOf(150, 125), link.controls().map { it.second[52].toInt() and 0xFF })
+        assertFalse(isRefused)
+    }
+
+    @Test
+    fun aChangeTheEarbudsDoNotKeepIsTakenBack() {
+        val link = connect(hearing())
+        controller.setHearIdCurves(mine)
+        until("taken back") { link.controls().size == 1 && !profile.isYours }
+        assertTrue("and the page says so", isRefused)
+        keeping(link, hearing(), mine)
+        controller.setHearIdCurves(mine)
+        until("tried again") { !isRefused }
+        settle()
+        assertTrue(profile.isYours && !isRefused)
+    }
+
+    @Test
+    fun aChangeNobodyAnswersIsTakenBack() {
+        connect(hearing(), link = FakeLink(answers = mapOf(0x0101 to hearing())))
+        controller.setHearIdCurves(mine)
+        until("shown at once") { profile.isYours }
+        until("taken back") { !profile.isYours && isRefused }
+    }
+
+    @Test
+    fun switchingOffKeepsAFreshChange() {
+        val link = connect(hearing())
+        controller.setHearIdCurves(mine)
+        controller.setHearId(false)
+        until("sent") { link.controls().isNotEmpty() }
+        val body = link.controls().last().second
+        assertEquals(listOf<Byte>(0, 1), listOf(body[26], body[51]))
+        assertEquals(List(8) { 150.toByte() }, body.subList(52, 60))
+    }
+
+    @Test
+    fun changesNeedHearIdOn() {
+        val link = connect(hearing(on = false))
+        controller.setHearIdCurves(mine)
+        assertFalse(profile.isYours)
+        settle()
+        assertEquals(emptyList<Any>(), link.controls())
+    }
+
+    private val even = EarCurves(List(8) { 0 }, List(8) { 0 })
+    private val waits get() = controller.soundcoreStatus.value!!.isHearIdWaiting
+
+    /** Earbuds that keep whatever they are sent. */
+    private fun followed(link: FakeLink, body: ByteArray) = kotlin.concurrent.thread(isDaemon = true) {
+        while (!link.isClosed) {
+            link.controls().lastOrNull { it.first == 0x0387 }?.second?.let { sent ->
+                link.answers += 0x0101 to body.copyOf().also {
+                    it[61] = sent[26]
+                    sent.subList(27, 72).toByteArray().copyInto(it, 62)
+                }
+            }
+            Thread.sleep(2)
+        }
+    }
+
+    /** Earbuds with HearID off and a version of the owner's own. */
+    private fun owned() = hearing(on = false).also { SoundcoreStatus.read(it)!!.hearIdWith(mine)!!.copyInto(it, 61) }
+
+    @Test
+    fun aTestThatIsLeftBringsEverythingBack() {
+        val before = owned()
+        val link = connect(before)
+        followed(link, before)
+        controller.startHearingTest()
+        until("even sound") { isHearIdOn == true && profile.isYours && profile.yours == even && !waits }
+        assertFalse(isRefused)
+        controller.tryHearing(EarCurves(List(8) { 20 }, List(8) { 20 }))
+        until("tried") { profile.yours.left[0] == 20 && !waits }
+        controller.tryHearing(null)
+        until("as before") { isHearIdOn == false && profile.yours == mine && !waits }
+        controller.tryHearing(even)
+        controller.finishHearingTest(keep = false)
+        until("back for good") { isHearIdOn == false && profile.yours == mine && !waits }
+        assertFalse(settings.isHearingTestOpen(device.address))
+    }
+
+    @Test
+    fun aKeptResultStays() {
+        val link = connect(owned())
+        followed(link, owned())
+        controller.startHearingTest()
+        controller.tryHearing(even)
+        until("tried") { profile.yours == even && !waits }
+        controller.finishHearingTest(keep = true)
+        settle()
+        assertTrue(isHearIdOn == true && profile.yours == even)
+        assertFalse(settings.isHearingTestOpen(device.address))
+        assertEquals(even, controller.soundcoreStatus.value!!.copy(hearId = settings.getHearIdCopy(device.address)).hearIdProfile!!.yours)
+    }
+
+    @Test
+    fun aTestCutOffIsUndoneAtTheNextConnection() {
+        followed(connect(owned()), owned())
+        controller.startHearingTest()
+        until("even sound") { profile.yours == even && !waits }
+        val left = owned().also { body -> controller.soundcoreStatus.value!!.hearId!!.copyInto(body, 61) }
+        controller.disconnect()
+        until("gone") { controller.soundcoreStatus.value == null }
+        val link = connect(left)
+        followed(link, left)
+        until("as before") { controller.soundcoreStatus.value?.isHearIdOn == false && profile.yours == mine && !waits }
+        assertFalse(settings.isHearingTestOpen(device.address))
+    }
+
+    @Test
+    fun aNewSoundcoreTestIsNotUndone() {
+        followed(connect(owned()), owned())
+        controller.startHearingTest()
+        until("even sound") { profile.yours == even && !waits }
+        controller.disconnect()
+        until("gone") { controller.soundcoreStatus.value == null }
+        val link = connect(hearing().also { it.fill(100, 62, 70) })
+        settle()
+        assertEquals(emptyList<Any>(), link.controls())
+        assertFalse(settings.isHearingTestOpen(device.address))
+    }
+
+    @Test
+    fun noTestWithoutAProfile() {
+        val link = connect(hearing().also { it.fill(-1, 62, 107) })
+        controller.startHearingTest()
+        controller.finishHearingTest(keep = false)
+        settle()
+        assertEquals(emptyList<Any>(), link.controls())
+    }
 }

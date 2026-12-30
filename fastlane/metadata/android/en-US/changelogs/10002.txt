@@ -1,0 +1,5 @@
+HearID for the Soundcore Liberty 5. Not tried on real earbuds yet, so copy your profile first.
+
+- Switch HearID on and off from the Equalizer page
+- See your profile and make your own version for each ear. The original stays as it is
+- Budzy's own hearing test: 12 soft tones, then compare before and after with your music

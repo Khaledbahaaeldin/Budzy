@@ -108,7 +108,7 @@ class SoundcoreHomeTest {
         val rules = RulesViewModel(app)
         val gestures = HeadShakeViewModel(app)
         var items = emptyList<SearchItem>()
-        rule.setContent { items = searchItems(buds, rules, gestures, false, SearchPlaces({}, {}, {}, {}, {}, {}, { _, _ -> })) }
+        rule.setContent { items = searchItems(buds, rules, gestures, false, SearchPlaces({}, {}, {}, {}, {}, {}, {}, { _, _ -> })) }
         fun titles(query: String, model: BudsModel): List<String> {
             connected.value = model
             rule.waitUntil(5000) { rule.waitForIdle(); buds.uiState.value.effectiveModel == model }

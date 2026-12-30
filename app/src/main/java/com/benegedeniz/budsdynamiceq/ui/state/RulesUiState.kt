@@ -16,5 +16,6 @@ data class RulesUiState(
     val manualNoiseControl: NoiseControlMode? = null,
     val lastMatchedRule: EqRule? = null,
     /** The Soundcore hearing profile, which a preset would replace. */
-    val isHearIdOn: Boolean = false
+    val isHearIdOn: Boolean = false,
+    val hearId: com.benegedeniz.budsdynamiceq.bluetooth.soundcore.HearIdState? = null
 )

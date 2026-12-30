@@ -13,8 +13,8 @@ android {
         minSdk = 29
         targetSdk = 37
         // 1.2.3 is 10203. It only ever goes up, or phones refuse the update.
-        versionCode = 10001
-        versionName = "1.0.1"
+        versionCode = 10002
+        versionName = "1.0.2"
 
         manifestPlaceholders["appLabel"] = "@string/app_name"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

@@ -178,6 +178,15 @@ class RowsScope internal constructor() {
         }
     }
 
+    /** Opens a page about a setting; the switch at the end works without opening it. */
+    fun linkSwitch(title: String, checked: Boolean, detail: String?, icon: ImageVector?, enabled: Boolean, onChange: (Boolean) -> Unit, onClick: () -> Unit) = item { shape ->
+        RowFrame(shape, Modifier.springPress(true, onClick)) {
+            RowText(title, detail, icon)
+            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null)
+            BudzySwitch(checked, onChange, enabled, Modifier.semantics { contentDescription = title })
+        }
+    }
+
     fun radio(title: String, selected: Boolean, detail: String? = null, lead: (@Composable () -> Unit)? = null, onClick: () -> Unit) = item { shape ->
         val scheme = MaterialTheme.colorScheme
         val haptics = LocalHapticFeedback.current
