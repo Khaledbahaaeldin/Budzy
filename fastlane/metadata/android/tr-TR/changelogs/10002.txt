@@ -1,0 +1,5 @@
+Soundcore Liberty 5 için HearID. Henüz gerçek kulaklıklarda denenmedi, bu yüzden önce profilinizi kopyalayın.
+
+- HearID'yi Ekolayzer sayfasından açıp kapatın
+- Profilinizi görün ve her kulak için kendi sürümünüzü yapın. Orijinal olduğu gibi kalır
+- Budzy'nin kendi işitme testi: 12 hafif ses, ardından müziğinizle öncesini ve sonrasını karşılaştırın

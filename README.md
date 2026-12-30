@@ -149,7 +149,7 @@ Sound balance works on all of them except the Buds+ and Buds.
 | <img src="docs/images/models/soundcore_liberty_4_nc_white.webp" height="40" alt=""> | **Liberty 4 NC** | 🟡&nbsp;Untested | Earbuds and case | ANC, Transparent | 22 |
 | <img src="docs/images/models/soundcore_liberty_5_white.webp" height="40" alt=""> | **Liberty 5** | 🟢&nbsp;**Tested** | Earbuds and case | ANC, Transparent | 22 |
 
-The Liberty 5 also has a switch for LDAC, in its color and battery page in the settings. Music rules work on these four as well. Head gestures, wear actions, custom EQ, fit test, sound balance and Find earbuds are not available on Soundcore.
+The Liberty 5 also has a switch for LDAC, in its color and battery page in the settings, and three HearID features: a switch, a page to see and change your profile, and a hearing test of Budzy's own. The HearID features are 🟡&nbsp;untested on a real pair, so copy your profile there before you change it. Music rules work on these four as well. Head gestures, wear actions, custom EQ, fit test, sound balance and Find earbuds are not available on Soundcore.
 
 **Another Soundcore pair, such as the Liberty 5 Pro?** Budzy connects to it but shows no controls. It offers a report you can share instead, with your Bluetooth address left out, so the model can be added.
 
@@ -179,7 +179,7 @@ Automated tests cover the message formats, the rules, the equalizer and the scre
 - **Galaxy Wearable takes the earbuds back.** If it is installed, the connection may drop. Turn it off or uninstall it, together with its Galaxy Buds add-on. The Soundcore app may do the same on Soundcore pairs.
 - **360 Audio and head gestures share one motion sensor.** Turn 360 Audio off to use gestures. On the Buds2 Pro and Buds2, double tapping the earbud edge needs that sensor too.
 - **No firmware updates.** You need the maker's own app for those.
-- **HearID stays safe.** On Soundcore, music rules never replace a HearID profile. Only a preset you tap does.
+- **HearID stays safe.** On Soundcore, music rules never replace a HearID profile. Only a preset you tap does. Your own version and Budzy's hearing test never change the result of the test in the Soundcore app.
 
 ## Questions
 
