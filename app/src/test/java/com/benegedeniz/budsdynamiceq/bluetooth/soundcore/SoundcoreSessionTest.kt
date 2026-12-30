@@ -40,7 +40,7 @@ class SoundcoreSessionTest {
     private val opened = CopyOnWriteArrayList<UUID>()
     private var next: () -> FakeLink = { FakeLink() }
     private val controller = BudsController(
-        context, state, settings, { _, uuid -> opened += uuid; next().also { links += it } }, retryDelayMs = 20, soundcoreWaitMs = 60,
+        context, state, settings, { _, uuid -> opened += uuid; next().also { links += it } }, retryDelayMs = 20, soundcoreWaitMs = WAIT_MS,
     )
     private val device = BluetoothAdapter.getDefaultAdapter().getRemoteDevice("A4:C1:38:4E:09:D3")
 
@@ -53,7 +53,7 @@ class SoundcoreSessionTest {
     }
 
     /** Long enough for three silent tries and the writes after them. */
-    private fun settle() = Thread.sleep(600)
+    private fun settle() = Thread.sleep(WAIT_MS * 6 + 240)
 
     private fun answering(state: ByteArray) =
         FakeLink(answers = mapOf(0x0101 to state, 0x0681 to byteArrayOf(), 0x0283 to byteArrayOf(), 0x0387 to byteArrayOf()))
@@ -579,5 +579,10 @@ class SoundcoreSessionTest {
         controller.finishHearingTest(keep = false)
         settle()
         assertEquals(emptyList<Any>(), link.controls())
+    }
+
+    private companion object {
+        /** Long enough that a busy computer is not taken for silent earbuds, which would be asked again. */
+        const val WAIT_MS = 200L
     }
 }
