@@ -73,6 +73,19 @@
     const queue = MODELS_.map(m => `${m[0]}_${worn[m[0]]}`), next = idle => { while (queue.length && idle.timeRemaining() > 12) Stage.make(queue.shift()); if (queue.length && current === 'pairs') requestIdleCallback(next); };
     if (window.requestIdleCallback && !arrive.done) { arrive.done = true; requestIdleCallback(next); } };
 
+  /* ---------- the film: a silent loop until you ask for the real one ---------- */
+  const film = $('.film .screen'), movie = $('.movie'), preview = $('.preview'), roll = $('.roll'), word = $('.word', roll), upright = matchMedia('(max-width:640px) and (orientation:portrait)'); let inView = false, started = false;
+  const calm = () => still.matches || navigator.connection?.saveData, idle = () => { if (inView && !started && !calm() && !document.hidden) preview.play().catch(() => {}); else preview.pause(); };
+  const cutFilm = () => { if (started) return; const cut = upright.matches ? 'tall' : 'wide'; movie.poster = `assets/film/poster-${cut}.webp`; movie.src = `assets/film/film-${cut}.mp4`; preview.src = `assets/film/loop-${cut}.mp4`; film.classList.remove('rolling'); idle(); };
+  const rest = text => { started = false; movie.controls = false; film.classList.remove('playing'); swapText(word, text); cutFilm(); };
+  const playFilm = () => { if (started) return; started = true; swapText(word, 'Loading'); movie.play().catch(() => { if (started) rest('Try again'); }); };
+  movie.controls = false; cutFilm(); upright.addEventListener('change', cutFilm); still.addEventListener('change', idle); document.addEventListener('visibilitychange', idle);
+  preview.addEventListener('playing', () => film.classList.add('rolling'));
+  roll.addEventListener('click', playFilm); preview.addEventListener('click', playFilm);
+  movie.addEventListener('playing', () => { if (!started || film.classList.contains('playing')) return; preview.pause(); movie.controls = true; if (document.activeElement === roll) movie.focus({ preventScroll: true }); film.classList.add('playing'); });
+  movie.addEventListener('ended', () => { if (document.fullscreenElement) document.exitFullscreen(); rest('Play again'); });
+  new IntersectionObserver(([e]) => { inView = e.isIntersecting; idle(); if (!inView && !document.fullscreenElement) movie.pause(); }, { threshold: .15 }).observe(film);
+
   /* ---------- screenshots ---------- */
   const reel = $('.reel'), reelNow = $('.reel-bar .now'), reelAt = new Spring(.08, .7, 160);
   const shots = new IntersectionObserver(list => { for (const e of list) e.target.classList.toggle('near', e.intersectionRatio > .6); const l = $$('figure', reel), last = l.map(x => x.classList.contains('near')).lastIndexOf(true); if (last >= 0) reelAt.to(Math.max(.08, (last + 1) / l.length)); }, { root: reel, threshold: [0, .6, 1] });
@@ -87,7 +100,7 @@
   const note = $('.note'), openNote = on => note.setAttribute('aria-expanded', on); let tapped = false;
   note.addEventListener('click', () => { tapped = true; openNote(note.getAttribute('aria-expanded') !== 'true'); });
   const peek = new IntersectionObserver(([e]) => { if (e.isIntersecting) { peek.disconnect(); setTimeout(() => { if (!tapped) openNote(true); }, still.matches ? 0 : 900); } }, { threshold: .8 }); peek.observe(note);
-  const words = $$('.say span'); let word = 0; $('.say').addEventListener('click', () => { words[word].classList.remove('on'); word = (word + 1) % words.length; words[word].classList.add('on'); });
+  const words = $$('.say span'); let spoken = 0; $('.say').addEventListener('click', () => { words[spoken].classList.remove('on'); spoken = (spoken + 1) % words.length; words[spoken].classList.add('on'); });
   const ping = $('.ping'), [ringA, ringB, core] = $$('path', ping), beat = new Spring(0, .7, 120); let ringing = false, ringT = 0;
   const drawPing = () => { const b = beat.v; core.setAttribute('d', Stage.pathOf(ringing ? 'burst' : 'cookie9', 34 + b * 3, ringT * .5)); [ringA, ringB].forEach((p, i) => { const f = (ringT * .55 + i * .5) % 1; p.setAttribute('d', Stage.pathOf('cookie9', 32 + f * 26, -ringT * .3)); p.style.opacity = b * (1 - f) * .7; }); };
   ping.addEventListener('click', () => { ringing = !ringing; ping.setAttribute('aria-pressed', ringing); swapText($('span', ping), ringing ? 'Stop' : 'Start'); beat.to(ringing ? 1 : 0, ringing ? 9 : 0); if (still.matches) drawPing(); });
