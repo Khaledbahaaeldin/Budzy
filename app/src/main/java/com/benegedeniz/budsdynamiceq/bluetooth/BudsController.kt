@@ -9,6 +9,8 @@ import android.content.Context
 import android.os.Build
 import android.os.SystemClock
 import android.util.Log
+import com.benegedeniz.budsdynamiceq.bluetooth.soundcore.EarCurves
+import com.benegedeniz.budsdynamiceq.bluetooth.soundcore.HearIdCopy
 import com.benegedeniz.budsdynamiceq.bluetooth.soundcore.SoundcoreSession
 import com.benegedeniz.budsdynamiceq.bluetooth.soundcore.SoundcoreStatus
 import com.benegedeniz.budsdynamiceq.data.model.BudsFinish
@@ -421,9 +423,17 @@ class BudsController(
         }
     }
 
+    private fun hearIdCopy(): HearIdCopy? = savedDeviceMac.value?.let { mac ->
+        object : HearIdCopy {
+            override var profile: ByteArray?
+                get() = settingsRepo.getHearIdCopy(mac)
+                set(value) = settingsRepo.saveHearIdCopy(mac, value)
+        }
+    }
+
     private suspend fun listen(link: BudsLink) {
         val context = currentCoroutineContext()
-        val session = if (brand == BudsBrand.SOUNDCORE) SoundcoreSession(link, deviceState, scope, { ifCurrent(context) { onSoundcoreModel(it) } }, soundcoreWaitMs) else null
+        val session = if (brand == BudsBrand.SOUNDCORE) SoundcoreSession(link, deviceState, scope, { ifCurrent(context) { onSoundcoreModel(it) } }, soundcoreWaitMs, hearIdCopy()) else null
         synchronized(this) {
             context.ensureActive()
             // Set before "connected", which makes the rules send their first mode and preset.
@@ -622,6 +632,12 @@ class BudsController(
 
     /** Only the Soundcore pairs that report it have this switch. */
     fun setLdac(on: Boolean) = soundcore.value?.setLdac(on) ?: Unit
+
+    /** Only for pairs whose [SoundcoreStatus.hearIdState] allows it. */
+    fun setHearId(on: Boolean) = soundcore.value?.setHearId(on) ?: Unit
+
+    /** The owner's own curves, or null for the ones the HearID test saved. */
+    fun setHearIdCurves(curves: EarCurves?) = soundcore.value?.setHearIdCurves(curves) ?: Unit
 
     fun sendNoiseControl(mode: NoiseControlMode?) {
         if (mode == null || mode == NoiseControlMode.IGNORE) return

@@ -92,7 +92,7 @@ private const val BUD_FRAME_PX = 416
 private const val BUD_FRAMES = 15
 private const val BUD_REST_FRAME = 7
 internal const val BUD_YAW_RANGE = .6f
-private const val BUD_SIZE = 180f
+internal const val BUD_SIZE = 180f
 
 /** Seconds of drifting before the wave settles, so an untouched screen stops drawing frames. */
 private const val DRIFT_SECONDS = 14f

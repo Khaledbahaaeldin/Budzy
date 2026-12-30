@@ -16,6 +16,7 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import com.benegedeniz.budsdynamiceq.bluetooth.BudsModel
+import com.benegedeniz.budsdynamiceq.bluetooth.soundcore.HearIdState
 import com.benegedeniz.budsdynamiceq.data.model.CustomEqualizer
 import com.benegedeniz.budsdynamiceq.data.model.EqPreset
 import com.benegedeniz.budsdynamiceq.data.model.FitTestResult
@@ -220,5 +221,59 @@ class SoundRenderTest {
         preset = EqPreset.SMALL_SPEAKERS
         soundcore(hearId = true)
         rule.shoot("eq-soundcore-ru")
+    }
+
+    private fun liberty5(state: HearIdState?, isOn: Boolean, dark: Boolean = false, onHearId: (Boolean) -> Unit = {}, onPage: () -> Unit = {}) = rule.show(dark = dark) {
+        EqualizerContent(
+            preset, flat, false, true, false, { preset = it }, { _, _ -> }, {}, model = BudsModel.SOUNDCORE_LIBERTY_5,
+            isHearIdOn = isOn, hearId = state, onHearId = onHearId, onHearIdPage = onPage,
+        )
+    }
+
+    private val hearIdSwitch get() = rule.onNode(androidx.compose.ui.test.hasContentDescription("HearID") and androidx.compose.ui.test.isToggleable())
+
+    @Test fun hearIdHasASwitchAndAPage() {
+        preset = EqPreset.ROCK
+        var asked: Boolean? = null
+        var opened = 0
+        liberty5(HearIdState.READY, isOn = false, onHearId = { asked = it }) { opened++ }
+        rule.shoot("eq-hearid-off")
+        hearIdSwitch.performClick()
+        assertEquals(true to 0, asked to opened)
+        rule.onNodeWithText("See and change your profile").performClick()
+        assertEquals(1, opened)
+    }
+
+    @Test fun hearIdOnSaysWhatAPresetDoes() {
+        preset = EqPreset.ROCK
+        liberty5(HearIdState.READY, isOn = true, dark = true)
+        rule.shoot("eq-hearid-on")
+        rule.onNodeWithText("Choosing a preset turns HearID off.").assertExists()
+    }
+
+    @Test fun hearIdWithoutAProfileCannotGoOn() {
+        preset = EqPreset.ROCK
+        var opened = 0
+        liberty5(HearIdState.NONE, isOn = false) { opened++ }
+        rule.shoot("eq-hearid-none")
+        hearIdSwitch.assertIsNotEnabled()
+        rule.onNodeWithText("No profile yet").performClick()
+        assertEquals(1, opened)
+    }
+
+    @Test fun hearIdForAGenreCanOnlyGoOff() {
+        preset = EqPreset.ROCK
+        val asked = mutableListOf<Boolean>()
+        liberty5(HearIdState.GENRE, isOn = true, onHearId = { asked += it })
+        hearIdSwitch.performClick()
+        assertEquals(listOf(false), asked)
+        rule.onNodeWithText("Music style").assertExists()
+    }
+
+    @Test @Config(qualifiers = "ru-w360dp-h640dp-xhdpi", fontScale = 1.3f)
+    fun hearIdSmallRussian() {
+        preset = EqPreset.SMALL_SPEAKERS
+        liberty5(HearIdState.GENRE, isOn = true)
+        rule.shoot("eq-hearid-ru")
     }
 }

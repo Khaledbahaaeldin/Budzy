@@ -17,6 +17,7 @@ import com.benegedeniz.budsdynamiceq.util.UpdateChecker
 class SearchPlaces(
     val tab: (Int) -> Unit,
     val equalizer: () -> Unit,
+    val hearId: () -> Unit,
     val balance: () -> Unit,
     val fitTest: () -> Unit,
     val find: () -> Unit,
@@ -73,6 +74,7 @@ fun searchItems(budsViewModel: BudsViewModel, rulesViewModel: RulesViewModel, ge
     if (model.supportsAnc) switch(R.string.auto_play_on_anc, playMedia, true, words(R.string.plays_media_when_anc_is_triggered)) { rulesViewModel.setPlayMediaOnAnc(it) }
 
     if (model.hasEqualizer) open(R.string.equalizer, sound, words(R.string.eq_custom_1, R.string.eq_custom_2, R.string.eq_custom_3, R.string.eq_bass_boost, R.string.eq_treble_boost), go.equalizer)
+    if (soundcore?.hearIdState != null) open(R.string.hear_id, sound, words(R.string.hear_id_left, R.string.hear_id_right), go.hearId)
     if (soundcore?.ldac != null) open(R.string.set_ldac, settings, words(R.string.set_ldac_head)) { go.settings(SettingsPage.BUDS, null) }
     if (model.supportsBalance) open(R.string.left_right_sound_balance, sound, words(R.string.sound_balance_test, R.string.sound_options), go.balance)
     if (model.supportsFitTest) open(R.string.earbud_fit_test, sound, to = go.fitTest)

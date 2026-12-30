@@ -47,7 +47,7 @@ class RulesViewModel(application: Application) : AndroidViewModel(application) {
             budsController.lastMatchedRule,
             budsController.soundcoreStatus
         ) { hist, mPre, mNc, lMatch, soundcore ->
-            RulesGroup2(hist, mPre, mNc, lMatch, soundcore?.isHearIdOn == true)
+            RulesGroup2(hist, mPre, mNc, lMatch, soundcore?.isHearIdOn == true, soundcore?.hearIdState)
         }
     ) { group1, group2 ->
         RulesUiState(
@@ -59,7 +59,8 @@ class RulesViewModel(application: Application) : AndroidViewModel(application) {
             manualPreset = group2.mPre,
             manualNoiseControl = group2.mNc,
             lastMatchedRule = group2.lMatch,
-            isHearIdOn = group2.hearId
+            isHearIdOn = group2.hearId,
+            hearId = group2.hearIdState
         )
     }.stateIn(
         scope = viewModelScope,
@@ -185,6 +186,8 @@ class RulesViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun setHearId(on: Boolean) = budsController.setHearId(on)
+
     fun setManualPreset(preset: EqPreset) {
         budsController.setManualPreset(preset)
         
@@ -296,5 +299,6 @@ private data class RulesGroup2(
     val mPre: com.benegedeniz.budsdynamiceq.data.model.EqPreset?,
     val mNc: com.benegedeniz.budsdynamiceq.data.model.NoiseControlMode?,
     val lMatch: EqRule?,
-    val hearId: Boolean
+    val hearId: Boolean,
+    val hearIdState: com.benegedeniz.budsdynamiceq.bluetooth.soundcore.HearIdState?
 )

@@ -8,6 +8,7 @@ import com.benegedeniz.budsdynamiceq.ui.rules.presetsFor
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -122,5 +123,60 @@ class SoundcoreCommandsTest {
         assertEquals(listOf(EqPreset.DEFAULT, EqPreset.IGNORE), presetsFor(BudsModel.SOUNDCORE_OTHER))
         assertNull(SoundcoreCommands.equalizer(status(Recordings.P20I), EqPreset.SOFT))
         assertNull(SoundcoreCommands.equalizer(status(Recordings.SPACE_A40), EqPreset.ROCK))
+    }
+
+    @Test
+    fun hearIdGoesOnWithTheSavedProfileAndKeepsTheEqualizer() {
+        val now = status(Recordings.LIBERTY_5)
+        val command = SoundcoreCommands.hearId(now, true)!!
+        val body = command.body.unsigned()
+        assertEquals(0x0387, command.id)
+        assertEquals(114, body.size)
+        val flat = decimal("120 120 120 120 120 120 120 120 120 120")
+        assertEquals("the equalizer stays as it was", decimal("0 0 0 0") + flat + flat, body.subList(0, 24))
+        assertEquals(decimal("0 0 1"), body.subList(24, 27))
+        val saved = now.hearId!!.unsigned()
+        assertEquals("the profile goes back unchanged", saved.subList(1, 46), body.subList(27, 72))
+        assertEquals("the profile is what sounds", saved.subList(1, 21).flatMap { listOf(it, 0) } + decimal("0 0"), body.subList(72, 114))
+    }
+
+    @Test
+    fun aHandMadeHearIdSoundsLikeItsOwnCurve() {
+        val now = status(Recordings.LIBERTY_5)
+        val saved = now.hearId!!.copyOf().also { bytes ->
+            bytes[25] = 1
+            for (i in 26 until 46) bytes[i] = (100 + i).toByte()
+        }
+        val body = SoundcoreCommands.hearId(now.copy(hearId = saved), true)!!.body.unsigned()
+        assertEquals(saved.unsigned().subList(26, 46), body.subList(72, 112).filterIndexed { i, _ -> i % 2 == 0 })
+    }
+
+    @Test
+    fun hearIdGoesOffToTheSavedEqualizer() {
+        val now = status(Recordings.LIBERTY_5)
+        val rock = SoundcoreCommands.equalizer(now, EqPreset.ROCK)!!.body
+        val on = now.copy(hearId = now.hearId!!.copyOf().also { it[0] = 1 }, equalizer = SoundcoreCommands.equalizerOf(rock))
+        assertEquals("exactly what choosing Rock sends", rock.toList(), SoundcoreCommands.hearId(on, false)!!.body.toList())
+    }
+
+    @Test
+    fun hearIdOnlyGoesOnWhenBudzyKnowsHowItSounds() {
+        val now = status(Recordings.LIBERTY_5)
+        fun with(change: (ByteArray) -> Unit) = now.copy(hearId = now.hearId!!.copyOf().also(change))
+        assertEquals(HearIdState.READY, now.hearIdState)
+        val none = with { it.fill(-1, 1, 21) }
+        assertEquals(HearIdState.NONE, none.hearIdState)
+        assertNull(SoundcoreCommands.hearId(none, true))
+        assertEquals(HearIdState.NONE, with { it.fill(0, 1, 21) }.hearIdState)
+        val noCurve = with { it[25] = 1; it.fill(-1, 26, 46) }
+        assertEquals(HearIdState.NONE, noCurve.hearIdState)
+        val genre = with { it[25] = 2 }
+        assertEquals("nobody knows how the genre changes it", HearIdState.GENRE, genre.hearIdState)
+        assertNull(SoundcoreCommands.hearId(genre, true))
+        assertNotNull("but it can always go off", SoundcoreCommands.hearId(genre, false))
+        val other = status(Recordings.LIBERTY_4_NC)
+        assertNull("not tried on this model", other.hearIdState)
+        assertNull(SoundcoreCommands.hearId(other, true))
+        assertNull(status(Recordings.P30I).hearIdState)
     }
 }

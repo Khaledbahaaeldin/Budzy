@@ -49,15 +49,36 @@ object SoundcoreCommands {
             return SoundcoreCommand(EQUALIZER, number + plain + bytes(drc(wanted)))
         }
         val hearId = status.hearId ?: return null
-        val isLiberty5 = status.model == BudsModel.SOUNDCORE_LIBERTY_5
-        val music = byteArrayOf(hearId[46], if (isLiberty5) hearId[47] else 0)
-        val end = if (isLiberty5) {
-            val spaced = plain.flatMap { listOf(it, 0) }.toByteArray()
-            spaced + spaced + byteArrayOf(0, 0)
-        } else {
-            bytes(drc(wanted)).let { it + it + 0 }
+        if (status.model == BudsModel.SOUNDCORE_LIBERTY_5) return liberty5(number + plain + plain, hearId, false)
+        val end = bytes(drc(wanted)).let { it + it + 0 }
+        return SoundcoreCommand(
+            EQUALIZER_WITH_HEAR_ID, number + hearId[46] + 0 + plain + plain + byteArrayOf(0, 0, 0) + hearId.copyOfRange(1, 46) + end,
+        )
+    }
+
+    /** Switches the saved hearing profile on or off. The profile and the equalizer both go back unchanged; null when that cannot be done. */
+    fun hearId(status: SoundcoreStatus, on: Boolean): SoundcoreCommand? {
+        val state = status.hearIdState ?: return null
+        if (on && state != HearIdState.READY) return null
+        return liberty5(status.equalizer ?: return null, status.hearId ?: return null, on)
+    }
+
+    /** The preset number and bands inside a command made by [liberty5], as [SoundcoreStatus.equalizer] keeps them. */
+    fun equalizerOf(body: ByteArray) = body.copyOfRange(0, 2) + body.copyOfRange(4, 24)
+
+    /** Ends with the curve that sounds from now on, a zero after every band. */
+    private fun liberty5(equalizer: ByteArray, hearId: ByteArray, on: Boolean): SoundcoreCommand {
+        val bands = equalizer.copyOfRange(2, 22)
+        val sounding = when {
+            !on -> bands
+            hearId[SoundcoreStatus.HEAR_ID_TYPE] == SoundcoreStatus.CUSTOM -> hearId.copyOfRange(26, 46)
+            else -> hearId.copyOfRange(1, 21)
         }
-        return SoundcoreCommand(EQUALIZER_WITH_HEAR_ID, number + music + plain + plain + byteArrayOf(0, 0, 0) + hearId.copyOfRange(1, 46) + end)
+        return SoundcoreCommand(
+            EQUALIZER_WITH_HEAR_ID,
+            equalizer.copyOfRange(0, 2) + hearId.copyOfRange(46, 48) + bands + byteArrayOf(0, 0, if (on) 1 else 0) +
+                hearId.copyOfRange(1, 46) + sounding.flatMap { listOf(it, 0) }.toByteArray() + byteArrayOf(0, 0),
+        )
     }
 
     /** The eight bands of a preset in tenths of a dB, or null for Samsung's own presets. */
