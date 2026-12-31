@@ -300,4 +300,4 @@ Run the tests with `./gradlew testGithubDebugUnitTest`.
 - [GalaxyBudsClient](https://github.com/timschneeb/GalaxyBudsClient) by Tim Schneeberger, for how to talk to Galaxy Buds.
 - [OpenSCQ30](https://github.com/Oppzippy/OpenSCQ30) by Oppzippy and contributors, for how to talk to Soundcore earbuds.
 
-Budzy is made by [Khaled Bahaaeldin](https://github.com/Khaledbahaaeldin) and shared under the [GNU General Public License v3.0](LICENSE). [NOTICE.md](NOTICE.md) lists what changed from BudBuddy and what is included. Budzy is not made by or connected to Samsung or Anker, and the earbud pictures are our own drawings, not theirs.
+Budzy is a Bahaa Labs product, made by [Khaled Bahaaeldin](https://github.com/Khaledbahaaeldin) and shared under the [GNU General Public License v3.0](LICENSE). [NOTICE.md](NOTICE.md) lists what changed from BudBuddy and what is included. Budzy is not made by or connected to Samsung or Anker, and the earbud pictures are our own drawings, not theirs.
